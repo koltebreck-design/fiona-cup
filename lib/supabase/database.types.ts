@@ -1,5 +1,5 @@
 // The shape of the Fiona Cup database, so the code editor can catch typos in
-// table and column names. Matches supabase/migrations/20261214210000_initial_schema.sql.
+// table and column names. Matches the migrations in supabase/migrations.
 // When a migration changes a table, update this file in the same pull request.
 
 type Table<Row, Required extends keyof Row = never> = {
@@ -37,10 +37,7 @@ export type Database = {
         },
         "year" | "play_date" | "course_name" | "tees" | "course_rating" | "slope" | "par"
       >;
-      event_secrets: Table<
-        { event_id: string; join_code: string; admin_code: string },
-        "event_id" | "join_code" | "admin_code"
-      >;
+      event_secrets: Table<{ event_id: string; join_code: string }, "event_id" | "join_code">;
       holes: Table<
         { event_id: string; number: number; par: number; stroke_index: number },
         "event_id" | "number" | "par" | "stroke_index"
@@ -52,6 +49,7 @@ export type Database = {
           foursome: 1 | 2;
           handicap_index: number | null;
           manual_course_handicap: number | null;
+          usual_score: number | null;
           course_handicap: number;
           nassau_team: "A" | "B" | null;
           is_admin: boolean;

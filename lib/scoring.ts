@@ -1,7 +1,12 @@
 // Golf math for the Fiona Cup, following docs/PLAN.md.
-// Stage 1 uses it to keep the sample data consistent; Stage 3 adds tests.
+// Tested in tests/scoring.test.ts.
 
 export type Hole = { number: number; par: number; strokeIndex: number };
+
+/** Rounds to the nearest whole number, .5 up, ignoring tiny computer rounding errors (1.4999999999999973 → 2 when it means 1.5). */
+function roundHalfUp(x: number): number {
+  return Math.round(Math.round(x * 1e6) / 1e6);
+}
 
 /** Course handicap = Index x (Slope / 113) + (Course Rating - Par), rounded. */
 export function courseHandicap(
@@ -10,17 +15,24 @@ export function courseHandicap(
   rating: number,
   par: number,
 ): number {
-  return Math.round(index * (slope / 113) + (rating - par));
+  return roundHalfUp(index * (slope / 113) + (rating - par));
 }
 
-/** Manual course handicap for players with no index: 90% of their average over par, capped at 36. */
+/** Manual course handicap for players with no index: 90% of their average over par, never below 0, capped at 36. */
 export function manualCourseHandicap(averageOverPar: number): number {
-  return Math.min(36, Math.round(averageOverPar * 0.9));
+  return Math.min(36, Math.max(0, roundHalfUp(averageOverPar * 0.9)));
 }
 
-/** Strokes received on a hole: one per 18, plus one more on the hardest holes (stroke index 1 = hardest). */
+/**
+ * Strokes received on a hole, by stroke index (1 = hardest).
+ * Every player gets one stroke per full 18, then one more on the hardest holes
+ * (a course handicap of 20 = 2 strokes on SI 1 and 2, 1 stroke everywhere else).
+ * A plus handicap (below 0) gives strokes back on the easiest holes instead: -2 = -1 on SI 18 and 17.
+ */
 export function strokesOnHole(courseHcp: number, strokeIndex: number): number {
-  if (courseHcp <= 0) return 0;
+  if (courseHcp < 0) {
+    return strokeIndex > 18 + courseHcp ? -1 : 0;
+  }
   const base = Math.floor(courseHcp / 18);
   return base + (strokeIndex <= courseHcp % 18 ? 1 : 0);
 }

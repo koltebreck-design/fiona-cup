@@ -1,55 +1,115 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
-import { Card } from "../components/ui/card";
+import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
-import { PageTitle, SampleNotice, SectionLabel } from "../components/ui/page-title";
-import { Tag } from "../components/ui/tag";
-import { COURSE, PLAYERS } from "@/lib/fake-data";
+import { PageTitle, SectionLabel } from "../components/ui/page-title";
+import { isAdmin } from "@/lib/admin-session";
+import { loadCurrentEvent } from "@/lib/data/event";
+import { NEW_PLAYER, PlayerEditor } from "./player-editor";
+import { PlayerRow } from "./player-row";
 
 export default function PlayersPage() {
   return (
     <Page>
+      <Suspense
+        fallback={
+          <>
+            <PageTitle title="Players" />
+            <Card><p className="caption text-ink-muted">Loading players…</p></Card>
+          </>
+        }
+      >
+        <PlayersBody />
+      </Suspense>
+    </Page>
+  );
+}
+
+async function PlayersBody() {
+  await cookies(); // read on every visit
+  const [loaded, admin] = await Promise.all([loadCurrentEvent(), isAdmin()]);
+
+  if (loaded.state !== "ready") {
+    return (
+      <>
+        <PageTitle title="Players" />
+        <Card>
+          <CardTitle>{loaded.state === "empty" ? "No round yet" : "Can't load players"}</CardTitle>
+          <p className="caption mb-4 text-ink-muted">
+            {loaded.state === "empty" ? "Set up this year's round first, then add the players." : loaded.reason}
+          </p>
+          <ButtonLink href="/setup" variant="primary">Go to Setup</ButtonLink>
+        </Card>
+      </>
+    );
+  }
+
+  const { event, roster } = loaded.data;
+  const course = { slope: event.slope, courseRating: event.course_rating, par: event.par };
+
+  return (
+    <>
       <PageTitle
         title="Players"
-        caption={`${COURSE.name}, ${COURSE.tees} tees · Rating ${COURSE.rating} · Slope ${COURSE.slope} · Par ${COURSE.par}`}
+        caption={`${event.course_name}, ${event.tees} tees · Rating ${event.course_rating} · Slope ${event.slope} · Par ${event.par}`}
       />
 
       <Card>
         <p className="caption text-ink-muted">
-          Course handicap = Index × (Slope ÷ 113) + (Rating − Par), rounded. No index? A manual handicap of 90% of
-          your average over par, capped at 36.
+          Course handicap = Index × (Slope ÷ 113) + (Rating − Par), rounded. No index? 90% of their usual score over
+          par, capped at 36.
         </p>
       </Card>
 
-      {([1, 2] as const).map((f) => (
-        <section key={f} className="flex flex-col gap-2">
-          <SectionLabel>Foursome {f}</SectionLabel>
-          <ul className="flex flex-col gap-2">
-            {PLAYERS.filter((p) => p.foursome === f).map((p) => (
-              <li
-                key={p.id}
-                className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2"
-              >
-                <span className="flex flex-col">
-                  <span className="flex items-center gap-2">
-                    <span className="heading">{p.name}</span>
-                    {p.manual && <Tag tone="amber">Manual</Tag>}
-                  </span>
-                  <span className="caption text-ink-muted">
-                    {p.index === null ? "No handicap index" : `Index ${p.index.toFixed(1)}`}
-                  </span>
-                </span>
-                <span className="flex flex-col items-end">
-                  <span className="score">{p.courseHcp}</span>
-                  <span className="caption text-ink-muted">course hcp</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {([1, 2] as const).map((f) => {
+        const four = roster.filter((p) => p.foursome === f);
+        return (
+          <section key={f} className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <SectionLabel>Foursome {f}</SectionLabel>
+              <span className="caption text-ink-muted">{four.length} of 4</span>
+            </div>
+            {four.length === 0 ? (
+              <p className="caption rounded-control border border-dashed border-line-strong px-4 py-3 text-ink-muted">
+                Nobody yet.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {four.map((p) => (
+                  <PlayerRow
+                    key={p.playerId}
+                    player={{
+                      playerId: p.playerId,
+                      name: p.name,
+                      foursome: p.foursome,
+                      handicapIndex: p.handicapIndex,
+                      usualScore: p.usualScore,
+                      courseHandicap: p.courseHandicap,
+                      nassauTeam: p.nassauTeam,
+                    }}
+                    admin={admin}
+                    eventId={event.id}
+                    course={course}
+                    nassauOn={event.nassau_on}
+                  />
+                ))}
+              </ul>
+            )}
+          </section>
+        );
+      })}
 
-      <ButtonLink href="/setup" variant="primary">Add a player</ButtonLink>
-      <SampleNotice />
-    </Page>
+      {admin ? (
+        roster.length < 8 && (
+          <Card>
+            <CardTitle>Add a player</CardTitle>
+            <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} />
+          </Card>
+        )
+      ) : (
+        <p className="caption text-center text-ink-muted">To add or change players, unlock Setup with the admin code.</p>
+      )}
+    </>
   );
 }
