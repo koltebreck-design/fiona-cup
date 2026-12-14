@@ -11,6 +11,7 @@ import { loadCurrentEvent, loadJoinCode, roundTitle } from "@/lib/data/event";
 import { AdminUnlock } from "./admin-unlock";
 import { DbStatus, DbStatusLoading } from "./db-status";
 import { EventForm, type EventFormValues } from "./event-form";
+import { ClearScores } from "./clear-scores";
 import { LockButton } from "./lock-button";
 
 export default function SetupPage({ searchParams }: PageProps<"/setup">) {
@@ -126,6 +127,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
         )
       )}
       <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
+      {!startNew && current && <ClearScores eventId={current.event.id} holesSaved={current.scores.length} />}
       <LockButton />
     </>
   );

@@ -96,3 +96,14 @@ export async function loadJoinCode(eventId: string): Promise<string | null> {
 export function roundTitle(event: Pick<EventRow, "kind" | "year">): string {
   return event.kind === "cup" ? `Fiona Cup ${event.year}` : "Fiona Golf";
 }
+
+/** What the live leaderboard needs from a loaded round. */
+export function boardData({ event, holes, roster, scores }: CurrentEvent) {
+  return {
+    eventId: event.id,
+    isCup: event.kind === "cup",
+    holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index })),
+    players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome })),
+    scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })),
+  };
+}

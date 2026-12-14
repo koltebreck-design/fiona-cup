@@ -1,29 +1,57 @@
-import { StandingRow } from "../components/standing-row";
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { LiveBoard } from "../components/live-board";
+import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
-import { PageTitle, SampleNotice } from "../components/ui/page-title";
-import { Tag } from "../components/ui/tag";
-import { LIVE_THRU, fionaId, standings } from "@/lib/fake-data";
+import { PageTitle } from "../components/ui/page-title";
+import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
 
 export default function LeaderboardPage() {
-  const rows = standings(false);
-  const fiona = fionaId(rows);
   return (
     <Page>
-      <PageTitle
-        title="Leaderboard"
-        caption={`Net to par · Foursome 1 thru ${LIVE_THRU[1]}, Foursome 2 thru ${LIVE_THRU[2]}`}
-        aside={<Tag tone="go">● Live</Tag>}
-      />
-      <ol className="flex flex-col gap-2">
-        {rows.map((r, i) => (
-          <StandingRow key={r.player.id} row={r} position={i + 1} isLeader={i === 0} isFiona={r.player.id === fiona} />
-        ))}
-      </ol>
-      <p className="caption text-ink-muted">
-        Lowest net wins the Cup. Highest net carries Fiona home for the year. Ties at the end go to the back 9, then the
-        last 6, last 3 and the 18th.
-      </p>
-      <SampleNotice />
+      <Suspense
+        fallback={
+          <>
+            <PageTitle title="Leaderboard" />
+            <Card><p className="caption text-ink-muted">Loading the board…</p></Card>
+          </>
+        }
+      >
+        <Board />
+      </Suspense>
     </Page>
+  );
+}
+
+async function Board() {
+  await cookies(); // read on every visit
+  const loaded = await loadCurrentEvent();
+  if (loaded.state !== "ready") {
+    return (
+      <>
+        <PageTitle title="Leaderboard" />
+        <Card>
+          <CardTitle>{loaded.state === "empty" ? "No round yet" : "Can't load the board"}</CardTitle>
+          <p className="caption text-ink-muted">
+            {loaded.state === "empty" ? "The board appears once a round is set up." : loaded.reason}
+          </p>
+        </Card>
+      </>
+    );
+  }
+  const { event } = loaded.data;
+  const isCup = event.kind === "cup";
+  return (
+    <>
+      <PageTitle title="Leaderboard" caption={`${roundTitle(event)} · ${event.course_name}`} />
+      <LiveBoard {...boardData(loaded.data)} />
+      <p className="caption text-ink-muted">
+        {isCup
+          ? "Lowest net wins the Cup. Highest net carries Fiona home for the year. "
+          : "Lowest net wins. "}
+        Ties at the end go to the back 9, then the last 6, last 3 and the 18th. No hole counts worse than net double
+        bogey.
+      </p>
+    </>
   );
 }

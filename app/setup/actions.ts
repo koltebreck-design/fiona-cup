@@ -229,3 +229,19 @@ export async function removePlayer(_prev: ActionState, form: FormData): Promise<
   refresh();
   return done("Removed.");
 }
+
+// ---------- Test rounds ----------
+
+/** Deletes every score and side game entry in a round and sets it back to "getting ready". */
+export async function clearScores(eventId: string): Promise<ActionState> {
+  await requireAdmin();
+  const db = supabaseServer();
+  for (const table of ["scores", "closest_to_pin", "beer_putts"] as const) {
+    const del = await db.from(table).delete().eq("event_id", eventId);
+    if (del.error) return fail(`Couldn't clear the scores (${del.error.message}).`);
+  }
+  const reset = await db.from("events").update({ status: "setup" }).eq("id", eventId);
+  if (reset.error) return fail(`Scores cleared, but couldn't reset the round (${reset.error.message}).`);
+  refresh();
+  return done("All scores cleared. The round is back to getting ready.");
+}

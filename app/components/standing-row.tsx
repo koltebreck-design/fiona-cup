@@ -1,8 +1,15 @@
-import type { Standing } from "@/lib/fake-data";
 import { formatToPar } from "@/lib/scoring";
 import { CupTag, FionaTag } from "./ui/tag";
 
-// One leaderboard row. The Fiona spot gets the pink glow and a FIONA tag; the leader gets a CUP tag.
+export type RowData = {
+  player: { name: string; courseHcp: number };
+  thru: number;
+  gross: number;
+  net: number;
+  netToPar: number;
+};
+
+// One leaderboard row. The Fiona spot gets the pink glow and a FIONA tag; the Cup leader gets a CUP tag.
 export function StandingRow({
   row,
   position,
@@ -10,12 +17,13 @@ export function StandingRow({
   isLeader,
   final = false,
 }: {
-  row: Standing;
-  position: number;
+  row: RowData;
+  position: string | number;
   isFiona: boolean;
   isLeader: boolean;
   final?: boolean;
 }) {
+  const started = row.thru > 0;
   return (
     <li
       className={`flex min-h-tap items-center gap-3 rounded-control border px-3 py-2 ${
@@ -30,11 +38,16 @@ export function StandingRow({
           {isFiona && <FionaTag />}
         </span>
         <span className="caption text-ink-muted">
-          {final ? `Gross ${row.gross} · Net ${row.net}` : `Thru ${row.thru} · Gross ${row.gross}`} · HCP {row.player.courseHcp}
+          {!started
+            ? "Not started"
+            : final
+              ? `Gross ${row.gross} · Net ${row.net}`
+              : `${row.thru === 18 ? "Finished" : `Thru ${row.thru}`} · Gross ${row.gross}`}{" "}
+          · HCP {row.player.courseHcp}
         </span>
       </span>
       <span className="flex flex-col items-end">
-        <span className="score">{formatToPar(row.netToPar)}</span>
+        <span className={`score ${started ? "" : "text-ink-muted"}`}>{started ? formatToPar(row.netToPar) : "–"}</span>
         <span className="caption text-ink-muted">net</span>
       </span>
     </li>

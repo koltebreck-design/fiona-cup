@@ -1,0 +1,62 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { supabaseBrowser } from "@/lib/supabase/browser";
+import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
+import type { BoardScore } from "@/lib/standings";
+
+export type LiveState = "live" | "connecting" | "offline";
+
+/**
+ * The round's scores, kept up to date: Supabase Realtime pings this phone when any
+ * score is saved, and the phone reads the scores again. If the connection drops, it
+ * checks every 30 seconds and whenever the phone wakes up.
+ */
+export function useLiveScores(eventId: string, initial: BoardScore[]): { scores: BoardScore[]; state: LiveState } {
+  const [scores, setScores] = useState(initial);
+  const [state, setState] = useState<LiveState>(() => (supabaseUrl() && supabasePublicKey() ? "connecting" : "offline"));
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (!supabaseUrl() || !supabasePublicKey()) return; // not connected: shows "offline"
+    const db = supabaseBrowser();
+    let stopped = false;
+
+    async function reload() {
+      const { data, error } = await db.from("scores").select("player_id, hole_number, gross").eq("event_id", eventId);
+      if (stopped || error || !data) return;
+      setScores(data.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })));
+    }
+    // A saved hole changes up to 4 rows at once: wait a moment, then read once.
+    function soon() {
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(reload, 300);
+    }
+
+    const channel = db
+      .channel(`scores-${eventId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "scores", filter: `event_id=eq.${eventId}` }, soon)
+      .subscribe((status) => {
+        if (status === "SUBSCRIBED") {
+          setState("live");
+          soon(); // catch anything saved while connecting
+        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+          setState("offline");
+        }
+      });
+
+    const wake = () => document.visibilityState === "visible" && soon();
+    document.addEventListener("visibilitychange", wake);
+    const poll = setInterval(() => document.visibilityState === "visible" && soon(), 30_000);
+
+    return () => {
+      stopped = true;
+      if (timer.current) clearTimeout(timer.current);
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", wake);
+      db.removeChannel(channel);
+    };
+  }, [eventId]);
+
+  return { scores, state };
+}

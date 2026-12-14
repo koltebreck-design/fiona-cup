@@ -2,14 +2,12 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LogoBadge } from "./components/logo-badge";
-import { StandingRow } from "./components/standing-row";
+import { LiveSummary } from "./components/live-board";
 import { ButtonLink } from "./components/ui/button";
-import { Card, CardTitle } from "./components/ui/card";
+import { Card } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
-import { SampleNotice } from "./components/ui/page-title";
 import { Tag } from "./components/ui/tag";
-import { fionaId, standings } from "@/lib/fake-data";
-import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
 const MORE = [
@@ -22,26 +20,11 @@ const MORE = [
 ];
 
 export default function Home() {
-  const rows = standings(false);
-  const fiona = fionaId(rows);
-  const leader = rows[0];
-  const fionaRow = rows.find((r) => r.player.id === fiona)!;
-
   return (
     <Page>
       <Suspense fallback={<Hero title="Fiona Golf" detail="Loading the round…" />}>
         <RoundHero />
       </Suspense>
-
-      <Card>
-        <CardTitle aside={<Link href="/leaderboard" className="flex min-h-tap items-center px-2 label text-accent-ink">Full board</Link>}>
-          Right now
-        </CardTitle>
-        <ol className="flex flex-col gap-2">
-          <StandingRow row={leader} position={1} isLeader isFiona={false} />
-          <StandingRow row={fionaRow} position={rows.length} isLeader={false} isFiona />
-        </ol>
-      </Card>
 
       <nav aria-label="More" className="flex flex-col gap-2">
         {MORE.map((m) => (
@@ -59,7 +42,6 @@ export default function Home() {
         ))}
       </nav>
 
-      <SampleNotice />
     </Page>
   );
 }
@@ -70,7 +52,19 @@ const STATUS = {
   final: { text: "Final", tone: "neutral" },
 } as const;
 
-function Hero({ title, detail, tag, action }: { title: string; detail: string; tag?: ReactNode; action?: ReactNode }) {
+function Hero({
+  title,
+  detail,
+  tag,
+  action,
+  after,
+}: {
+  title: string;
+  detail: string;
+  tag?: ReactNode;
+  action?: ReactNode;
+  after?: ReactNode;
+}) {
   return (
     <>
       <section className="flex flex-col items-center gap-4 pt-4 text-center">
@@ -80,6 +74,7 @@ function Hero({ title, detail, tag, action }: { title: string; detail: string; t
         {tag}
       </section>
       {action}
+      {after}
     </>
   );
 }
@@ -118,6 +113,11 @@ async function RoundHero() {
         <ButtonLink href={joined ? "/score" : "/join"} variant="primary" className="w-full">
           {joined ? "Keep score" : "Join the round"}
         </ButtonLink>
+      }
+      after={
+        <Card>
+          <LiveSummary {...boardData(loaded.data)} />
+        </Card>
       }
     />
   );

@@ -63,6 +63,11 @@ The owner is the designer and a beginner. Claude writes all the code.
   checks the player pass and only saves scores for the player's own foursome.
 - `app/setup/actions.ts`: the server actions that save Setup and Players. Each one
   starts with `requireAdmin()`.
+- `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
+  Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
+- `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard and
+  Home's "Right now" card. Supabase Realtime pings the phone when a score changes
+  (migration `20261216000000_live_scores.sql`), with a 30-second check as a backup.
 - `lib/fake-data.ts`: sample data for Stage 1. Screens move to the database stage by stage.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
