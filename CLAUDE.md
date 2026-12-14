@@ -45,7 +45,7 @@ The owner is the designer and a beginner. Claude writes all the code.
 ## Where the code lives
 
 - `app/components/ui/`: shared building blocks. Use these before making new ones:
-  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`/`FionaTag`/`CupTag`,
+  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`/`FionaTag`/`CupTag`/`BarTabTag`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
 - `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
@@ -65,6 +65,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   starts with `requireAdmin()`.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
   Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
+- `lib/beer-bank.ts`: Beer Putt math (won, owed, settle-up) and `barTabIds()`, whoever
+  owes the most beers (the BAR TAB tag, shown only when Beer Putt is on). Tested in
+  `tests/beer-bank.test.ts`.
 - `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard and
   Home's "Right now" card. Supabase Realtime pings the phone when a score changes
   (migration `20261216000000_live_scores.sql`), with a 30-second check as a backup.

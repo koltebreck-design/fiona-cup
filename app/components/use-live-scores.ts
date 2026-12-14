@@ -3,17 +3,25 @@
 import { useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
+import type { BeerPuttCall } from "@/lib/beer-bank";
+import { readBeerPutts } from "@/lib/data/beer-putts";
 import type { BoardScore } from "@/lib/standings";
 
 export type LiveState = "live" | "connecting" | "offline";
 
 /**
- * The round's scores, kept up to date: Supabase Realtime pings this phone when any
- * score is saved, and the phone reads the scores again. If the connection drops, it
- * checks every 30 seconds and whenever the phone wakes up.
+ * The round's scores (and Beer Putts, when that game is on), kept up to date:
+ * Supabase Realtime pings this phone when anything is saved, and the phone reads it
+ * again. If the connection drops, it checks every 30 seconds and whenever the phone wakes up.
  */
-export function useLiveScores(eventId: string, initial: BoardScore[]): { scores: BoardScore[]; state: LiveState } {
+export function useLiveScores(
+  eventId: string,
+  initial: BoardScore[],
+  initialBeerPutts: BeerPuttCall[] | null,
+): { scores: BoardScore[]; beerPutts: BeerPuttCall[] | null; state: LiveState } {
   const [scores, setScores] = useState(initial);
+  const [beerPutts, setBeerPutts] = useState(initialBeerPutts);
+  const followBeer = initialBeerPutts !== null;
   const [state, setState] = useState<LiveState>(() => (supabaseUrl() && supabasePublicKey() ? "connecting" : "offline"));
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -23,9 +31,13 @@ export function useLiveScores(eventId: string, initial: BoardScore[]): { scores:
     let stopped = false;
 
     async function reload() {
-      const { data, error } = await db.from("scores").select("player_id, hole_number, gross").eq("event_id", eventId);
-      if (stopped || error || !data) return;
-      setScores(data.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })));
+      const [{ data, error }, beer] = await Promise.all([
+        db.from("scores").select("player_id, hole_number, gross").eq("event_id", eventId),
+        followBeer ? readBeerPutts(db, eventId) : Promise.resolve(null),
+      ]);
+      if (stopped) return;
+      if (!error && data) setScores(data.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })));
+      if (beer) setBeerPutts(beer);
     }
     // A saved hole changes up to 4 rows at once: wait a moment, then read once.
     function soon() {
@@ -33,17 +45,22 @@ export function useLiveScores(eventId: string, initial: BoardScore[]): { scores:
       timer.current = setTimeout(reload, 300);
     }
 
-    const channel = db
-      .channel(`scores-${eventId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "scores", filter: `event_id=eq.${eventId}` }, soon)
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") {
-          setState("live");
-          soon(); // catch anything saved while connecting
-        } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
-          setState("offline");
-        }
-      });
+    let channel = db
+      .channel(`round-${eventId}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "scores", filter: `event_id=eq.${eventId}` }, soon);
+    if (followBeer) {
+      channel = channel
+        .on("postgres_changes", { event: "*", schema: "public", table: "beer_putts", filter: `event_id=eq.${eventId}` }, soon)
+        .on("postgres_changes", { event: "*", schema: "public", table: "beer_putt_callers" }, soon);
+    }
+    channel.subscribe((status) => {
+      if (status === "SUBSCRIBED") {
+        setState("live");
+        soon(); // catch anything saved while connecting
+      } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+        setState("offline");
+      }
+    });
 
     const wake = () => document.visibilityState === "visible" && soon();
     document.addEventListener("visibilitychange", wake);
@@ -56,7 +73,7 @@ export function useLiveScores(eventId: string, initial: BoardScore[]): { scores:
       document.removeEventListener("visibilitychange", wake);
       db.removeChannel(channel);
     };
-  }, [eventId]);
+  }, [eventId, followBeer]);
 
-  return { scores, state };
+  return { scores, beerPutts, state };
 }

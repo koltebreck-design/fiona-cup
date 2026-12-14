@@ -1,6 +1,8 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
+import type { BeerPuttCall } from "@/lib/beer-bank";
+import { readBeerPutts } from "./beer-putts";
 
 // Reads the current round from the database: the one set up most recently.
 
@@ -26,6 +28,7 @@ export type CurrentEvent = {
   holes: HoleRow[];
   roster: RosterPlayer[];
   scores: ScoreRow[];
+  beerPutts: BeerPuttCall[];
 };
 
 export type LoadResult =
@@ -50,14 +53,16 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
   if (error) return { state: "offline", reason: `Couldn't reach the database (${error.message}).` };
   if (!event) return { state: "empty" };
 
-  const [holes, players, people, scored] = await Promise.all([
+  const [holes, players, people, scored, beerPutts] = await Promise.all([
     db.from("holes").select("*").eq("event_id", event.id).order("number"),
     db.from("event_players").select("*").eq("event_id", event.id),
     db.from("players").select("id, name"),
     db.from("scores").select("*").eq("event_id", event.id),
+    readBeerPutts(db, event.id),
   ]);
   const failed = holes.error ?? players.error ?? people.error ?? scored.error;
   if (failed) return { state: "offline", reason: `Couldn't read the round (${failed.message}).` };
+  if (!beerPutts) return { state: "offline", reason: "Couldn't read the Beer Putts." };
 
   const names = new Map((people.data ?? []).map((p) => [p.id, p.name]));
 
@@ -83,6 +88,7 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
       holes: holes.data ?? [],
       roster,
       scores: scored.data ?? [],
+      beerPutts,
     },
   };
 }
@@ -98,12 +104,14 @@ export function roundTitle(event: Pick<EventRow, "kind" | "year">): string {
 }
 
 /** What the live leaderboard needs from a loaded round. */
-export function boardData({ event, holes, roster, scores }: CurrentEvent) {
+export function boardData({ event, holes, roster, scores, beerPutts }: CurrentEvent) {
   return {
     eventId: event.id,
     isCup: event.kind === "cup",
     holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index })),
     players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome })),
     scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })),
+    /** null when the Beer Putt side game is switched off. */
+    beerPutts: event.beer_putt_on ? beerPutts : null,
   };
 }

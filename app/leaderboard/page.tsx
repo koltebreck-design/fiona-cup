@@ -51,6 +51,7 @@ async function Board() {
           : "Lowest net wins. "}
         Ties at the end go to the back 9, then the last 6, last 3 and the 18th. No hole counts worse than net double
         bogey.
+        {event.beer_putt_on && " BAR TAB marks whoever owes the most Beer Putt beers."}
       </p>
     </>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { barTabIds, beerBank, type BeerPuttCall } from "@/lib/beer-bank";
 import { buildBoard, groupProgress, type BoardPlayer, type BoardScore } from "@/lib/standings";
 import type { Hole } from "@/lib/scoring";
 import { StandingRow } from "./standing-row";
@@ -13,7 +14,15 @@ export type LiveBoardProps = {
   holes: Hole[];
   players: BoardPlayer[];
   scores: BoardScore[];
+  /** null when the Beer Putt side game is switched off. */
+  beerPutts: BeerPuttCall[] | null;
 };
+
+/** Everyone currently running the biggest Beer Putt tab (none when Beer Putt is off). */
+function barTab(beerPutts: BeerPuttCall[] | null, players: BoardPlayer[]): Set<string> {
+  if (!beerPutts) return new Set();
+  return new Set(barTabIds(beerBank(beerPutts, players.map((p) => p.id)).balances));
+}
 
 /** Live / reconnecting badge: a dot shape plus a word, never color alone. */
 export function LiveBadge({ state }: { state: LiveState }) {
@@ -24,8 +33,9 @@ export function LiveBadge({ state }: { state: LiveState }) {
 
 /** The full leaderboard, updating as scores are saved. */
 export function LiveBoard(props: LiveBoardProps) {
-  const { scores, state } = useLiveScores(props.eventId, props.scores);
+  const { scores, beerPutts, state } = useLiveScores(props.eventId, props.scores, props.beerPutts);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
+  const tab = barTab(beerPutts, props.players);
   return (
     <>
       <div className="flex items-center justify-between gap-3">
@@ -43,8 +53,9 @@ export function LiveBoard(props: LiveBoardProps) {
               key={r.player.id}
               row={r}
               position={r.position}
-              isLeader={props.isCup && r.player.id === board.leaderId}
+              isLeader={props.isCup && (r.position === "1" || r.position === "T1")}
               isFiona={r.player.id === board.fionaId}
+              isBarTab={tab.has(r.player.id)}
             />
           ))}
         </ol>
@@ -55,8 +66,9 @@ export function LiveBoard(props: LiveBoardProps) {
 
 /** Home's "Right now" card: the leader and, in a Fiona Cup, whoever is in the Fiona spot. */
 export function LiveSummary(props: LiveBoardProps) {
-  const { scores, state } = useLiveScores(props.eventId, props.scores);
+  const { scores, beerPutts, state } = useLiveScores(props.eventId, props.scores, props.beerPutts);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
+  const tab = barTab(beerPutts, props.players);
   const leader = board.rows.find((r) => r.player.id === board.leaderId);
   const fiona = board.rows.find((r) => r.player.id === board.fionaId);
   const second = !fiona ? board.rows.find((r) => r.thru > 0 && r.player.id !== board.leaderId) : undefined;
@@ -75,9 +87,9 @@ export function LiveSummary(props: LiveBoardProps) {
         <p className="caption text-ink-muted">No scores yet. The board fills in as each foursome saves a hole.</p>
       ) : (
         <ol className="flex flex-col gap-2">
-          <StandingRow row={leader} position={leader.position} isLeader={props.isCup} isFiona={false} />
-          {fiona && <StandingRow row={fiona} position={fiona.position} isLeader={false} isFiona />}
-          {second && <StandingRow row={second} position={second.position} isLeader={false} isFiona={false} />}
+          <StandingRow row={leader} position={leader.position} isLeader={props.isCup} isFiona={false} isBarTab={tab.has(leader.player.id)} />
+          {fiona && <StandingRow row={fiona} position={fiona.position} isLeader={false} isFiona isBarTab={tab.has(fiona.player.id)} />}
+          {second && <StandingRow row={second} position={second.position} isLeader={false} isFiona={false} isBarTab={tab.has(second.player.id)} />}
         </ol>
       )}
     </>

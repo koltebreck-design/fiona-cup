@@ -1,5 +1,5 @@
 import { formatToPar } from "@/lib/scoring";
-import { CupTag, FionaTag } from "./ui/tag";
+import { BarTabTag, CupTag, FionaTag } from "./ui/tag";
 
 export type RowData = {
   player: { name: string; courseHcp: number };
@@ -9,14 +9,17 @@ export type RowData = {
   netToPar: number;
 };
 
-// One leaderboard row. The Fiona spot gets the pink glow and a FIONA tag; the Cup leader gets a CUP tag.
+// One leaderboard row. The Fiona spot gets the pink glow and a FIONA tag; the Cup leader
+// gets a CUP tag; whoever owes the most Beer Putt beers gets a BAR TAB tag.
 export function StandingRow({
   row,
   position,
   isFiona,
   isLeader,
+  isBarTab = false,
   final = false,
 }: {
+  isBarTab?: boolean;
   row: RowData;
   position: string | number;
   isFiona: boolean;
@@ -36,6 +39,7 @@ export function StandingRow({
           <span className="heading">{row.player.name}</span>
           {isLeader && <CupTag />}
           {isFiona && <FionaTag />}
+          {isBarTab && <BarTabTag />}
         </span>
         <span className="caption text-ink-muted">
           {!started
