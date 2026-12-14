@@ -12,6 +12,10 @@ import { AdminUnlock } from "./admin-unlock";
 import { DbStatus, DbStatusLoading } from "./db-status";
 import { EventForm, type EventFormValues } from "./event-form";
 import { ClearScores } from "./clear-scores";
+import { FinishRound } from "./finish-round";
+import { boardData, type CurrentEvent } from "@/lib/data/event";
+import { unfinished } from "@/lib/results";
+import { buildBoard } from "@/lib/standings";
 import { LockButton } from "./lock-button";
 
 export default function SetupPage({ searchParams }: PageProps<"/setup">) {
@@ -127,6 +131,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
         )
       )}
       <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
+      {!startNew && current && <Finish current={current} />}
       {!startNew && current && <ClearScores eventId={current.event.id} holesSaved={current.scores.length} />}
       <LockButton />
     </>
@@ -137,4 +142,18 @@ function rosterSummary(foursomes: number[]): string {
   if (foursomes.length === 0) return "Nobody added yet";
   const groups = new Set(foursomes).size;
   return `${foursomes.length} player${foursomes.length === 1 ? "" : "s"} in ${groups} foursome${groups === 1 ? "" : "s"}`;
+}
+
+function Finish({ current }: { current: CurrentEvent }) {
+  const data = boardData(current);
+  const board = buildBoard(data.holes, data.players, data.scores, data.isCup);
+  return (
+    <FinishRound
+      eventId={current.event.id}
+      isCup={data.isCup}
+      final={current.event.status === "final"}
+      anyScores={current.scores.length > 0}
+      notDone={unfinished(board.rows).map((p) => `${p.name} (${p.thru === 0 ? "no scores" : `thru ${p.thru}`})`)}
+    />
+  );
 }

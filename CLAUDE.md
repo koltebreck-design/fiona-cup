@@ -76,7 +76,12 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard and
   Home's "Right now" card. Supabase Realtime pings the phone when a score changes
   (migration `20261216000000_live_scores.sql`), with a 30-second check as a backup.
-- `lib/fake-data.ts`: sample data for Stage 1. Screens move to the database stage by stage.
+- `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
+  her) and the Hall of Shame form check. Tested in `tests/results.test.ts`.
+- `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
+  sets the round to `final`, which locks scores, and in a Cup writes the Fiona carrier to
+  `fiona_carriers`. "Reopen round" undoes both. Results (`app/results/`) shows only a final round.
+- `app/hall-of-shame/`: reads `fiona_carriers`; admins can add years from before the app.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
   time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.

@@ -15,11 +15,3 @@ export function PageTitle({ title, caption, aside }: { title: string; caption?: 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return <h2 className="label text-ink-muted">{children}</h2>;
 }
-
-export function SampleNotice() {
-  return (
-    <p className="caption rounded-control border border-dashed border-line-strong px-3 py-2 text-ink-muted">
-      Sample data. Real scores arrive in a later stage.
-    </p>
-  );
-}

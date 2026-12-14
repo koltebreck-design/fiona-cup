@@ -49,7 +49,7 @@ export default function Home() {
 const STATUS = {
   setup: { text: "Getting ready", tone: "neutral" },
   live: { text: "Round in progress", tone: "go" },
-  final: { text: "Final", tone: "neutral" },
+  final: { text: "✓ Final", tone: "neutral" },
 } as const;
 
 function Hero({
@@ -110,9 +110,15 @@ async function RoundHero() {
         </span>
       }
       action={
-        <ButtonLink href={joined ? "/score" : "/join"} variant="primary" className="w-full">
-          {joined ? "Keep score" : "Join the round"}
-        </ButtonLink>
+        event.status === "final" ? (
+          <ButtonLink href="/results" variant="primary" className="w-full">
+            See the results
+          </ButtonLink>
+        ) : (
+          <ButtonLink href={joined ? "/score" : "/join"} variant="primary" className="w-full">
+            {joined ? "Keep score" : "Join the round"}
+          </ButtonLink>
+        )
       }
       after={
         <Card>

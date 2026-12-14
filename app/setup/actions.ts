@@ -2,6 +2,9 @@
 
 import { refresh } from "next/cache";
 import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
+import { boardData, loadCurrentEvent } from "@/lib/data/event";
+import { carrierRecord, fionaCarriers } from "@/lib/results";
+import { buildBoard } from "@/lib/standings";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   coursePar,
@@ -240,8 +243,54 @@ export async function clearScores(eventId: string): Promise<ActionState> {
     const del = await db.from(table).delete().eq("event_id", eventId);
     if (del.error) return fail(`Couldn't clear the scores (${del.error.message}).`);
   }
+  // A finished Cup that is wiped no longer has a Fiona carrier.
+  const event = await db.from("events").select("kind, year, status").eq("id", eventId).maybeSingle();
+  if (event.data?.kind === "cup" && event.data.status === "final") await db.from("fiona_carriers").delete().eq("year", event.data.year);
   const reset = await db.from("events").update({ status: "setup" }).eq("id", eventId);
   if (reset.error) return fail(`Scores cleared, but couldn't reset the round (${reset.error.message}).`);
   refresh();
   return done("All scores cleared. The round is back to getting ready.");
+}
+
+// ---------- Finishing the round ----------
+
+/** Locks the scores and puts up the results. In a Fiona Cup, Fiona's carrier joins the Hall of Shame. */
+export async function finishRound(eventId: string): Promise<ActionState> {
+  await requireAdmin();
+  const loaded = await loadCurrentEvent();
+  if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("Only the current round can be finished. Reload Setup.");
+  const { event } = loaded.data;
+  if (event.status === "final") return done("This round is already finished.");
+  const data = boardData(loaded.data);
+  const board = buildBoard(data.holes, data.players, data.scores, data.isCup);
+  if (!board.rows.some((r) => r.thru > 0)) return fail("Nobody has a score yet, so there's nothing to finish.");
+
+  const db = supabaseServer();
+  if (data.isCup) {
+    const record = carrierRecord(event.year, fionaCarriers(board, true), event.course_name);
+    if (!record) return fail("Fiona needs at least two players with scores.");
+    const saved = await db.from("fiona_carriers").upsert(record, { onConflict: "year" });
+    if (saved.error) return fail(`Couldn't add Fiona's carrier to the Hall of Shame (${saved.error.message}).`);
+  }
+  const final = await db.from("events").update({ status: "final" }).eq("id", eventId);
+  if (final.error) return fail(`Couldn't finish the round (${final.error.message}).`);
+  refresh();
+  return done("Round finished. Scores are locked and the results are up.");
+}
+
+/** Undo "finish": scores can be changed again, and a Cup's Hall of Shame line comes down until it's finished again. */
+export async function reopenRound(eventId: string): Promise<ActionState> {
+  await requireAdmin();
+  const db = supabaseServer();
+  const event = await db.from("events").select("kind, year, status").eq("id", eventId).maybeSingle();
+  if (!event.data) return fail("Couldn't find this round. Reload Setup.");
+  if (event.data.status !== "final") return done("This round isn't finished.");
+  if (event.data.kind === "cup") {
+    const del = await db.from("fiona_carriers").delete().eq("year", event.data.year);
+    if (del.error) return fail(`Couldn't update the Hall of Shame (${del.error.message}).`);
+  }
+  const open = await db.from("events").update({ status: "live" }).eq("id", eventId);
+  if (open.error) return fail(`Couldn't reopen the round (${open.error.message}).`);
+  refresh();
+  return done("Round reopened. Scores can be changed again.");
 }
