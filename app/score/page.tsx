@@ -101,7 +101,7 @@ async function ScoreBody() {
           event.beer_putt_on
             ? beerPutts
                 .filter((b) => ids.has(b.putterId))
-                .map((b) => ({ id: b.id, holeNumber: b.holeNumber, putterId: b.putterId, callerIds: b.callerIds, made: b.made }))
+                .map((b) => ({ id: b.id, holeNumber: b.holeNumber, putterId: b.putterId, callerIds: b.callerIds }))
             : null
         }
       />

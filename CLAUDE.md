@@ -69,7 +69,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   The Games screen (`app/games/`) shows only the side games switched on in Setup.
 - `app/score/side-game-cards.tsx`: Closest to the Pin (par 3s) and Beer Putt entry on
   the Score screen; their server actions are in `app/score/actions.ts`.
-- `lib/beer-bank.ts`: Beer Putt math (won, owed, settle-up) and `barTabIds()`, whoever
+- `lib/beer-bank.ts`: Beer Putt math (won, owed, settle-up). Made or missed comes from the
+  putter's putts on that hole (2 or fewer is made, `resolveBeerPutts()`), never from a button. Also `barTabIds()`, whoever
   owes the most beers (the BAR TAB tag, shown only when Beer Putt is on). Tested in
   `tests/beer-bank.test.ts`.
 - `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard and

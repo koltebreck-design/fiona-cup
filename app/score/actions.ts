@@ -1,5 +1,6 @@
 "use server";
 
+import { madeFromPutts } from "@/lib/beer-bank";
 import { joinedPlayer } from "@/lib/player-session";
 import { checkHoleScores, outsideFoursome } from "@/lib/score-rules";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -64,6 +65,14 @@ export async function saveHole(input: unknown): Promise<SaveResult> {
     console.error("saveHole", saved.error.message);
     return { ok: false, message: NO_SIGNAL };
   }
+  // Keep each Beer Putt's saved result in step with the putts just entered
+  // (the screens work it out from the scorecard; this column is a copy of that).
+  if (s.event.beer_putt_on) {
+    for (const e of entries) {
+      const made = madeFromPutts(e.putts) === true;
+      await db.from("beer_putts").update({ made }).eq("event_id", eventId).eq("hole_number", holeNumber).eq("putter_id", e.playerId);
+    }
+  }
   // The first score of the day starts the round.
   if (s.event.status === "setup") await db.from("events").update({ status: "live" }).eq("id", eventId).eq("status", "setup");
   return { ok: true };
@@ -100,7 +109,6 @@ export async function addBeerPutt(input: {
   holeNumber: number;
   putterId: string;
   callerIds: string[];
-  made: boolean;
 }): Promise<SaveResult> {
   const s = await scorer(input?.eventId);
   if (typeof s === "string") return { ok: false, message: s };
@@ -112,9 +120,18 @@ export async function addBeerPutt(input: {
   if (wrong) return { ok: false, message: wrong };
 
   const db = supabaseServer();
+  // Made or missed comes from the putter's putts on this hole, not from the phone.
+  const score = await db
+    .from("scores")
+    .select("putts")
+    .eq("event_id", s.eventId)
+    .eq("hole_number", input.holeNumber)
+    .eq("player_id", input.putterId)
+    .maybeSingle();
+  const made = madeFromPutts(score.data?.putts) === true;
   const putt = await db
     .from("beer_putts")
-    .insert({ event_id: s.eventId, hole_number: input.holeNumber, putter_id: input.putterId, made: input.made === true })
+    .insert({ event_id: s.eventId, hole_number: input.holeNumber, putter_id: input.putterId, made })
     .select("id")
     .single();
   if (putt.error || !putt.data) return { ok: false, message: NO_SIGNAL };

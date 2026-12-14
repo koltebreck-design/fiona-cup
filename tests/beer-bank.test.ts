@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { barTabIds, beerBank } from "@/lib/beer-bank";
+import { barTabIds, beerBank, resolveBeerPutts } from "@/lib/beer-bank";
 
 const ALL = ["ann", "bob", "cy", "dee"];
 
@@ -65,5 +65,28 @@ describe("bar tab: who owes the most", () => {
   it("shares the tab when tied", () => {
     const { balances } = beerBank([{ putterId: "ann", callerIds: ["bob", "cy"], made: true }], ALL);
     expect(barTabIds(balances)).toEqual(["bob", "cy"]);
+  });
+});
+
+describe("made or missed comes from the putts", () => {
+  const call = { putterId: "ann", holeNumber: 4, callerIds: ["bob"] };
+
+  it("2 putts or fewer is made, 3 or more is missed", () => {
+    expect(resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 4, putts: 2 }])[0].made).toBe(true);
+    expect(resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 4, putts: 1 }])[0].made).toBe(true);
+    expect(resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 4, putts: 3 }])[0].made).toBe(false);
+  });
+
+  it("waits until the hole is scored, and doesn't count meanwhile", () => {
+    const [waiting] = resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 3, putts: 1 }]);
+    expect(waiting.made).toBeNull();
+    expect(beerBank([waiting], ALL).balances.every((b) => b.net === 0)).toBe(true);
+  });
+
+  it("follows a corrected scorecard", () => {
+    const before = resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 4, putts: 3 }]);
+    const after = resolveBeerPutts([call], [{ playerId: "ann", holeNumber: 4, putts: 2 }]);
+    expect(barTabIds(beerBank(before, ALL).balances)).toEqual(["ann"]);
+    expect(barTabIds(beerBank(after, ALL).balances)).toEqual(["bob"]);
   });
 });
