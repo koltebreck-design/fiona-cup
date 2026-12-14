@@ -4,6 +4,7 @@ import {
   coursePar,
   manualFromAverage,
   parseEventForm,
+  foursomeChoices,
   parsePlayerForm,
   playerCourseHandicap,
 } from "@/lib/setup-rules";
@@ -14,7 +15,7 @@ const SIS = [7, 3, 15, 1, 11, 17, 5, 13, 9, 10, 16, 4, 8, 2, 18, 12, 6, 14];
 function eventForm(overrides: Record<string, string | null> = {}): FormData {
   const f = new FormData();
   const base: Record<string, string> = {
-    year: "2026",
+    kind: "cup",
     playDate: "2026-12-27",
     firstTee: "09:10",
     joinCode: "2712",
@@ -50,9 +51,28 @@ describe("Setup form", () => {
     }
   });
 
-  it("keeps the date in the same year", () => {
-    const r = parseEventForm(eventForm({ playDate: "2025-12-27" }));
-    expect(!r.ok && r.errors.playDate).toBe("The date should be in 2026.");
+  it("takes the year from the date", () => {
+    const r = parseEventForm(eventForm({ playDate: "2027-06-14" }));
+    expect(r.ok && r.value.year).toBe(2027);
+  });
+
+  it("needs a date", () => {
+    const r = parseEventForm(eventForm({ playDate: "" }));
+    expect(!r.ok && r.errors.playDate).toBe("Pick the date of the round.");
+  });
+
+  it("knows a Fiona Cup from a regular round", () => {
+    const cup = parseEventForm(eventForm({ kind: "cup" }));
+    const regular = parseEventForm(eventForm({ kind: "regular" }));
+    expect(cup.ok && cup.value.kind).toBe("cup");
+    expect(regular.ok && regular.value.kind).toBe("regular");
+  });
+
+  it("needs the type of round", () => {
+    for (const kind of [null, "", "party"]) {
+      const r = parseEventForm(eventForm({ kind }));
+      expect(!r.ok && r.errors.kind).toBe("Pick Fiona Cup or Regular round.");
+    }
   });
 
   it("checks rating and slope ranges", () => {
@@ -125,11 +145,39 @@ describe("Player form", () => {
     expect(r.ok && r.value).toMatchObject({ handicapIndex: null, averageScore: 103, nassauTeam: "B" });
   });
 
+  it("accepts any foursome number, for groups of any size", () => {
+    const r = parsePlayerForm(playerForm({ name: "Kim", foursome: "7", handicapIndex: "10" }));
+    expect(r.ok && r.value.foursome).toBe(7);
+  });
+
   it("needs a name, a foursome and a sensible handicap", () => {
-    const r = parsePlayerForm(playerForm({ name: "", foursome: "3", handicapIndex: "60" }));
+    const r = parsePlayerForm(playerForm({ name: "", foursome: "0", handicapIndex: "60" }));
     expect(r.ok).toBe(false);
     if (r.ok) return;
     expect(Object.keys(r.errors).sort()).toEqual(["foursome", "handicapIndex", "name"]);
+  });
+});
+
+describe("foursomes to pick from", () => {
+  const four = (f: number, n: number) => Array.from({ length: n }, (_, i) => ({ playerId: `${f}-${i}`, foursome: f }));
+
+  it("offers foursome 1 for the first player", () => {
+    expect(foursomeChoices([], null)).toEqual([{ foursome: 1, count: 0, full: false, isNew: true }]);
+  });
+
+  it("keeps adding foursomes as they fill up: no limit of 8 players", () => {
+    const roster = [...four(1, 4), ...four(2, 4), ...four(3, 2)];
+    expect(foursomeChoices(roster, null)).toEqual([
+      { foursome: 1, count: 4, full: true, isNew: false },
+      { foursome: 2, count: 4, full: true, isNew: false },
+      { foursome: 3, count: 2, full: false, isNew: false },
+      { foursome: 4, count: 0, full: false, isNew: true },
+    ]);
+  });
+
+  it("lets a player in a full foursome stay where they are", () => {
+    const choices = foursomeChoices(four(1, 4), "1-2");
+    expect(choices[0]).toMatchObject({ foursome: 1, full: false });
   });
 });
 

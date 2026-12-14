@@ -1,6 +1,8 @@
-# Fiona Cup
+# Fiona Golf
 
-A golf scoring web app for 8 friends who play one round a year, on December 27.
+A golf scoring web app for a group of friends. The big round is the yearly Fiona Cup
+on December 27, but the app works for regular rounds all year, with any number of
+players and foursomes.
 Next.js (App Router), TypeScript and Tailwind CSS, deployed on Vercel.
 
 The owner is the designer and a beginner. Claude writes all the code.
@@ -51,7 +53,14 @@ The owner is the designer and a beginner. Claude writes all the code.
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
   Both are covered by `npm test` (tests in `tests/`). Change the math only with a
   test that shows the new behaviour.
-- `lib/data/event.ts`: reads the current round (the latest year) from the database.
+- `lib/data/event.ts`: reads the current round (the one set up most recently) from the
+  database. A round is either the Fiona Cup (`kind = 'cup'`, one per year) or a regular
+  round (`'regular'`). Use `roundTitle()` for its name. Any number of foursomes, 4 players each.
+- `lib/score-rules.ts`: checks for saving scores (tested in `tests/score-rules.test.ts`).
+- `lib/player-pass.ts` and `lib/player-session.ts`: the signed "player pass" cookie a
+  phone gets on the Join screen (round + player, 2 days, cancelled by changing the round code).
+- `app/join/actions.ts` and `app/score/actions.ts`: Join and score saving. `saveHole`
+  checks the player pass and only saves scores for the player's own foursome.
 - `app/setup/actions.ts`: the server actions that save Setup and Players. Each one
   starts with `requireAdmin()`.
 - `lib/fake-data.ts`: sample data for Stage 1. Screens move to the database stage by stage.

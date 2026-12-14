@@ -8,7 +8,7 @@ import { PlayerEditor, type EditablePlayer } from "./player-editor";
 export type RowPlayer = {
   playerId: string;
   name: string;
-  foursome: 1 | 2;
+  foursome: number;
   handicapIndex: number | null;
   usualScore: number | null;
   courseHandicap: number;
@@ -25,7 +25,9 @@ export function PlayerRow({
   eventId,
   course,
   nassauOn,
+  roster,
 }: {
+  roster: Array<{ playerId: string; foursome: number }>;
   player: RowPlayer;
   admin: boolean;
   eventId: string;
@@ -39,7 +41,7 @@ export function PlayerRow({
     const initial: EditablePlayer = {
       playerId: player.playerId,
       name: player.name,
-      foursome: String(player.foursome) as "1" | "2",
+      foursome: String(player.foursome),
       handicapType: manual ? "manual" : "index",
       handicapIndex: manual ? "" : indexText(player.handicapIndex!),
       averageScore: player.usualScore === null ? "" : String(player.usualScore),
@@ -47,7 +49,7 @@ export function PlayerRow({
     };
     return (
       <li className="rounded-card border-accent-line border-accent bg-surface-raised p-4">
-        <PlayerEditor eventId={eventId} course={course} nassauOn={nassauOn} initial={initial} onDone={() => setEditing(false)} />
+        <PlayerEditor eventId={eventId} course={course} nassauOn={nassauOn} initial={initial} roster={roster} onDone={() => setEditing(false)} />
       </li>
     );
   }

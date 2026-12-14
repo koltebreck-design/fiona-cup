@@ -18,7 +18,7 @@ async function checkDatabase(): Promise<Status> {
     return {
       ok: false,
       reason: events.error.code === "42P01" || events.error.code === "PGRST205"
-        ? "Connected, but the Fiona Cup tables haven't been created yet."
+        ? "Connected, but the Fiona Golf tables haven't been created yet."
         : `Couldn't reach the database (${events.error.message}).`,
     };
   }

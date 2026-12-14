@@ -1,12 +1,99 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { ButtonLink } from "../components/ui/button";
+import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
-import { SampleNotice } from "../components/ui/page-title";
-import { ScoreEntry } from "./score-entry";
+import { PageTitle } from "../components/ui/page-title";
+import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { joinedPlayer } from "@/lib/player-session";
+import { LeaveButton } from "../join/leave-button";
+import { ScoreEntry, type Saved } from "./score-entry";
 
 export default function ScorePage() {
   return (
     <Page>
-      <ScoreEntry />
-      <SampleNotice />
+      <Suspense
+        fallback={
+          <>
+            <PageTitle title="Score" />
+            <Card><p className="caption text-ink-muted">Loading your scorecard…</p></Card>
+          </>
+        }
+      >
+        <ScoreBody />
+      </Suspense>
     </Page>
+  );
+}
+
+async function ScoreBody() {
+  await cookies(); // read on every visit
+  const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
+
+  if (loaded.state !== "ready") {
+    return (
+      <>
+        <PageTitle title="Score" />
+        <Card>
+          <CardTitle>{loaded.state === "empty" ? "No round yet" : "Can't load the round"}</CardTitle>
+          <p className="caption text-ink-muted">
+            {loaded.state === "empty" ? "The organizer sets up the round first." : loaded.reason}
+          </p>
+        </Card>
+      </>
+    );
+  }
+
+  const { event, holes, roster, scores } = loaded.data;
+  const you = me && me.eventId === event.id ? roster.find((p) => p.playerId === me.playerId) : undefined;
+
+  if (!you) {
+    return (
+      <>
+        <PageTitle title="Score" caption={`${roundTitle(event)} · ${event.course_name}`} />
+        <Card className="flex flex-col gap-4">
+          <CardTitle>Join to keep score</CardTitle>
+          <p className="caption text-ink-muted">Enter the round code and pick your name. Then you can score for your foursome.</p>
+          <ButtonLink href="/join" variant="primary">Join the round</ButtonLink>
+        </Card>
+      </>
+    );
+  }
+
+  if (holes.length !== 18) {
+    return (
+      <Card>
+        <CardTitle>Holes not set up</CardTitle>
+        <p className="caption text-ink-muted">The organizer needs to finish the holes in Setup.</p>
+      </Card>
+    );
+  }
+
+  const group = roster
+    .filter((p) => p.foursome === you.foursome)
+    .map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap }));
+  const ids = new Set(group.map((p) => p.id));
+  const saved: Saved = {};
+  for (const s of scores) {
+    if (!ids.has(s.player_id)) continue;
+    (saved[s.hole_number] ??= {})[s.player_id] = { gross: s.gross, putts: s.putts };
+  }
+
+  return (
+    <>
+      <ScoreEntry
+        eventId={event.id}
+        foursome={you.foursome}
+        holes={holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index }))}
+        players={group}
+        saved={saved}
+        snakeOn={event.snake_on}
+        locked={event.status === "final"}
+      />
+      <div className="flex items-center justify-between gap-3">
+        <span className="caption text-ink-muted">Scoring as {you.name}</span>
+        <LeaveButton />
+      </div>
+    </>
   );
 }

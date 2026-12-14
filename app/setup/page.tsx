@@ -7,27 +7,27 @@ import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
 import { Tag } from "../components/ui/tag";
 import { adminCodeIsSet, isAdmin } from "@/lib/admin-session";
-import { loadCurrentEvent, loadJoinCode } from "@/lib/data/event";
+import { loadCurrentEvent, loadJoinCode, roundTitle } from "@/lib/data/event";
 import { AdminUnlock } from "./admin-unlock";
 import { DbStatus, DbStatusLoading } from "./db-status";
 import { EventForm, type EventFormValues } from "./event-form";
 import { LockButton } from "./lock-button";
 
-export default function SetupPage() {
+export default function SetupPage({ searchParams }: PageProps<"/setup">) {
   return (
     <Page>
-      <PageTitle title="Setup" caption="Course, round code, holes and side games." aside={<Tag tone="amber">Admin</Tag>} />
+      <PageTitle title="Setup" caption="Round type, course, round code, holes and side games." aside={<Tag tone="amber">Admin</Tag>} />
       <Suspense fallback={<DbStatusLoading />}>
         <DbStatus />
       </Suspense>
       <Suspense fallback={<Card><p className="caption text-ink-muted">Loading setup…</p></Card>}>
-        <SetupBody />
+        <SetupBody searchParams={searchParams} />
       </Suspense>
     </Page>
   );
 }
 
-async function SetupBody() {
+async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["searchParams"] }) {
   await cookies(); // read on every visit
   if (!adminCodeIsSet()) {
     return (
@@ -51,62 +51,88 @@ async function SetupBody() {
     );
   }
 
+  const current = loaded.state === "ready" ? loaded.data : null;
+  const startNew = !current || (await searchParams).new === "1";
+
+  // A new round starts from the last round's course, so a repeat course is one tap.
+  const base = current?.event;
+  const byNumber = new Map((current?.holes ?? []).map((h) => [h.number, h]));
+  const course = {
+    courseName: base?.course_name ?? "",
+    tees: base?.tees ?? "",
+    courseRating: base ? String(base.course_rating) : "",
+    slope: base ? String(base.slope) : "",
+    pars: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.par ?? 4)),
+    strokeIndexes: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.stroke_index ?? "")),
+    skinsOn: base?.skins_on ?? true,
+    closestToPinOn: base?.closest_to_pin_on ?? true,
+    snakeOn: base?.snake_on ?? true,
+    nassauOn: base?.nassau_on ?? false,
+    beerPuttOn: base?.beer_putt_on ?? true,
+  };
+
   let initial: EventFormValues;
-  if (loaded.state === "ready") {
-    const { event, holes } = loaded.data;
-    const byNumber = new Map(holes.map((h) => [h.number, h]));
+  if (!startNew && base) {
     initial = {
-      year: String(event.year),
-      playDate: event.play_date,
-      firstTee: event.first_tee?.slice(0, 5) ?? "",
-      joinCode: (await loadJoinCode(event.id)) ?? "",
-      courseName: event.course_name,
-      tees: event.tees,
-      courseRating: String(event.course_rating),
-      slope: String(event.slope),
-      pars: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.par ?? 4)),
-      strokeIndexes: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.stroke_index ?? "")),
-      skinsOn: event.skins_on,
-      closestToPinOn: event.closest_to_pin_on,
-      snakeOn: event.snake_on,
-      nassauOn: event.nassau_on,
-      beerPuttOn: event.beer_putt_on,
+      ...course,
+      eventId: base.id,
+      kind: base.kind,
+      playDate: base.play_date,
+      firstTee: base.first_tee?.slice(0, 5) ?? "",
+      joinCode: (await loadJoinCode(base.id)) ?? "",
     };
   } else {
-    await io(); // read today's year on every visit
-    const year = new Date().getFullYear();
-    initial = {
-      year: String(year),
-      playDate: `${year}-12-27`,
-      firstTee: "",
-      joinCode: "",
-      courseName: "",
-      tees: "",
-      courseRating: "",
-      slope: "",
-      pars: Array(18).fill("4"),
-      strokeIndexes: Array(18).fill(""),
-      skinsOn: true,
-      closestToPinOn: true,
-      snakeOn: true,
-      nassauOn: false,
-      beerPuttOn: true,
-    };
+    await io(); // read today's date on every visit
+    // Today on the West Coast (the server's own clock is on UTC). "en-CA" writes dates as 2026-12-27.
+    const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
+    initial = { ...course, eventId: null, kind: "regular", playDate: date, firstTee: "", joinCode: "" };
   }
+
+  const copyFrom =
+    startNew && current && current.roster.length > 0
+      ? { eventId: current.event.id, count: current.roster.length, label: `${roundTitle(current.event)}, ${current.event.course_name}` }
+      : null;
 
   return (
     <>
-      {loaded.state === "ready" && (
-        <Card className="flex items-center justify-between gap-3">
-          <span className="flex flex-col">
-            <span className="body font-bold">Players and handicaps</span>
-            <span className="caption text-ink-muted">{loaded.data.roster.length} of 8 added</span>
-          </span>
-          <ButtonLink href="/players">Players</ButtonLink>
-        </Card>
+      {startNew ? (
+        current && (
+          <Card className="flex items-center justify-between gap-3">
+            <span className="flex flex-col">
+              <span className="body font-bold">New round</span>
+              <span className="caption text-ink-muted">Starts from the last round&apos;s course. Change what you need.</span>
+            </span>
+            <ButtonLink href="/setup" variant="quiet">Cancel</ButtonLink>
+          </Card>
+        )
+      ) : (
+        current && (
+          <>
+            <Card className="flex items-center justify-between gap-3">
+              <span className="flex flex-col">
+                <span className="body font-bold">Players and handicaps</span>
+                <span className="caption text-ink-muted">{rosterSummary(current.roster.map((p) => p.foursome))}</span>
+              </span>
+              <ButtonLink href="/players">Players</ButtonLink>
+            </Card>
+            <Card className="flex items-center justify-between gap-3">
+              <span className="flex flex-col">
+                <span className="body font-bold">Playing another day?</span>
+                <span className="caption text-ink-muted">Start a new round. This one stays saved.</span>
+              </span>
+              <ButtonLink href="/setup?new=1">New round</ButtonLink>
+            </Card>
+          </>
+        )
       )}
-      <EventForm initial={initial} isNew={loaded.state === "empty"} />
+      <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
       <LockButton />
     </>
   );
+}
+
+function rosterSummary(foursomes: number[]): string {
+  if (foursomes.length === 0) return "Nobody added yet";
+  const groups = new Set(foursomes).size;
+  return `${foursomes.length} player${foursomes.length === 1 ? "" : "s"} in ${groups} foursome${groups === 1 ? "" : "s"}`;
 }

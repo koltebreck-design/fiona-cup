@@ -2,16 +2,17 @@ import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 
-// Reads the current Fiona Cup round (the latest year) from the database.
+// Reads the current round from the database: the one set up most recently.
 
 type Tables = Database["public"]["Tables"];
 export type EventRow = Tables["events"]["Row"];
 export type HoleRow = Tables["holes"]["Row"];
+export type ScoreRow = Tables["scores"]["Row"];
 
 export type RosterPlayer = {
   playerId: string;
   name: string;
-  foursome: 1 | 2;
+  foursome: number;
   handicapIndex: number | null;
   manualCourseHandicap: number | null;
   usualScore: number | null;
@@ -24,6 +25,7 @@ export type CurrentEvent = {
   event: EventRow;
   holes: HoleRow[];
   roster: RosterPlayer[];
+  scores: ScoreRow[];
 };
 
 export type LoadResult =
@@ -42,7 +44,7 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
   const { data: event, error } = await db
     .from("events")
     .select("*")
-    .order("year", { ascending: false })
+    .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
   if (error) return { state: "offline", reason: `Couldn't reach the database (${error.message}).` };
@@ -52,7 +54,7 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
     db.from("holes").select("*").eq("event_id", event.id).order("number"),
     db.from("event_players").select("*").eq("event_id", event.id),
     db.from("players").select("id, name"),
-    db.from("scores").select("player_id").eq("event_id", event.id),
+    db.from("scores").select("*").eq("event_id", event.id),
   ]);
   const failed = holes.error ?? players.error ?? people.error ?? scored.error;
   if (failed) return { state: "offline", reason: `Couldn't read the round (${failed.message}).` };
@@ -64,7 +66,7 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
     .map((p) => ({
       playerId: p.player_id,
       name: names.get(p.player_id) ?? "?",
-      foursome: p.foursome as 1 | 2,
+      foursome: p.foursome,
       handicapIndex: p.handicap_index === null ? null : Number(p.handicap_index),
       manualCourseHandicap: p.manual_course_handicap,
       usualScore: p.usual_score,
@@ -76,11 +78,21 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
 
   return {
     state: "ready",
-    data: { event: { ...event, course_rating: Number(event.course_rating) }, holes: holes.data ?? [], roster },
+    data: {
+      event: { ...event, course_rating: Number(event.course_rating) },
+      holes: holes.data ?? [],
+      roster,
+      scores: scored.data ?? [],
+    },
   };
 }
 
 export async function loadJoinCode(eventId: string): Promise<string | null> {
   const { data } = await supabaseServer().from("event_secrets").select("join_code").eq("event_id", eventId).maybeSingle();
   return data?.join_code ?? null;
+}
+
+/** Display name for a round: "Fiona Cup 2026", or "Fiona Golf" for a regular round. */
+export function roundTitle(event: Pick<EventRow, "kind" | "year">): string {
+  return event.kind === "cup" ? `Fiona Cup ${event.year}` : "Fiona Golf";
 }

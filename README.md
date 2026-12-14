@@ -1,6 +1,6 @@
-# Fiona Cup
+# Fiona Golf
 
-Fiona Golf App: scoring for the Fiona Cup, played every December 27.
+Golf scoring for a group of friends: the yearly Fiona Cup on December 27, and regular rounds all year.
 
 ## Run it on your computer
 

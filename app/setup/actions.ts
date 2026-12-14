@@ -44,30 +44,37 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
   const v = parsed.value;
   const par = coursePar(v.holes);
   const db = supabaseServer();
+  const eventId = String(form.get("eventId") ?? "") || null; // empty = a new round
+  const copyFrom = String(form.get("copyPlayersFrom") ?? "") || null;
 
-  const { data: event, error } = await db
-    .from("events")
-    .upsert(
-      {
-        year: v.year,
-        play_date: v.playDate,
-        first_tee: v.firstTee,
-        course_name: v.courseName,
-        tees: v.tees,
-        course_rating: v.courseRating,
-        slope: v.slope,
-        par,
-        skins_on: v.skinsOn,
-        closest_to_pin_on: v.closestToPinOn,
-        snake_on: v.snakeOn,
-        nassau_on: v.nassauOn,
-        beer_putt_on: v.beerPuttOn,
-      },
-      { onConflict: "year" },
-    )
-    .select("id")
-    .single();
-  if (error || !event) return fail(`Couldn't save the round (${error?.message ?? "no reply"}).`);
+  const fields = {
+    kind: v.kind,
+    year: v.year,
+    play_date: v.playDate,
+    first_tee: v.firstTee,
+    course_name: v.courseName,
+    tees: v.tees,
+    course_rating: v.courseRating,
+    slope: v.slope,
+    par,
+    skins_on: v.skinsOn,
+    closest_to_pin_on: v.closestToPinOn,
+    snake_on: v.snakeOn,
+    nassau_on: v.nassauOn,
+    beer_putt_on: v.beerPuttOn,
+  };
+  const saved = eventId
+    ? await db.from("events").update(fields).eq("id", eventId).select("id").single()
+    : await db.from("events").insert(fields).select("id").single();
+  const event = saved.data;
+  if (saved.error || !event) {
+    if (saved.error?.message.includes("events_one_cup_per_year")) {
+      return fail(`There's already a Fiona Cup in ${v.year}.`, {
+        kind: `Make this a regular round, or edit the ${v.year} Fiona Cup.`,
+      });
+    }
+    return fail(`Couldn't save the round (${saved.error?.message ?? "no reply"}).`);
+  }
 
   const secrets = await db.from("event_secrets").upsert({ event_id: event.id, join_code: v.joinCode });
   if (secrets.error) return fail(`Couldn't save the round code (${secrets.error.message}).`);
@@ -80,12 +87,45 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     );
   if (holes.error) return fail(`Couldn't save the holes (${holes.error.message}).`);
 
+  const course = { slope: v.slope, courseRating: v.courseRating, par };
+  if (!eventId && copyFrom) {
+    const copied = await copyPlayers(copyFrom, event.id, course);
+    if (!copied.ok) return copied;
+    refresh();
+    return done(`Round created. ${copied.message}`);
+  }
+
   // The course may have changed, so work out every player's course handicap again.
-  const recalculated = await recalculateHandicaps(event.id, { slope: v.slope, courseRating: v.courseRating, par });
+  const recalculated = await recalculateHandicaps(event.id, course);
   if (!recalculated.ok) return recalculated;
 
   refresh();
-  return done(recalculated.message ?? "Saved.");
+  return done(eventId ? (recalculated.message ?? "Saved.") : "Round created. Now add the players.");
+}
+
+/** Puts last round's players into a new round, in the same foursomes, with handicaps for the new course. */
+async function copyPlayers(fromEventId: string, toEventId: string, course: Course): Promise<ActionState> {
+  const db = supabaseServer();
+  const { data, error } = await db.from("event_players").select("*").eq("event_id", fromEventId);
+  if (error) return fail(`The round was created, but its players couldn't be copied (${error.message}).`);
+  const rows = (data ?? []).map((p) => {
+    const index = p.handicap_index === null ? null : Number(p.handicap_index);
+    const manual = p.usual_score === null ? p.manual_course_handicap : manualFromAverage(p.usual_score, course.par);
+    return {
+      event_id: toEventId,
+      player_id: p.player_id,
+      foursome: p.foursome,
+      handicap_index: index,
+      usual_score: p.usual_score,
+      manual_course_handicap: manual,
+      course_handicap: playerCourseHandicap({ handicapIndex: index, manualCourseHandicap: manual }, course),
+      nassau_team: p.nassau_team,
+    };
+  });
+  if (rows.length === 0) return done("Now add the players.");
+  const added = await db.from("event_players").insert(rows);
+  if (added.error) return fail(`The round was created, but its players couldn't be copied (${added.error.message}).`);
+  return done(`Copied ${rows.length} player${rows.length === 1 ? "" : "s"} from the last round.`);
 }
 
 async function recalculateHandicaps(eventId: string, course: Course): Promise<ActionState> {
@@ -120,7 +160,7 @@ async function loadCourse(eventId: string): Promise<Course | null> {
 
 /** Turns database refusals into messages a person can act on. */
 function playerError(message: string): ActionState {
-  if (message.includes("already full")) return fail("That foursome already has 4 players.", { foursome: "Full: pick the other foursome." });
+  if (message.includes("already full")) return fail("That foursome already has 4 players.", { foursome: "Full: pick another foursome." });
   if (message.includes("players_name_key")) return fail("Someone already has that name.", { name: "Use a different name." });
   return fail(`Couldn't save the player (${message}).`);
 }
@@ -166,7 +206,7 @@ export async function savePlayer(_prev: ActionState, form: FormData): Promise<Ac
   }
   const added = await db.from("event_players").insert({ event_id: eventId, player_id: person.id, ...handicapFields });
   if (added.error) {
-    if (added.error.message.includes("event_players_pkey")) return fail(`${person.name} is already playing this year.`);
+    if (added.error.message.includes("event_players_pkey")) return fail(`${person.name} is already in this round.`);
     return playerError(added.error.message);
   }
   refresh();

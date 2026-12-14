@@ -8,7 +8,14 @@ export type Result<T> = { ok: true; value: T } | { ok: false; errors: FieldError
 
 export type HoleInput = { number: number; par: number; strokeIndex: number };
 
+export type RoundKind = "cup" | "regular";
+
+export const MAX_FOURSOMES = 50;
+export const FOURSOME_SIZE = 4;
+
 export type EventInput = {
+  kind: RoundKind;
+  /** Taken from the date, so it can never disagree with it. */
   year: number;
   playDate: string; // YYYY-MM-DD
   firstTee: string | null; // HH:MM
@@ -47,14 +54,16 @@ const SIDE_GAME_FIELDS = ["skinsOn", "closestToPinOn", "snakeOn", "nassauOn", "b
 export function parseEventForm(form: FormData): Result<EventInput> {
   const errors: FieldErrors = {};
 
-  const year = num(text(form, "year"));
-  if (!Number.isInteger(year) || year < 2000 || year > 2100) errors.year = "Enter a year like 2026.";
+  const kindRaw = text(form, "kind");
+  if (kindRaw !== "cup" && kindRaw !== "regular") errors.kind = "Pick Fiona Cup or Regular round.";
+  const kind: RoundKind = kindRaw === "cup" ? "cup" : "regular";
 
   const playDate = text(form, "playDate");
+  const year = Number(playDate.slice(0, 4));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(playDate) || Number.isNaN(Date.parse(playDate))) {
     errors.playDate = "Pick the date of the round.";
-  } else if (Number.isInteger(year) && Number(playDate.slice(0, 4)) !== year) {
-    errors.playDate = `The date should be in ${year}.`;
+  } else if (year < 2000 || year > 2100) {
+    errors.playDate = "Pick a date between 2000 and 2100.";
   }
 
   const firstTeeRaw = text(form, "firstTee");
@@ -98,7 +107,7 @@ export function parseEventForm(form: FormData): Result<EventInput> {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { year, playDate, firstTee, joinCode, courseName, tees, courseRating, slope, holes, ...sideGames },
+    value: { kind, year, playDate, firstTee, joinCode, courseName, tees, courseRating, slope, holes, ...sideGames },
   };
 }
 
@@ -121,7 +130,7 @@ export function checkStrokeIndexes(holes: HoleInput[]): string | null {
 
 export type PlayerInput = {
   name: string;
-  foursome: 1 | 2;
+  foursome: number;
   handicapIndex: number | null;
   /** Only for players without an index: their usual 18-hole score. */
   averageScore: number | null;
@@ -135,8 +144,8 @@ export function parsePlayerForm(form: FormData): Result<PlayerInput> {
   const name = text(form, "name").replace(/\s+/g, " ");
   if (name.length < 1 || name.length > 40) errors.name = "Enter a name (up to 40 letters).";
 
-  const foursomeRaw = text(form, "foursome");
-  if (foursomeRaw !== "1" && foursomeRaw !== "2") errors.foursome = "Pick foursome 1 or 2.";
+  const foursome = num(text(form, "foursome"));
+  if (!Number.isInteger(foursome) || foursome < 1 || foursome > MAX_FOURSOMES) errors.foursome = "Pick a foursome.";
 
   const hasIndex = text(form, "handicapType") !== "manual";
   let handicapIndex: number | null = null;
@@ -162,8 +171,29 @@ export function parsePlayerForm(form: FormData): Result<PlayerInput> {
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { name, foursome: foursomeRaw === "1" ? 1 : 2, handicapIndex, averageScore, nassauTeam },
+    value: { name, foursome, handicapIndex, averageScore, nassauTeam },
   };
+}
+
+/**
+ * The foursomes to offer when adding or moving a player: every foursome in use, plus
+ * the next new one. A full foursome is offered only to someone already in it.
+ */
+export function foursomeChoices(
+  roster: Array<{ playerId: string; foursome: number }>,
+  playerId: string | null,
+): Array<{ foursome: number; count: number; full: boolean; isNew: boolean }> {
+  const counts = new Map<number, number>();
+  for (const p of roster) counts.set(p.foursome, (counts.get(p.foursome) ?? 0) + 1);
+  const used = [...counts.keys()].sort((a, b) => a - b);
+  const next = Math.min(MAX_FOURSOMES, (used.at(-1) ?? 0) + 1);
+  const mine = roster.find((p) => p.playerId === playerId)?.foursome;
+  const out = used.map((f) => {
+    const count = counts.get(f)!;
+    return { foursome: f, count, full: count >= FOURSOME_SIZE && f !== mine, isNew: false };
+  });
+  if (!counts.has(next)) out.push({ foursome: next, count: 0, full: false, isNew: true });
+  return out;
 }
 
 /** The manual course handicap from a usual score: 90% of the score over par, 0 to 36. */

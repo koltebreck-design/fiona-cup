@@ -1,5 +1,11 @@
-# Fiona Cup plan
-Annual round on Dec 27, 8 players in two foursomes. Highest net score carries Fiona, a pink flamingo driver headcover, for the year. Lowest net score wins the Cup.
+# Fiona Golf plan
+The app is called Fiona Golf. Its big day is the Fiona Cup, the annual round on Dec 27: highest net score carries Fiona, a pink flamingo driver headcover, for the year. Lowest net score wins the Cup.
+
+## Rounds and players
+- Each round is set up as either the **Fiona Cup** (one per year) or a **regular round** (any day of the year, as many as you like).
+- Any number of players, 4 to a foursome, in as many foursomes as needed.
+- The current round is the one set up most recently. Starting a new round can copy the last round's players and foursomes.
+- The Fiona spot, Results' Fiona carrier and the Hall of Shame are for Fiona Cup rounds only. Regular rounds use the same scoring and side games.
 
 ## Scoring
 - Net stroke play at 100% of course handicap.
@@ -7,7 +13,7 @@ Annual round on Dec 27, 8 players in two foursomes. Highest net score carries Fi
 - Strokes go on holes by stroke index (1 = hardest); second strokes above 18.
 - No hole counts worse than net double bogey (par + 2 + strokes received).
 - Ties are broken on the back 9, then the last 6, last 3 and 18th hole, all net.
-- The Fiona spot is whoever currently has the highest net total. On the leaderboard that player gets the pink glow and a FIONA tag.
+- In a Fiona Cup round, the Fiona spot is whoever currently has the highest net total. On the leaderboard that player gets the pink glow and a FIONA tag.
 
 ## Side games (each can be switched on or off in Setup)
 - Skins: lowest unique net score on a hole wins it; ties carry over.

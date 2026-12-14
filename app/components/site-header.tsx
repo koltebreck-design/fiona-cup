@@ -8,10 +8,10 @@ export function SiteHeader() {
       <Link
         href="/"
         className="flex min-h-tap items-center gap-3 rounded-control"
-        aria-label="Fiona Cup home"
+        aria-label="Fiona Golf home"
       >
         <LogoBadge size={48} />
-        <span className="heading">Fiona Cup</span>
+        <span className="heading">Fiona Golf</span>
       </Link>
       <ThemeToggle />
     </header>
