@@ -1,0 +1,80 @@
+-- Checks the database rules. Run against a throwaway database with:
+--   npm run db:test
+-- Each check prints PASS, or stops with an error saying what broke.
+\set ON_ERROR_STOP on
+\set QUIET on
+
+create or replace function pg_temp.expect_error(sql text, label text) returns text language plpgsql as $$
+begin
+  execute sql;
+  raise exception 'FAIL: % (it was allowed, but should not be)', label;
+exception
+  when others then
+    if sqlerrm like 'FAIL:%' then raise; end if;
+    return 'PASS: ' || label || '  (' || sqlerrm || ')';
+end;
+$$;
+
+-- Phones (anon) --------------------------------------------------------------
+set role anon;
+select case when count(*) = 18 then 'PASS: phones can read the 18 holes' else 'FAIL: phones cannot read holes' end from public.holes;
+select case when count(*) = 8 then 'PASS: phones can read players' else 'FAIL: phones cannot read players' end from public.players;
+select pg_temp.expect_error($$select * from public.event_secrets$$, 'phones cannot read the round code');
+select pg_temp.expect_error($$insert into public.players (name) values ('Hacker')$$, 'phones cannot add players');
+select pg_temp.expect_error($$update public.events set status = 'final'$$, 'phones cannot change the round');
+select pg_temp.expect_error($$delete from public.scores$$, 'phones cannot delete scores');
+select pg_temp.expect_error(
+  $$insert into public.scores (event_id, player_id, hole_number, gross) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000a', 1, 4)$$,
+  'phones cannot save scores directly');
+reset role;
+
+-- The app's server (service_role) --------------------------------------------
+set role service_role;
+select case when join_code = '2712' then 'PASS: the server can read the round code' else 'FAIL: server cannot read code' end
+  from public.event_secrets;
+insert into public.scores (event_id, player_id, hole_number, gross, putts)
+  values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000a', 1, 5, 2);
+select 'PASS: the server can save a score';
+update public.scores set gross = 4 where hole_number = 1;
+select case when updated_at is not null then 'PASS: score edits are timestamped' end from public.scores where hole_number = 1;
+
+-- Data checks -----------------------------------------------------------------
+select pg_temp.expect_error(
+  $$insert into public.scores (event_id, player_id, hole_number, gross, putts) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000b', 1, 3, 4)$$,
+  'more putts than strokes is rejected');
+select pg_temp.expect_error(
+  $$insert into public.scores (event_id, player_id, hole_number, gross) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000b', 19, 4)$$,
+  'there is no hole 19');
+select pg_temp.expect_error(
+  $$insert into public.scores (event_id, player_id, hole_number, gross) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000b', 2, 0)$$,
+  'a score of 0 is rejected');
+select pg_temp.expect_error(
+  $$update public.holes set stroke_index = 1 where number = 2$$,
+  'two holes cannot share a stroke index');
+select pg_temp.expect_error(
+  $$update public.event_secrets set join_code = '12a4'$$,
+  'the round code must be 4 digits');
+insert into public.players (id, name) values ('00000000-0000-4000-8000-000000000012', 'Ira');
+select pg_temp.expect_error(
+  $$insert into public.event_players (event_id, player_id, foursome, handicap_index, course_handicap) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-000000000012', 1, 10, 10)$$,
+  'a fifth player cannot join a full foursome');
+delete from public.event_players where player_id = '00000000-0000-4000-8000-000000000011'; -- make room in foursome 2
+select pg_temp.expect_error(
+  $$insert into public.event_players (event_id, player_id, foursome, course_handicap) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-000000000012', 2, 10)$$,
+  'a player needs an index or a manual handicap');
+
+-- Beer Putt rules
+insert into public.beer_putts (id, event_id, hole_number, putter_id, made)
+  values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-000000002026', 2, '00000000-0000-4000-8000-00000000000b', false);
+insert into public.beer_putt_callers (beer_putt_id, caller_id)
+  values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000a');
+select 'PASS: a foursome partner can call Beer Putt';
+select pg_temp.expect_error(
+  $$insert into public.beer_putt_callers (beer_putt_id, caller_id) values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000b')$$,
+  'nobody can call Beer Putt on themselves');
+select pg_temp.expect_error(
+  $$insert into public.beer_putt_callers (beer_putt_id, caller_id) values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-00000000000e')$$,
+  'the other foursome cannot call Beer Putt');
+reset role;
+
+select 'ALL CHECKS PASSED';

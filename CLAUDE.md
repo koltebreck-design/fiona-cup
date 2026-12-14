@@ -49,8 +49,29 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback).
-- `lib/fake-data.ts`: sample data for Stage 1, replaced by Supabase in Stage 2.
+- `lib/fake-data.ts`: sample data for Stage 1. Screens move to the database stage by stage.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
+
+## Database (Supabase)
+
+- Tables are created by migrations in `supabase/migrations/`. Never change a table
+  by hand in the Supabase dashboard: add a new migration file instead, and update
+  `lib/supabase/database.types.ts` in the same pull request.
+- Security model: phones (the `anon` role) can only READ, and can't read
+  `event_secrets` (round and admin codes). Every write goes through the server
+  with `supabaseServer()` from `lib/supabase/server.ts`, after checking the code.
+  New tables must enable row level security, add a read policy, and revoke
+  insert/update/delete from `anon` and `authenticated`.
+- `supabaseBrowser()` (`lib/supabase/browser.ts`) is read-only, for live updates.
+- New migrations reach the real database automatically: every production deploy
+  on Vercel runs `scripts/vercel-build.sh`, which applies them before building. So a
+  migration goes live when its pull request is merged. Preview deploys skip it.
+  Write migrations so the previous app version still works after they run.
+- `npm run db:test` checks the rules on a throwaway local Postgres
+  (`DATABASE_URL` must point at one). Cloud sessions can't open a direct database
+  connection, so check the live database through its web API instead.
+- `supabase/seed.sql` is sample data for local tests only. Never load it into the
+  real database.
 
 ## Design rules
 
