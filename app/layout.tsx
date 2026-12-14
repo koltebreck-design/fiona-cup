@@ -1,0 +1,53 @@
+import type { Metadata, Viewport } from "next";
+import { DM_Sans, Manrope } from "next/font/google";
+import "./tokens.css";
+import "./globals.css";
+import { SiteHeader } from "./components/site-header";
+
+// Titles, headings and player names
+const manrope = Manrope({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-manrope",
+});
+
+// Body text, buttons, labels and every number
+const dmSans = DM_Sans({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-dm-sans",
+});
+
+export const metadata: Metadata = {
+  title: "Fiona Cup 2026",
+  description: "One round a year, eight friends, December 27.",
+  appleWebApp: { title: "Fiona Cup", statusBarStyle: "black" },
+};
+
+export const viewport: Viewport = {
+  // Same value as the --surface token (dark), so the phone's top bar matches the app.
+  themeColor: "#1A1D23",
+};
+
+// Runs before the page paints: if this phone picked light mode last time,
+// switch to it right away so the screen never flashes dark first.
+const rememberTheme = `try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}`;
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${manrope.variable} ${dmSans.variable} h-full antialiased`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: rememberTheme }} />
+      </head>
+      <body className="min-h-full flex flex-col">
+        <SiteHeader />
+        {children}
+      </body>
+    </html>
+  );
+}
