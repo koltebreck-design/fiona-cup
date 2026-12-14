@@ -48,9 +48,26 @@ select pg_temp.expect_error(
 select pg_temp.expect_error(
   $$insert into public.scores (event_id, player_id, hole_number, gross) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000b', 2, 0)$$,
   'a score of 0 is rejected');
+-- This rule is checked when a save finishes, so ask for the check straight away here.
+begin;
+set constraints all immediate;
 select pg_temp.expect_error(
   $$update public.holes set stroke_index = 1 where number = 2$$,
   'two holes cannot share a stroke index');
+commit;
+-- A save that ends with two holes sharing a number is refused as it finishes.
+\set ON_ERROR_STOP off
+update public.holes set stroke_index = 1 where number = 2;
+\set ON_ERROR_STOP on
+select case when count(distinct stroke_index) = 18
+  then 'PASS: a save that leaves two holes sharing a stroke index is undone'
+  else 'FAIL: two holes share a stroke index' end
+from public.holes;
+insert into public.holes (event_id, number, par, stroke_index) values
+  ('00000000-0000-4000-8000-000000002026', 1, 4, 3), ('00000000-0000-4000-8000-000000002026', 2, 5, 7)
+  on conflict (event_id, number) do update set stroke_index = excluded.stroke_index;
+select case when (select stroke_index from public.holes where number = 1) = 3
+  then 'PASS: two holes can swap stroke indexes in one save' end;
 select pg_temp.expect_error(
   $$update public.event_secrets set join_code = '12a4'$$,
   'the round code must be 4 digits');
@@ -62,6 +79,13 @@ delete from public.event_players where player_id = '00000000-0000-4000-8000-0000
 select pg_temp.expect_error(
   $$insert into public.event_players (event_id, player_id, foursome, course_handicap) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-000000000012', 2, 10)$$,
   'a player needs an index or a manual handicap');
+
+select pg_temp.expect_error(
+  $$update public.event_players set course_handicap = 81 where player_id = '00000000-0000-4000-8000-00000000000a'$$,
+  'a course handicap above 80 is rejected');
+update public.event_players set course_handicap = 74 where player_id = '00000000-0000-4000-8000-00000000000a';
+select 'PASS: a course handicap of 74 (index 54, slope 155) is allowed';
+update public.event_players set course_handicap = 3 where player_id = '00000000-0000-4000-8000-00000000000a';
 
 -- Beer Putt rules
 insert into public.beer_putts (id, event_id, hole_number, putter_id, made)

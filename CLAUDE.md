@@ -48,17 +48,29 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
 - `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
-  bogey, countback).
+  bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
+  Both are covered by `npm test` (tests in `tests/`). Change the math only with a
+  test that shows the new behaviour.
+- `lib/data/event.ts`: reads the current round (the latest year) from the database.
+- `app/setup/actions.ts`: the server actions that save Setup and Players. Each one
+  starts with `requireAdmin()`.
 - `lib/fake-data.ts`: sample data for Stage 1. Screens move to the database stage by stage.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
+- With Cache Components on, call `await io()` (from `next/cache`) before reading the
+  time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.
+- In cloud sessions, Node's `fetch` needs `NODE_USE_ENV_PROXY=1` and
+  `NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt` to reach Supabase through the proxy.
 
 ## Database (Supabase)
 
 - Tables are created by migrations in `supabase/migrations/`. Never change a table
   by hand in the Supabase dashboard: add a new migration file instead, and update
   `lib/supabase/database.types.ts` in the same pull request.
+- Admin access: the admin code is the `ADMIN_CODE` environment variable on Vercel
+  (production only). Typing it on Setup saves a signed 30-day pass cookie
+  (`lib/admin-session.ts`). Changing the code cancels every pass.
 - Security model: phones (the `anon` role) can only READ, and can't read
-  `event_secrets` (round and admin codes). Every write goes through the server
+  `event_secrets` (the round code). Every write goes through the server
   with `supabaseServer()` from `lib/supabase/server.ts`, after checking the code.
   New tables must enable row level security, add a read policy, and revoke
   insert/update/delete from `anon` and `authenticated`.

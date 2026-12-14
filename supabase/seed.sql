@@ -4,8 +4,8 @@
 insert into public.events (id, year, play_date, first_tee, status, course_name, tees, course_rating, slope, par)
 values ('00000000-0000-4000-8000-000000002026', 2026, '2026-12-27', '09:10', 'setup', 'Sample Golf Club', 'White', 70.4, 125, 72);
 
-insert into public.event_secrets (event_id, join_code, admin_code)
-values ('00000000-0000-4000-8000-000000002026', '2712', '1227');
+insert into public.event_secrets (event_id, join_code)
+values ('00000000-0000-4000-8000-000000002026', '2712');
 
 insert into public.holes (event_id, number, par, stroke_index)
 select '00000000-0000-4000-8000-000000002026', n, par, si
