@@ -19,6 +19,8 @@
   --on-amber: #1A1D23;
   --amber-ink: #FFB547;
   --danger: #FF8A7E;
+  --bar-tab: #C39BFF;
+  --on-bar-tab: #1A1D23;
   --glow: 0 0 0 1.5px #FF8FC4, 0 0 16px rgba(255, 143, 196, 0.45);
 }
 [data-theme="light"] {
@@ -41,6 +43,8 @@
   --on-amber: #1A1D23;
   --amber-ink: #8A5200;
   --danger: #B3261E;
+  --bar-tab: #C39BFF;
+  --on-bar-tab: #1A1D23;
   --glow: 0 0 0 2px #A8336C, 0 0 10px rgba(255, 143, 196, 0.5);
 }
 :root {

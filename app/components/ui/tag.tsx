@@ -1,13 +1,14 @@
 import type { ReactNode } from "react";
 
 // Tags and chips: 6px corners. "fiona" is pink and only for the Fiona spot.
-type Tone = "fiona" | "accent" | "neutral" | "amber" | "go";
+type Tone = "fiona" | "accent" | "neutral" | "amber" | "barTab" | "go";
 
 const tones: Record<Tone, string> = {
   fiona: "bg-neon text-on-neon",
   accent: "border border-accent text-accent-ink",
   neutral: "border border-line-strong text-ink-muted",
   amber: "bg-amber text-on-amber",
+  barTab: "bg-bar-tab text-on-bar-tab",
   go: "border border-go text-go",
 };
 
@@ -36,6 +37,24 @@ export function CupTag() {
       <CupMark />
       Cup
     </Tag>
+  );
+}
+
+/** Beer Putt: whoever owes the most beers is running the bar tab. */
+export function BarTabTag() {
+  return (
+    <Tag tone="barTab">
+      <MugMark />
+      Bar tab
+    </Tag>
+  );
+}
+
+function MugMark() {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2">
+      <path d="M3 4h7v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4ZM10 6h2a1.5 1.5 0 0 1 1.5 1.5v1A1.5 1.5 0 0 1 12 10h-2M3 4c0-1.5 1-2 2-2 .5-1 2.5-1 3 0 1 0 2 .5 2 2" />
+    </svg>
   );
 }
 
