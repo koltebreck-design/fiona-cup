@@ -5,6 +5,8 @@ Next.js (App Router), TypeScript and Tailwind CSS, deployed on Vercel.
 
 The owner is the designer and a beginner. Claude writes all the code.
 
+**Before any work, read [docs/PLAN.md](docs/PLAN.md)**: the rules, side games, screens and build stages.
+
 @AGENTS.md
 
 ## Working with the owner
@@ -37,6 +39,18 @@ The owner is the designer and a beginner. Claude writes all the code.
     `label`, `score-xl`, `score`, `body`, `caption`.
 - Fonts load with `next/font` in `app/layout.tsx`: Manrope 700 and 800, DM Sans
   500, 600 and 700.
+
+## Where the code lives
+
+- `app/components/ui/`: shared building blocks. Use these before making new ones:
+  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`/`FionaTag`/`CupTag`,
+  `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
+  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
+- `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
+- `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
+  bogey, countback).
+- `lib/fake-data.ts`: sample data for Stage 1, replaced by Supabase in Stage 2.
+- Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 
 ## Design rules
 

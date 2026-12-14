@@ -1,0 +1,32 @@
+# Fiona Cup plan
+Annual round on Dec 27, 8 players in two foursomes. Highest net score carries Fiona, a pink flamingo driver headcover, for the year. Lowest net score wins the Cup.
+
+## Scoring
+- Net stroke play at 100% of course handicap.
+- Course handicap = Handicap Index x (Slope / 113) + (Course Rating - Par), rounded. Players with no index get a manual course handicap (90% of their average score over par, capped at 36).
+- Strokes go on holes by stroke index (1 = hardest); second strokes above 18.
+- No hole counts worse than net double bogey (par + 2 + strokes received).
+- Ties are broken on the back 9, then the last 6, last 3 and 18th hole, all net.
+- The Fiona spot is whoever currently has the highest net total. On the leaderboard that player gets the pink glow and a FIONA tag.
+
+## Side games (each can be switched on or off in Setup)
+- Skins: lowest unique net score on a hole wins it; ties carry over.
+- Closest to the Pin on every par 3.
+- Snake: the last player to three-putt holds it at the end.
+- 2-man best ball Nassau inside each foursome (optional).
+- Beer Putt: once a player is on the green, others in the same foursome can call Beer Putt before the first putt. The player must hole out in 2 strokes or fewer, with no gimmes. If they make it, each caller owes them 1 beer. If they miss, they owe each caller 1 beer. Track it in a Beer Bank (won, owed, net, and a settle-up list per pair). It never changes golf scores.
+
+## Screens (version 1)
+Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard, Side Games with the Beer Bank, Results, Hall of Shame (past Fiona carriers by year).
+
+## Build stages
+1. Every screen with fake data and shared components.
+2. Supabase database and tables.
+3. Setup, players and handicap math with tests.
+4. Real score entry.
+5. Live leaderboard with Supabase Realtime.
+6. Side games and Beer Putt with tests.
+7. Results and Hall of Shame.
+8. Polish on a phone in dark and light mode.
+
+Schedule: test round Dec 23, freeze Dec 25, open the app Dec 26 so Supabase wakes up.
