@@ -5,6 +5,8 @@ Next.js (App Router), TypeScript and Tailwind CSS, deployed on Vercel.
 
 The owner is the designer and a beginner. Claude writes all the code.
 
+**Before any work, read [docs/PLAN.md](docs/PLAN.md)**: the rules, side games, screens and build stages.
+
 @AGENTS.md
 
 ## Working with the owner
