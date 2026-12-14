@@ -3,14 +3,15 @@
 import { useState, useTransition } from "react";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
-import { Choice, Field, FormMessage } from "../components/ui/field";
+import { Field, FormMessage } from "../components/ui/field";
 import { SectionLabel } from "../components/ui/page-title";
-import { Tag } from "../components/ui/tag";
+import { BeerResult } from "../components/beer-result";
+import { madeFromPutts } from "@/lib/beer-bank";
 import { addBeerPutt, removeBeerPutt, saveClosest, type SaveResult } from "./actions";
 
 type Person = { id: string; name: string };
 export type Closest = { playerId: string; distance: string };
-export type BeerPuttEntry = { id: string; holeNumber: number; putterId: string; callerIds: string[]; made: boolean };
+export type BeerPuttEntry = { id: string; holeNumber: number; putterId: string; callerIds: string[] };
 
 const OFFLINE: SaveResult = { ok: false, message: "Not saved. Check your signal and try again." };
 async function attempt(fn: () => Promise<SaveResult>): Promise<SaveResult> {
@@ -137,19 +138,17 @@ export function BeerPuttCard({
   names: Record<string, string>;
   /** Beer Putts already saved on this hole by this foursome. */
   putts: BeerPuttEntry[];
-  /** Putts entered on the scorecard for this hole, to suggest made or missed. */
+  /** Putts on the scorecard for this hole: 2 or fewer is made, 3 or more is missed. */
   puttsOnHole: Record<string, number>;
   onAdded: (b: BeerPuttEntry) => void;
   onRemoved: (id: string) => void;
 }) {
-  const [draft, setDraft] = useState<{ putterId: string; callerIds: string[]; made: "made" | "missed" | "" } | null>(null);
+  const [draft, setDraft] = useState<{ putterId: string; callerIds: string[] } | null>(null);
   const [result, setResult] = useState<SaveResult | null>(null);
   const [pending, start] = useTransition();
 
   function pickPutter(id: string) {
-    // Suggest the result from the scorecard: holed out in 2 putts or fewer is made.
-    const putts = puttsOnHole[id];
-    setDraft((d) => ({ putterId: id, callerIds: (d?.callerIds ?? []).filter((c) => c !== id), made: putts === undefined ? "" : putts <= 2 ? "made" : "missed" }));
+    setDraft((d) => ({ putterId: id, callerIds: (d?.callerIds ?? []).filter((c) => c !== id) }));
   }
 
   return (
@@ -157,7 +156,7 @@ export function BeerPuttCard({
       <div className="flex items-center justify-between gap-3">
         <SectionLabel>Beer Putt</SectionLabel>
         {!draft && (
-          <Button variant="secondary" onClick={() => setDraft({ putterId: "", callerIds: [], made: "" })}>
+          <Button variant="secondary" onClick={() => setDraft({ putterId: "", callerIds: [] })}>
             Call Beer Putt
           </Button>
         )}
@@ -174,7 +173,7 @@ export function BeerPuttCard({
             <span className="caption text-ink-muted">Called by {b.callerIds.map((c) => names[c]).join(", ")}</span>
           </span>
           <span className="flex items-center gap-2">
-            <Tag tone={b.made ? "go" : "neutral"}>{b.made ? "✓ Made" : "✕ Missed"}</Tag>
+            <BeerResult made={madeFromPutts(puttsOnHole[b.putterId])} putts={puttsOnHole[b.putterId]} />
             <Button
               variant="quiet"
               className="px-2"
@@ -212,31 +211,24 @@ export function BeerPuttCard({
                   })
                 }
               />
-              <Choice
-                name={`beer-result-${holeNumber}`}
-                label="Holed out in 2 or fewer?"
-                value={draft.made}
-                onChange={(made) => setDraft({ ...draft, made })}
-                options={[
-                  { value: "made", label: "Made it" },
-                  { value: "missed", label: "Missed" },
-                ]}
-              />
-              <p className="caption text-ink-muted">No gimmes. Made: each caller owes them a beer. Missed: they owe each caller one.</p>
+              <p className="caption text-ink-muted">
+                No need to say made or missed: it comes from their putts on this hole. 2 or fewer is made (each caller owes
+                them a beer), 3 or more is missed (they owe each caller one). No gimmes.
+              </p>
             </>
           )}
           <div className="flex gap-2">
             <Button
               variant="secondary"
               className="flex-1"
-              disabled={pending || !draft.putterId || draft.callerIds.length === 0 || draft.made === ""}
+              disabled={pending || !draft.putterId || draft.callerIds.length === 0}
               onClick={() =>
                 start(async () => {
-                  const entry = { eventId, holeNumber, putterId: draft.putterId, callerIds: draft.callerIds, made: draft.made === "made" };
+                  const entry = { eventId, holeNumber, putterId: draft.putterId, callerIds: draft.callerIds };
                   const r = await attempt(() => addBeerPutt(entry));
                   setResult(r);
                   if (r.ok && r.id) {
-                    onAdded({ id: r.id, holeNumber, putterId: entry.putterId, callerIds: entry.callerIds, made: entry.made });
+                    onAdded({ id: r.id, holeNumber, putterId: entry.putterId, callerIds: entry.callerIds });
                     setDraft(null);
                   }
                 })

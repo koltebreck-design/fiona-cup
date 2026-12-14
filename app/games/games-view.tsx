@@ -5,9 +5,10 @@ import { Card, CardTitle } from "../components/ui/card";
 import { SectionLabel } from "../components/ui/page-title";
 import { Tabs } from "../components/ui/tabs";
 import { Tag } from "../components/ui/tag";
+import { BeerResult } from "../components/beer-result";
 import { LiveBadge } from "../components/live-board";
 import { useLiveScores } from "../components/use-live-scores";
-import { beerBank } from "@/lib/beer-bank";
+import { beerBank, resolveBeerPutts } from "@/lib/beer-bank";
 import type { BeerPuttRow } from "@/lib/data/beer-putts";
 import type { Hole } from "@/lib/scoring";
 import { matchStatus, nassau, skins, snake, type GamePlayer } from "@/lib/side-games";
@@ -33,7 +34,11 @@ export function GamesView(props: GamesViewProps) {
   const name = (id: string | null | undefined) => props.players.find((p) => p.id === id)?.name ?? "?";
 
   const tabs = [
-    props.on.beer && { id: "beer", label: "Beer Bank", content: <BeerBankPanel putts={beerPutts ?? []} players={props.players} name={name} /> },
+    props.on.beer && {
+      id: "beer",
+      label: "Beer Bank",
+      content: <BeerBankPanel putts={resolveBeerPutts(beerPutts ?? [], scores)} players={props.players} name={name} />,
+    },
     props.on.skins && { id: "skins", label: "Skins", content: <SkinsPanel {...props} scores={scores} name={name} /> },
     props.on.closest && { id: "pins", label: "Pins", content: <PinsPanel {...props} name={name} /> },
     props.on.snake && { id: "snake", label: "Snake", content: <SnakePanel scores={scores} name={name} /> },
@@ -62,13 +67,22 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="caption rounded-control border border-dashed border-line-strong px-4 py-3 text-ink-muted">{children}</p>;
 }
 
-function BeerBankPanel({ putts, players, name }: { putts: BeerPuttRow[]; players: GamePlayer[]; name: (id: string) => string }) {
+function BeerBankPanel({
+  putts,
+  players,
+  name,
+}: {
+  putts: Array<BeerPuttRow & { made: boolean | null }>;
+  players: GamePlayer[];
+  name: (id: string) => string;
+}) {
   const { balances, settleUp } = beerBank(putts, players.map((p) => p.id));
   const sorted = [...balances].sort((a, b) => b.net - a.net || name(a.playerId).localeCompare(name(b.playerId)));
   return (
     <div className="flex flex-col gap-6">
       <p className="caption text-ink-muted">
-        Make the Beer Putt and each caller owes you a beer. Miss it and you owe each caller one. Never changes golf scores.
+        Hole out in 2 putts or fewer and each caller owes you a beer. Take 3 or more and you owe each caller one. It comes
+        straight from the scorecard and never changes golf scores.
       </p>
       {putts.length === 0 ? (
         <Empty>No Beer Putts yet. Call one from the Score screen.</Empty>
@@ -123,7 +137,7 @@ function BeerBankPanel({ putts, players, name }: { putts: BeerPuttRow[]; players
                     </span>
                     <span className="caption text-ink-muted">Called by {b.callerIds.map(name).join(", ")}</span>
                   </span>
-                  <Tag tone={b.made ? "go" : "neutral"}>{b.made ? "✓ Made" : "✕ Missed"}</Tag>
+                  <BeerResult made={b.made} />
                 </li>
               ))}
             </ul>

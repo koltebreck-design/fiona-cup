@@ -4,14 +4,34 @@
 // Pure functions, tested in tests/beer-bank.test.ts.
 
 export type BeerPuttCall = { putterId: string; callerIds: string[]; made: boolean };
+
+/** Made or missed comes from the scorecard: holed out in 2 putts or fewer is made. */
+export const MAX_PUTTS_TO_MAKE = 2;
+
+export function madeFromPutts(putts: number | null | undefined): boolean | null {
+  return putts === null || putts === undefined ? null : putts <= MAX_PUTTS_TO_MAKE;
+}
+
+/**
+ * Works out every Beer Putt from the putter's putts on that hole. A Beer Putt whose
+ * hole isn't scored yet has made = null ("waiting for putts") and doesn't count yet.
+ */
+export function resolveBeerPutts<T extends { putterId: string; holeNumber: number; callerIds: string[] }>(
+  putts: T[],
+  scores: Array<{ playerId: string; holeNumber: number; putts?: number | null }>,
+): Array<T & { made: boolean | null }> {
+  const puttsOn = new Map(scores.map((s) => [`${s.playerId}:${s.holeNumber}`, s.putts]));
+  return putts.map((b) => ({ ...b, made: madeFromPutts(puttsOn.get(`${b.putterId}:${b.holeNumber}`)) }));
+}
 export type BeerBalance = { playerId: string; won: number; owed: number; net: number };
 export type BeerDebt = { fromId: string; toId: string; beers: number };
 
-export function beerBank(putts: BeerPuttCall[], playerIds: string[]): { balances: BeerBalance[]; settleUp: BeerDebt[] } {
+export function beerBank(putts: Array<Omit<BeerPuttCall, "made"> & { made: boolean | null }>, playerIds: string[]): { balances: BeerBalance[]; settleUp: BeerDebt[] } {
   // pair "a>b" = beers a owes b
   const pair = new Map<string, number>();
   const add = (from: string, to: string) => pair.set(`${from}>${to}`, (pair.get(`${from}>${to}`) ?? 0) + 1);
   for (const bp of putts) {
+    if (bp.made === null) continue; // waiting for putts
     for (const caller of bp.callerIds) {
       if (caller === bp.putterId) continue;
       if (bp.made) add(caller, bp.putterId);

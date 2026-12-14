@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { barTabIds, beerBank, type BeerPuttCall } from "@/lib/beer-bank";
+import { barTabIds, beerBank, resolveBeerPutts } from "@/lib/beer-bank";
 import type { BeerPuttRow } from "@/lib/data/beer-putts";
 import { buildBoard, groupProgress, type BoardPlayer, type BoardScore } from "@/lib/standings";
 import type { Hole } from "@/lib/scoring";
@@ -20,9 +20,9 @@ export type LiveBoardProps = {
 };
 
 /** Everyone currently running the biggest Beer Putt tab (none when Beer Putt is off). */
-function barTab(beerPutts: BeerPuttCall[] | null, players: BoardPlayer[]): Set<string> {
+function barTab(beerPutts: BeerPuttRow[] | null, scores: BoardScore[], players: BoardPlayer[]): Set<string> {
   if (!beerPutts) return new Set();
-  return new Set(barTabIds(beerBank(beerPutts, players.map((p) => p.id)).balances));
+  return new Set(barTabIds(beerBank(resolveBeerPutts(beerPutts, scores), players.map((p) => p.id)).balances));
 }
 
 /** Live / reconnecting badge: a dot shape plus a word, never color alone. */
@@ -36,7 +36,7 @@ export function LiveBadge({ state }: { state: LiveState }) {
 export function LiveBoard(props: LiveBoardProps) {
   const { scores, beerPutts, state } = useLiveScores(props.eventId, props.scores, props.beerPutts);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
-  const tab = barTab(beerPutts, props.players);
+  const tab = barTab(beerPutts, scores, props.players);
   return (
     <>
       <div className="flex items-center justify-between gap-3">
@@ -69,7 +69,7 @@ export function LiveBoard(props: LiveBoardProps) {
 export function LiveSummary(props: LiveBoardProps) {
   const { scores, beerPutts, state } = useLiveScores(props.eventId, props.scores, props.beerPutts);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
-  const tab = barTab(beerPutts, props.players);
+  const tab = barTab(beerPutts, scores, props.players);
   const leader = board.rows.find((r) => r.player.id === board.leaderId);
   const fiona = board.rows.find((r) => r.player.id === board.fionaId);
   const second = !fiona ? board.rows.find((r) => r.thru > 0 && r.player.id !== board.leaderId) : undefined;
