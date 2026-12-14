@@ -1,0 +1,68 @@
+# Fiona Cup
+
+A golf scoring web app for 8 friends who play one round a year, on December 27.
+Next.js (App Router), TypeScript and Tailwind CSS, deployed on Vercel.
+
+The owner is the designer and a beginner. Claude writes all the code.
+
+@AGENTS.md
+
+## Working with the owner
+
+- After every change, explain what you changed in plain words: which files, what
+  they do now, and anything the owner needs to do (like redeploying). No jargon
+  without a short explanation.
+
+## Where the design lives
+
+- `app/tokens.css` holds the design tokens (colors, spacing, corners, fonts, type
+  styles). It is imported in `app/layout.tsx`.
+- `app/globals.css` maps those tokens into Tailwind. Tailwind's own colors,
+  shadows, corners, font sizes and number spacing are switched off, so only
+  token classes work:
+  - Colors: `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`,
+    `bg-logo-ground`, `border-line`, `border-line-strong`, `text-ink`,
+    `text-ink-muted`, `neon`, `on-neon`, `neon-ink`, `accent`, `on-accent`,
+    `accent-ink`, `go`, `amber`, `on-amber`, `amber-ink`, `danger` (with any
+    prefix: `bg-`, `text-`, `border-`, ...).
+  - Spacing: `1` (4px), `2` (8px), `3` (12px), `4` (16px), `6` (24px),
+    `8` (32px), `12` (48px), `tap` (56px), `tap-big` (72px), e.g. `p-4`,
+    `gap-3`, `min-h-tap`, `h-tap-big`.
+  - Corners: `rounded-tag` (6px), `rounded-control` (8px), `rounded-card`
+    (12px), `rounded-full` (circles only).
+  - Shadow: `shadow-glow` only (Fiona spot only).
+  - Borders: `border-accent-line` for the 2px accent line.
+  - Fonts: `font-display` (Manrope), `font-body` (DM Sans).
+  - Text styles are the token classes: `display-xl`, `title`, `heading`,
+    `label`, `score-xl`, `score`, `body`, `caption`.
+- Fonts load with `next/font` in `app/layout.tsx`: Manrope 700 and 800, DM Sans
+  500, 600 and 700.
+
+## Design rules
+
+- **Tokens only.** Never add new hex values or arbitrary values like
+  `bg-[#...]` or `p-[13px]`. If something is missing, ask the owner for a new
+  token.
+- **Dark mode is the default.** The light mode toggle in the header sets
+  `data-theme="light"` on the `<html>` element and is remembered on the phone
+  (localStorage key `fiona-theme`).
+- **Pink (neon) is used in only three places:**
+  1. The Fiona spot: Fiona's keeper and whoever is in Fiona position.
+  2. The one primary button per screen.
+  3. The active state, such as the selected tab.
+  Only the Fiona spot gets the glow (`shadow-glow`).
+- **Deep teal (accent) is the everyday accent:** links, chips, stroke dots,
+  toggles and charts. Use `accent-ink` for teal text.
+- **Fonts:** Manrope for titles, headings and player names. DM Sans for body
+  text, buttons, labels and every number. Numbers always use tabular figures
+  (set on `body`, and built into `score` and `score-xl`).
+- **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
+  cards and panels; 6px on tags and chips. Full circles only for the logo badge,
+  stroke dots and score circles.
+- **No pill shapes. No drop shadows.**
+- **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
+  and - buttons** (`h-tap-big w-tap-big`).
+- **Color never carries meaning alone.** Always pair it with a shape or a word.
+- **The logo** (`public/fiona-logo.jpg`) always sits inside a round black badge
+  (`app/components/logo-badge.tsx`), in the header and as the app icon
+  (`app/icon.png`, `app/apple-icon.png`).

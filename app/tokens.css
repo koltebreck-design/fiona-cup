@@ -1,0 +1,62 @@
+/* Fiona Cup design tokens */
+:root, [data-theme="dark"] {
+  --surface: #1A1D23;
+  --surface-raised: #262A31;
+  --surface-sunken: #13151A;
+  --logo-ground: #000000;
+  --line: #343943;
+  --line-strong: #737A87;
+  --ink: #F2F4F7;
+  --ink-muted: #AEB4BF;
+  --neon: #FF8FC4;
+  --on-neon: #1A1D23;
+  --neon-ink: var(--neon);
+  --accent: #2A9D8F;
+  --on-accent: #1A1D23;
+  --accent-ink: #4CC2B3;
+  --go: #9BE06A;
+  --amber: #FFB547;
+  --on-amber: #1A1D23;
+  --amber-ink: #FFB547;
+  --danger: #FF8A7E;
+  --glow: 0 0 0 1.5px #FF8FC4, 0 0 16px rgba(255, 143, 196, 0.45);
+}
+[data-theme="light"] {
+  --surface: #F3F5F8;
+  --surface-raised: #FFFFFF;
+  --surface-sunken: #E5E9EF;
+  --logo-ground: #000000;
+  --line: #D2D8E0;
+  --line-strong: #717886;
+  --ink: #1A1D23;
+  --ink-muted: #4B5260;
+  --neon: #FF8FC4;
+  --on-neon: #1A1D23;
+  --neon-ink: #A8336C;
+  --accent: #2A9D8F;
+  --on-accent: #1A1D23;
+  --accent-ink: #18716A;
+  --go: #367310;
+  --amber: #FFB547;
+  --on-amber: #1A1D23;
+  --amber-ink: #8A5200;
+  --danger: #B3261E;
+  --glow: 0 0 0 2px #A8336C, 0 0 10px rgba(255, 143, 196, 0.5);
+}
+:root {
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+  --radius-1: 6px; --radius-2: 8px; --radius-3: 12px; --radius-full: 999px;
+  --tap: 56px; --tap-big: 72px; --accent-line: 2px;
+  --font-display: Manrope, "Segoe UI", system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, sans-serif;
+}
+/* Type: size / line height / weight */
+.display-xl { font-family: var(--font-display); font-size: 56px; line-height: 60px; font-weight: 800; letter-spacing: -0.02em; }
+.title      { font-family: var(--font-display); font-size: 30px; line-height: 36px; font-weight: 800; letter-spacing: -0.01em; }
+.heading    { font-family: var(--font-display); font-size: 21px; line-height: 28px; font-weight: 700; }
+.label      { font-family: var(--font-body); font-size: 14px; line-height: 20px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+.score-xl   { font-family: var(--font-body); font-size: 68px; line-height: 72px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.score      { font-family: var(--font-body); font-size: 26px; line-height: 32px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.body       { font-family: var(--font-body); font-size: 17px; line-height: 24px; font-weight: 500; }
+.caption    { font-family: var(--font-body); font-size: 14px; line-height: 18px; font-weight: 500; }
