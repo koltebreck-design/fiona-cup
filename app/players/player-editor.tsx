@@ -3,13 +3,13 @@
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { Button } from "../components/ui/button";
 import { Choice, Field, FormMessage } from "../components/ui/field";
-import { manualFromAverage, playerCourseHandicap, type Course } from "@/lib/setup-rules";
+import { foursomeChoices, manualFromAverage, playerCourseHandicap, type Course } from "@/lib/setup-rules";
 import { removePlayer, savePlayer, type ActionState } from "../setup/actions";
 
 export type EditablePlayer = {
   playerId: string | null; // null = new player
   name: string;
-  foursome: "1" | "2";
+  foursome: string; // "" = pick the first foursome with room
   handicapType: "index" | "manual";
   handicapIndex: string;
   averageScore: string;
@@ -19,7 +19,7 @@ export type EditablePlayer = {
 export const NEW_PLAYER: EditablePlayer = {
   playerId: null,
   name: "",
-  foursome: "1",
+  foursome: "",
   handicapType: "index",
   handicapIndex: "",
   averageScore: "",
@@ -31,16 +31,23 @@ export function PlayerEditor({
   course,
   nassauOn,
   initial,
+  roster,
   onDone,
 }: {
   eventId: string;
+  /** Everyone in this round, to know which foursomes have room. */
+  roster: Array<{ playerId: string; foursome: number }>;
   course: Course;
   nassauOn: boolean;
   initial: EditablePlayer;
   onDone?: () => void;
 }) {
   const isNew = initial.playerId === null;
+  const choices = foursomeChoices(roster, initial.playerId).filter((c) => !c.full);
+  const firstOpen = String(choices[0]?.foursome ?? 1);
   const [v, setV] = useState(initial);
+  // A new player goes in the first foursome with room, until someone picks another.
+  const foursome = choices.some((c) => String(c.foursome) === v.foursome) ? v.foursome : firstOpen;
   const [state, action] = useActionState<ActionState, FormData>(async (prev, data) => {
     const result = await savePlayer(prev, data);
     if (result.ok) {
@@ -83,12 +90,12 @@ export function PlayerEditor({
       <Choice
         name="foursome"
         label="Foursome"
-        value={v.foursome}
+        value={foursome}
         onChange={(f) => set("foursome", f)}
-        options={[
-          { value: "1", label: "Foursome 1" },
-          { value: "2", label: "Foursome 2" },
-        ]}
+        options={choices.map((c) => ({
+          value: String(c.foursome),
+          label: c.isNew ? `New foursome ${c.foursome}` : `Foursome ${c.foursome} · ${c.count} of 4`,
+        }))}
         error={err.foursome}
       />
 
@@ -161,7 +168,7 @@ export function PlayerEditor({
               className="text-danger"
               disabled={pending}
               onClick={() => {
-                if (!confirm(`Remove ${initial.name} from this year's round?`)) return;
+                if (!confirm(`Remove ${initial.name} from this round?`)) return;
                 const data = new FormData();
                 data.set("eventId", eventId);
                 data.set("playerId", initial.playerId!);

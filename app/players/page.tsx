@@ -37,7 +37,7 @@ async function PlayersBody() {
         <Card>
           <CardTitle>{loaded.state === "empty" ? "No round yet" : "Can't load players"}</CardTitle>
           <p className="caption mb-4 text-ink-muted">
-            {loaded.state === "empty" ? "Set up this year's round first, then add the players." : loaded.reason}
+            {loaded.state === "empty" ? "Set up the round first, then add the players." : loaded.reason}
           </p>
           <ButtonLink href="/setup" variant="primary">Go to Setup</ButtonLink>
         </Card>
@@ -47,6 +47,8 @@ async function PlayersBody() {
 
   const { event, roster } = loaded.data;
   const course = { slope: event.slope, courseRating: event.course_rating, par: event.par };
+  const groups = [...new Set(roster.map((p) => p.foursome))].sort((a, b) => a - b);
+  const places = roster.map((p) => ({ playerId: p.playerId, foursome: p.foursome }));
 
   return (
     <>
@@ -62,7 +64,13 @@ async function PlayersBody() {
         </p>
       </Card>
 
-      {([1, 2] as const).map((f) => {
+      {roster.length === 0 && (
+        <p className="caption rounded-control border border-dashed border-line-strong px-4 py-3 text-ink-muted">
+          Nobody yet. Add as many players as you like, 4 to a foursome.
+        </p>
+      )}
+
+      {groups.map((f) => {
         const four = roster.filter((p) => p.foursome === f);
         return (
           <section key={f} className="flex flex-col gap-2">
@@ -70,43 +78,36 @@ async function PlayersBody() {
               <SectionLabel>Foursome {f}</SectionLabel>
               <span className="caption text-ink-muted">{four.length} of 4</span>
             </div>
-            {four.length === 0 ? (
-              <p className="caption rounded-control border border-dashed border-line-strong px-4 py-3 text-ink-muted">
-                Nobody yet.
-              </p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {four.map((p) => (
-                  <PlayerRow
-                    key={p.playerId}
-                    player={{
-                      playerId: p.playerId,
-                      name: p.name,
-                      foursome: p.foursome,
-                      handicapIndex: p.handicapIndex,
-                      usualScore: p.usualScore,
-                      courseHandicap: p.courseHandicap,
-                      nassauTeam: p.nassauTeam,
-                    }}
-                    admin={admin}
-                    eventId={event.id}
-                    course={course}
-                    nassauOn={event.nassau_on}
-                  />
-                ))}
-              </ul>
-            )}
+            <ul className="flex flex-col gap-2">
+              {four.map((p) => (
+                <PlayerRow
+                  key={p.playerId}
+                  player={{
+                    playerId: p.playerId,
+                    name: p.name,
+                    foursome: p.foursome,
+                    handicapIndex: p.handicapIndex,
+                    usualScore: p.usualScore,
+                    courseHandicap: p.courseHandicap,
+                    nassauTeam: p.nassauTeam,
+                  }}
+                  admin={admin}
+                  eventId={event.id}
+                  course={course}
+                  nassauOn={event.nassau_on}
+                  roster={places}
+                />
+              ))}
+            </ul>
           </section>
         );
       })}
 
       {admin ? (
-        roster.length < 8 && (
-          <Card>
-            <CardTitle>Add a player</CardTitle>
-            <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} />
-          </Card>
-        )
+        <Card>
+          <CardTitle>Add a player</CardTitle>
+          <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} roster={places} />
+        </Card>
       ) : (
         <p className="caption text-center text-ink-muted">To add or change players, unlock Setup with the admin code.</p>
       )}

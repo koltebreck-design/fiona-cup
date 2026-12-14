@@ -1,64 +1,121 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { Button } from "../components/ui/button";
-import { Card } from "../components/ui/card";
-import { SectionLabel } from "../components/ui/page-title";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Button, ButtonLink } from "../components/ui/button";
+import { Card, CardTitle } from "../components/ui/card";
+import { FormMessage } from "../components/ui/field";
 import { ScoreMark } from "../components/ui/score-mark";
 import { Stepper } from "../components/ui/stepper";
 import { StrokeDots } from "../components/ui/stroke-dots";
 import { Tag } from "../components/ui/tag";
-import { HOLES, LIVE_THRU, PLAYERS, ROUND, type Player } from "@/lib/fake-data";
 import { adjustedGross, strokesOnHole } from "@/lib/scoring";
+import { saveHole } from "./actions";
 
-// Sample: you are scoring for foursome 1.
-const FOURSOME = PLAYERS.filter((p) => p.foursome === 1);
-const START_HOLE = LIVE_THRU[1]; // index of the next hole to play
-
+type Hole = { number: number; par: number; strokeIndex: number };
+type GroupPlayer = { id: string; name: string; courseHcp: number };
 type Entry = { gross: number; putts: number };
-type BeerPuttCall = { putter: string; callers: string[] };
+/** Scores already in the database: hole number → player id → score. */
+export type Saved = Record<number, Record<string, { gross: number; putts: number | null }>>;
+type Card18 = Record<number, Record<string, Entry>>;
 
-function initialScores(): Record<number, Record<string, Entry>> {
-  const out: Record<number, Record<string, Entry>> = {};
-  HOLES.forEach((h, i) => {
-    out[i] = {};
-    for (const p of FOURSOME) {
-      out[i][p.id] =
-        i < START_HOLE
-          ? { gross: ROUND[p.id].gross[i], putts: ROUND[p.id].putts[i] }
-          : { gross: h.par + strokesOnHole(p.courseHcp, h.strokeIndex), putts: 2 };
+const DEFAULT_PUTTS = 2;
+
+function startingCard(holes: Hole[], players: GroupPlayer[], saved: Saved): Card18 {
+  const card: Card18 = {};
+  for (const h of holes) {
+    card[h.number] = {};
+    for (const p of players) {
+      const s = saved[h.number]?.[p.id];
+      // Not played yet: start at net par, the most likely score.
+      card[h.number][p.id] = s
+        ? { gross: s.gross, putts: s.putts ?? DEFAULT_PUTTS }
+        : { gross: h.par + strokesOnHole(p.courseHcp, h.strokeIndex), putts: DEFAULT_PUTTS };
     }
-  });
-  return out;
+  }
+  return card;
 }
 
-export function ScoreEntry() {
-  const [holeIdx, setHoleIdx] = useState(START_HOLE);
-  const [scores, setScores] = useState(initialScores);
-  const [ctp, setCtp] = useState<Record<number, string | null>>({});
-  const [beer, setBeer] = useState<Record<number, BeerPuttCall[]>>({});
-  const [draft, setDraft] = useState<BeerPuttCall | null>(null);
+export function ScoreEntry({
+  eventId,
+  foursome,
+  holes,
+  players,
+  saved: savedAtLoad,
+  snakeOn,
+  locked,
+}: {
+  eventId: string;
+  foursome: number;
+  holes: Hole[];
+  players: GroupPlayer[];
+  saved: Saved;
+  snakeOn: boolean;
+  locked: boolean;
+}) {
+  const [saved, setSaved] = useState(savedAtLoad);
+  const [card, setCard] = useState(() => startingCard(holes, players, savedAtLoad));
+  const isSaved = (n: number) => players.every((p) => saved[n]?.[p.id]);
+  const isChanged = (n: number) =>
+    players.some((p) => {
+      const s = saved[n]?.[p.id];
+      const e = card[n][p.id];
+      return !s || s.gross !== e.gross || (s.putts ?? DEFAULT_PUTTS) !== e.putts;
+    });
+  const [current, setCurrent] = useState(() => holes.find((h) => !isSaved(h.number))?.number ?? 18);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [saving, startSave] = useTransition();
 
-  const hole = HOLES[holeIdx];
-  const isPar3 = hole.par === 3;
-  const holeBeer = beer[holeIdx] ?? [];
+  const hole = holes[current - 1];
+  const allSaved = holes.every((h) => isSaved(h.number) && !isChanged(h.number));
+  const unsavedEdits = holes.some((h) => isSaved(h.number) && isChanged(h.number));
+
+  // Warn before leaving the page with a changed score that isn't saved.
+  useEffect(() => {
+    if (!unsavedEdits) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [unsavedEdits]);
 
   function update(playerId: string, patch: Partial<Entry>) {
-    setScores((s) => ({ ...s, [holeIdx]: { ...s[holeIdx], [playerId]: { ...s[holeIdx][playerId], ...patch } } }));
+    setCard((c) => ({ ...c, [current]: { ...c[current], [playerId]: { ...c[current][playerId], ...patch } } }));
   }
 
-  function goTo(i: number) {
-    setHoleIdx(i);
-    setDraft(null);
+  function goTo(n: number) {
+    setCurrent(n);
+    setProblem(null);
     window.scrollTo({ top: 0 });
   }
+
+  function saveAndNext() {
+    const entries = players.map((p) => ({ playerId: p.id, gross: card[current][p.id].gross, putts: card[current][p.id].putts }));
+    setProblem(null);
+    startSave(async () => {
+      let result;
+      try {
+        result = await saveHole({ eventId, holeNumber: current, entries });
+      } catch {
+        result = { ok: false as const, message: "Not saved. Check your signal and tap Save again." };
+      }
+      if (!result.ok) {
+        setProblem(result.message);
+        return;
+      }
+      setSaved((s) => ({ ...s, [current]: Object.fromEntries(entries.map((e) => [e.playerId, { gross: e.gross, putts: e.putts }])) }));
+      if (current < 18) goTo(current + 1);
+    });
+  }
+
+  const status = isSaved(current) ? (isChanged(current) ? "changed" : "saved") : "new";
 
   return (
     <div className="flex flex-col gap-6">
       {/* Hole header */}
       <div className="flex items-end justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <span className="label text-ink-muted">Foursome 1 · Hole {hole.number} of 18</span>
+          <span className="label text-ink-muted">
+            Foursome {foursome} · Hole {hole.number} of 18
+          </span>
           <h1 className="title">Hole {hole.number}</h1>
         </div>
         <div className="flex gap-2">
@@ -67,12 +124,18 @@ export function ScoreEntry() {
         </div>
       </div>
 
-      <HoleStrip current={holeIdx} onPick={goTo} />
+      <HoleStrip holes={holes} current={current} isSaved={isSaved} isChanged={isChanged} onPick={goTo} />
+
+      <p className="caption" aria-live="polite">
+        {status === "saved" && <span className="text-go">✓ Saved</span>}
+        {status === "changed" && <span className="text-amber-ink">● Changed, not saved yet</span>}
+        {status === "new" && <span className="text-ink-muted">Not saved yet. Scores start at net par: adjust and save.</span>}
+      </p>
 
       {/* One card per player */}
       <ul className="flex flex-col gap-3">
-        {FOURSOME.map((p) => {
-          const e = scores[holeIdx][p.id];
+        {players.map((p) => {
+          const e = card[current][p.id];
           const strokes = strokesOnHole(p.courseHcp, hole.strokeIndex);
           const counted = adjustedGross(e.gross, hole.par, strokes);
           return (
@@ -82,147 +145,79 @@ export function ScoreEntry() {
                   <span className="heading">{p.name}</span>
                   <StrokeDots count={strokes} />
                 </span>
-                <span className="flex items-center gap-2">
-                  {e.putts >= 3 && <Tag tone="amber">3-putt · Snake</Tag>}
-                </span>
+                {snakeOn && e.putts >= 3 && <Tag tone="amber">3-putt · Snake</Tag>}
               </div>
 
-              <Stepper label={`${p.name} strokes`} value={e.gross} onChange={(gross) => update(p.id, { gross, putts: Math.min(e.putts, gross - 1) })} />
+              <Stepper
+                label={`${p.name} strokes`}
+                value={e.gross}
+                onChange={(gross) => update(p.id, { gross, putts: Math.min(e.putts, gross - 1) })}
+              />
               <div className="flex items-center justify-between gap-3">
                 <ScoreMark gross={e.gross} par={hole.par} />
                 <span className="body text-ink-muted">Net {counted - strokes}</span>
               </div>
-              {counted < e.gross && (
-                <p className="caption text-ink-muted">Counts as {counted} for net double bogey</p>
-              )}
+              {counted < e.gross && <p className="caption text-ink-muted">Counts as {counted} for net double bogey</p>}
 
               <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
                 <span className="label text-ink-muted">Putts</span>
-                <Stepper size="small" min={0} max={Math.max(0, e.gross - 1)} label={`${p.name} putts`} value={e.putts} onChange={(putts) => update(p.id, { putts })} />
+                <Stepper
+                  size="small"
+                  min={0}
+                  max={Math.max(0, e.gross - 1)}
+                  label={`${p.name} putts`}
+                  value={e.putts}
+                  onChange={(putts) => update(p.id, { putts })}
+                />
               </div>
             </Card>
           );
         })}
       </ul>
 
-      {/* Side games for this hole */}
-      {isPar3 && (
-        <Card className="flex flex-col gap-3">
-          <SectionLabel>Closest to the Pin</SectionLabel>
-          <ChipPicker
-            players={FOURSOME}
-            selected={ctp[holeIdx] ? [ctp[holeIdx]!] : []}
-            onToggle={(id) => setCtp((s) => ({ ...s, [holeIdx]: s[holeIdx] === id ? null : id }))}
-          />
-          <p className="caption text-ink-muted">Tap who is closest in your group. The other foursome adds theirs.</p>
+      {problem && <FormMessage state={{ ok: false, message: problem }} />}
+
+      {locked ? (
+        <Card>
+          <CardTitle>Round finished</CardTitle>
+          <p className="caption text-ink-muted">Scores are locked. Ask the organizer if something needs fixing.</p>
         </Card>
+      ) : (
+        <div className="grid grid-cols-3 gap-3">
+          <Button variant="secondary" className="px-2" aria-label="Previous hole" disabled={current === 1 || saving} onClick={() => goTo(current - 1)}>
+            ← {Math.max(1, current - 1)}
+          </Button>
+          <Button variant="primary" className="col-span-2 px-2" disabled={saving} onClick={saveAndNext}>
+            {saving ? "Saving…" : current < 18 ? `Save · Hole ${current + 1} →` : "Save hole 18"}
+          </Button>
+        </div>
       )}
 
-      <Card className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <SectionLabel>Beer Putt</SectionLabel>
-          {!draft && (
-            <Button variant="secondary" onClick={() => setDraft({ putter: "", callers: [] })}>
-              Call Beer Putt
-            </Button>
-          )}
-        </div>
-
-        {holeBeer.length === 0 && !draft && <p className="caption text-ink-muted">No Beer Putts on this hole.</p>}
-
-        {holeBeer.map((b, i) => {
-          const putts = scores[holeIdx][b.putter].putts;
-          const made = putts <= 2;
-          const putter = FOURSOME.find((p) => p.id === b.putter)!;
-          return (
-            <div key={i} className="flex items-center justify-between gap-3 rounded-control border border-line bg-surface-sunken px-3 py-2">
-              <span className="body">
-                <b>{putter.name}</b> called by {b.callers.map((c) => FOURSOME.find((p) => p.id === c)!.name).join(", ")}
-              </span>
-              <Tag tone={made ? "go" : "neutral"}>{made ? `✓ Made in ${putts}` : `✕ Missed, ${putts} putts`}</Tag>
-            </div>
-          );
-        })}
-
-        {draft && (
-          <div className="flex flex-col gap-3 rounded-control border border-line bg-surface-sunken p-3">
-            <span className="caption text-ink-muted">Who is putting?</span>
-            <ChipPicker
-              players={FOURSOME}
-              selected={draft.putter ? [draft.putter] : []}
-              onToggle={(id) => setDraft({ putter: id, callers: draft.callers.filter((c) => c !== id) })}
-            />
-            <span className="caption text-ink-muted">Who called it?</span>
-            <ChipPicker
-              players={FOURSOME.filter((p) => p.id !== draft.putter)}
-              selected={draft.callers}
-              onToggle={(id) =>
-                setDraft({
-                  ...draft,
-                  callers: draft.callers.includes(id) ? draft.callers.filter((c) => c !== id) : [...draft.callers, id],
-                })
-              }
-            />
-            <p className="caption text-ink-muted">Made or missed comes from their putts: 2 or fewer is made. No gimmes.</p>
-            <div className="flex gap-2">
-              <Button
-                variant="secondary"
-                className="flex-1"
-                disabled={!draft.putter || draft.callers.length === 0}
-                onClick={() => {
-                  setBeer((s) => ({ ...s, [holeIdx]: [...(s[holeIdx] ?? []), draft] }));
-                  setDraft(null);
-                }}
-              >
-                Save
-              </Button>
-              <Button variant="quiet" onClick={() => setDraft(null)}>
-                Cancel
-              </Button>
-            </div>
-          </div>
-        )}
-      </Card>
-
-      {/* Hole navigation: Next hole is this screen's one pink button */}
-      <div className="grid grid-cols-3 gap-3">
-        <Button variant="secondary" className="px-2" aria-label="Previous hole" disabled={holeIdx === 0} onClick={() => goTo(holeIdx - 1)}>
-          ← {Math.max(1, hole.number - 1)}
-        </Button>
-        <Button variant="primary" className="col-span-2 px-2" disabled={holeIdx === 17} onClick={() => goTo(holeIdx + 1)}>
-          Save · Hole {Math.min(18, hole.number + 1)} →
-        </Button>
-      </div>
+      {allSaved && (
+        <Card className="flex flex-col gap-3">
+          <CardTitle>✓ All 18 holes saved</CardTitle>
+          <p className="caption text-ink-muted">Nice round. You can still fix any hole: tap it above, change it and save.</p>
+          <ButtonLink href="/leaderboard">See the leaderboard</ButtonLink>
+        </Card>
+      )}
     </div>
   );
 }
 
-function ChipPicker({ players, selected, onToggle }: { players: Player[]; selected: string[]; onToggle: (id: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {players.map((p) => {
-        const on = selected.includes(p.id);
-        return (
-          <button
-            key={p.id}
-            type="button"
-            aria-pressed={on}
-            onClick={() => onToggle(p.id)}
-            className={`flex min-h-tap items-center gap-2 rounded-tag border px-3 body font-bold ${
-              on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface-raised text-ink"
-            }`}
-          >
-            <span aria-hidden>{on ? "✓" : "+"}</span>
-            {p.name}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-// Quick jump to any hole. Played holes show a check, the current hole is outlined.
-function HoleStrip({ current, onPick }: { current: number; onPick: (i: number) => void }) {
+// Quick jump to any hole. Saved holes show a check, changed ones a dot, the current hole is outlined.
+function HoleStrip({
+  holes,
+  current,
+  isSaved,
+  isChanged,
+  onPick,
+}: {
+  holes: Hole[];
+  current: number;
+  isSaved: (n: number) => boolean;
+  isChanged: (n: number) => boolean;
+  onPick: (n: number) => void;
+}) {
   const currentRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     currentRef.current?.scrollIntoView({ block: "nearest", inline: "center" });
@@ -230,24 +225,25 @@ function HoleStrip({ current, onPick }: { current: number; onPick: (i: number) =
   return (
     <div className="-mx-4 overflow-x-auto px-4">
       <ol className="flex gap-2">
-        {HOLES.map((h, i) => {
-          const isCurrent = i === current;
-          const played = i < START_HOLE;
+        {holes.map((h) => {
+          const isCurrent = h.number === current;
+          const saved = isSaved(h.number);
+          const changed = saved && isChanged(h.number);
           return (
             <li key={h.number}>
               <button
                 type="button"
                 ref={isCurrent ? currentRef : undefined}
-                onClick={() => onPick(i)}
+                onClick={() => onPick(h.number)}
                 aria-current={isCurrent ? "step" : undefined}
-                aria-label={`Hole ${h.number}${played ? ", scored" : ""}`}
+                aria-label={`Hole ${h.number}${changed ? ", changed, not saved" : saved ? ", saved" : ""}`}
                 className={`flex h-tap w-tap flex-col items-center justify-center rounded-control border body font-bold ${
                   isCurrent ? "border-accent-line border-neon text-neon-ink" : "border-line text-ink"
                 }`}
               >
                 {h.number}
-                <span className="caption text-ink-muted" aria-hidden>
-                  {played ? "✓" : "·"}
+                <span className={`caption ${changed ? "text-amber-ink" : "text-ink-muted"}`} aria-hidden>
+                  {changed ? "●" : saved ? "✓" : "·"}
                 </span>
               </button>
             </li>

@@ -1,4 +1,4 @@
-// Golf math for the Fiona Cup, following docs/PLAN.md.
+// Golf math for Fiona Golf, following docs/PLAN.md.
 // Tested in tests/scoring.test.ts.
 
 export type Hole = { number: number; par: number; strokeIndex: number };

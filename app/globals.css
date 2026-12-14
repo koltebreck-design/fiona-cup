@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /*
-  Tailwind theme = the Fiona Cup tokens, and nothing else.
+  Tailwind theme = the Fiona Golf tokens, and nothing else.
   Tailwind's built-in colors, shadows, radii, font sizes and number spacing
   are switched off ("initial"), so a class like bg-blue-500 or p-5 simply
   does nothing. Every value below points at a token in app/tokens.css.

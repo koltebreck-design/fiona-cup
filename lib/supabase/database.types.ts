@@ -1,4 +1,4 @@
-// The shape of the Fiona Cup database, so the code editor can catch typos in
+// The shape of the Fiona Golf database, so the code editor can catch typos in
 // table and column names. Matches the migrations in supabase/migrations.
 // When a migration changes a table, update this file in the same pull request.
 
@@ -10,6 +10,8 @@ type Table<Row, Required extends keyof Row = never> = {
 };
 
 export type EventStatus = "setup" | "live" | "final";
+/** "cup" is the yearly Fiona Cup (one per year); "regular" is any other round. */
+export type RoundKind = "cup" | "regular";
 
 export type Database = {
   public: {
@@ -18,6 +20,7 @@ export type Database = {
       events: Table<
         {
           id: string;
+          kind: RoundKind;
           year: number;
           play_date: string;
           first_tee: string | null;
@@ -46,7 +49,7 @@ export type Database = {
         {
           event_id: string;
           player_id: string;
-          foursome: 1 | 2;
+          foursome: number;
           handicap_index: number | null;
           manual_course_handicap: number | null;
           usual_score: number | null;

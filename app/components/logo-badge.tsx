@@ -15,7 +15,7 @@ export function LogoBadge({
     >
       <Image
         src="/fiona-logo.jpg"
-        alt="Fiona Cup logo"
+        alt="Fiona Golf logo"
         width={size}
         height={size}
         priority={priority}

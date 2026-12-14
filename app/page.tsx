@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
 import { LogoBadge } from "./components/logo-badge";
 import { StandingRow } from "./components/standing-row";
 import { ButtonLink } from "./components/ui/button";
@@ -6,15 +8,17 @@ import { Card, CardTitle } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
 import { SampleNotice } from "./components/ui/page-title";
 import { Tag } from "./components/ui/tag";
-import { COURSE, EVENT, fionaId, standings } from "@/lib/fake-data";
+import { fionaId, standings } from "@/lib/fake-data";
+import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { joinedPlayer } from "@/lib/player-session";
 
 const MORE = [
   { href: "/leaderboard", label: "Live leaderboard", detail: "Net scores, updated as you play" },
   { href: "/games", label: "Side games", detail: "Skins, pins, snake, Nassau and the Beer Bank" },
-  { href: "/results", label: "Results", detail: "The Cup, Fiona and every side game" },
+  { href: "/results", label: "Results", detail: "Winners, Fiona and every side game" },
   { href: "/hall-of-shame", label: "Hall of Shame", detail: "Every Fiona carrier, by year" },
   { href: "/players", label: "Players and handicaps", detail: "Course handicaps for today" },
-  { href: "/setup", label: "Setup", detail: "Admin only: course, code and side games" },
+  { href: "/setup", label: "Setup", detail: "Admin only: new rounds, course, code and side games" },
 ];
 
 export default function Home() {
@@ -25,22 +29,9 @@ export default function Home() {
 
   return (
     <Page>
-      <section className="flex flex-col items-center gap-4 pt-4 text-center">
-        <LogoBadge size={160} priority />
-        <h1 className="display-xl">
-          Fiona Cup
-          <br />
-          {EVENT.year}
-        </h1>
-        <p className="body text-ink-muted">
-          {EVENT.date} · {COURSE.name}
-        </p>
-        <Tag tone="accent">Round in progress</Tag>
-      </section>
-
-      <ButtonLink href="/join" variant="primary" className="w-full">
-        Join the round
-      </ButtonLink>
+      <Suspense fallback={<Hero title="Fiona Golf" detail="Loading the round…" />}>
+        <RoundHero />
+      </Suspense>
 
       <Card>
         <CardTitle aside={<Link href="/leaderboard" className="flex min-h-tap items-center px-2 label text-accent-ink">Full board</Link>}>
@@ -70,6 +61,65 @@ export default function Home() {
 
       <SampleNotice />
     </Page>
+  );
+}
+
+const STATUS = {
+  setup: { text: "Getting ready", tone: "neutral" },
+  live: { text: "Round in progress", tone: "go" },
+  final: { text: "Final", tone: "neutral" },
+} as const;
+
+function Hero({ title, detail, tag, action }: { title: string; detail: string; tag?: ReactNode; action?: ReactNode }) {
+  return (
+    <>
+      <section className="flex flex-col items-center gap-4 pt-4 text-center">
+        <LogoBadge size={160} priority />
+        <h1 className="display-xl">{title}</h1>
+        <p className="body text-ink-muted">{detail}</p>
+        {tag}
+      </section>
+      {action}
+    </>
+  );
+}
+
+async function RoundHero() {
+  await cookies(); // read on every visit
+  const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
+  if (loaded.state !== "ready") {
+    return (
+      <Hero
+        title="Fiona Golf"
+        detail={loaded.state === "empty" ? "No round set up yet. The organizer starts one in Setup." : loaded.reason}
+      />
+    );
+  }
+  const { event } = loaded.data;
+  const date = new Date(`${event.play_date}T12:00:00Z`).toLocaleDateString("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
+  const joined = me?.eventId === event.id;
+  const status = STATUS[event.status];
+  return (
+    <Hero
+      title={roundTitle(event)}
+      detail={`${date} · ${event.course_name}`}
+      tag={
+        <span className="flex flex-wrap justify-center gap-2">
+          <Tag tone={event.kind === "cup" ? "accent" : "neutral"}>{event.kind === "cup" ? "Fiona Cup" : "Regular round"}</Tag>
+          <Tag tone={status.tone}>{status.text}</Tag>
+        </span>
+      }
+      action={
+        <ButtonLink href={joined ? "/score" : "/join"} variant="primary" className="w-full">
+          {joined ? "Keep score" : "Join the round"}
+        </ButtonLink>
+      }
+    />
   );
 }
 

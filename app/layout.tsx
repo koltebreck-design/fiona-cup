@@ -20,9 +20,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Fiona Cup 2026",
-  description: "One round a year, eight friends, December 27.",
-  appleWebApp: { title: "Fiona Cup", statusBarStyle: "black" },
+  title: "Fiona Golf",
+  description: "Golf scoring for friends: the yearly Fiona Cup on December 27, and every round in between.",
+  appleWebApp: { title: "Fiona Golf", statusBarStyle: "black" },
 };
 
 export const viewport: Viewport = {

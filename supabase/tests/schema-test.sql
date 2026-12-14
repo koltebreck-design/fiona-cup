@@ -87,6 +87,29 @@ update public.event_players set course_handicap = 74 where player_id = '00000000
 select 'PASS: a course handicap of 74 (index 54, slope 155) is allowed';
 update public.event_players set course_handicap = 3 where player_id = '00000000-0000-4000-8000-00000000000a';
 
+-- Rounds and foursomes (Fiona Golf)
+select case when kind = 'cup' then 'PASS: the existing round is a Fiona Cup' else 'FAIL: existing round lost its type' end
+  from public.events where id = '00000000-0000-4000-8000-000000002026';
+select pg_temp.expect_error(
+  $$insert into public.events (kind, year, play_date, course_name, tees, course_rating, slope, par) values ('cup', 2026, '2026-06-14', 'Other', 'White', 70, 120, 72)$$,
+  'only one Fiona Cup per year');
+insert into public.events (kind, year, play_date, course_name, tees, course_rating, slope, par) values
+  ('regular', 2026, '2026-06-14', 'Summer Course', 'White', 70, 120, 72),
+  ('regular', 2026, '2026-07-04', 'Summer Course', 'Blue', 71, 125, 72);
+select 'PASS: regular rounds can be played as often as you like';
+insert into public.events (kind, year, play_date, course_name, tees, course_rating, slope, par)
+  values ('cup', 2027, '2027-12-27', 'Next Year', 'White', 70, 120, 72);
+select 'PASS: next year gets its own Fiona Cup';
+select pg_temp.expect_error(
+  $$insert into public.events (kind, year, play_date, course_name, tees, course_rating, slope, par) values ('party', 2026, '2026-08-01', 'X', 'W', 70, 120, 72)$$,
+  'a round is either cup or regular');
+insert into public.event_players (event_id, player_id, foursome, handicap_index, course_handicap)
+  values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-000000000012', 3, 10, 10);
+select 'PASS: a third foursome is allowed (no limit of 8 players)';
+select pg_temp.expect_error(
+  $$update public.event_players set foursome = 0 where player_id = '00000000-0000-4000-8000-000000000012'$$,
+  'foursome numbers start at 1');
+
 -- Beer Putt rules
 insert into public.beer_putts (id, event_id, hole_number, putter_id, made)
   values ('00000000-0000-4000-8000-0000000000b1', '00000000-0000-4000-8000-000000002026', 2, '00000000-0000-4000-8000-00000000000b', false);
