@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { barTabIds, beerBank, type BeerPuttCall } from "@/lib/beer-bank";
+import type { BeerPuttRow } from "@/lib/data/beer-putts";
 import { buildBoard, groupProgress, type BoardPlayer, type BoardScore } from "@/lib/standings";
 import type { Hole } from "@/lib/scoring";
 import { StandingRow } from "./standing-row";
@@ -15,7 +16,7 @@ export type LiveBoardProps = {
   players: BoardPlayer[];
   scores: BoardScore[];
   /** null when the Beer Putt side game is switched off. */
-  beerPutts: BeerPuttCall[] | null;
+  beerPutts: BeerPuttRow[] | null;
 };
 
 /** Everyone currently running the biggest Beer Putt tab (none when Beer Putt is off). */

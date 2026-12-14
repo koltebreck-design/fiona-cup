@@ -10,6 +10,7 @@ import { StrokeDots } from "../components/ui/stroke-dots";
 import { Tag } from "../components/ui/tag";
 import { adjustedGross, strokesOnHole } from "@/lib/scoring";
 import { saveHole } from "./actions";
+import { BeerPuttCard, ClosestCard, type BeerPuttEntry, type Closest } from "./side-game-cards";
 
 type Hole = { number: number; par: number; strokeIndex: number };
 type GroupPlayer = { id: string; name: string; courseHcp: number };
@@ -43,7 +44,16 @@ export function ScoreEntry({
   saved: savedAtLoad,
   snakeOn,
   locked,
+  names,
+  closest: closestAtLoad,
+  beerPutts: beerPuttsAtLoad,
 }: {
+  /** Every player in the round, by id (Closest to the Pin can be someone in another group). */
+  names: Record<string, string>;
+  /** null when Closest to the Pin is off. Hole number → who is closest. */
+  closest: Record<number, Closest> | null;
+  /** null when Beer Putt is off. This foursome's Beer Putts. */
+  beerPutts: BeerPuttEntry[] | null;
   eventId: string;
   foursome: number;
   holes: Hole[];
@@ -63,6 +73,8 @@ export function ScoreEntry({
     });
   const [current, setCurrent] = useState(() => holes.find((h) => !isSaved(h.number))?.number ?? 18);
   const [problem, setProblem] = useState<string | null>(null);
+  const [closest, setClosest] = useState(closestAtLoad);
+  const [beerPutts, setBeerPutts] = useState(beerPuttsAtLoad);
   const [saving, startSave] = useTransition();
 
   const hole = holes[current - 1];
@@ -174,6 +186,32 @@ export function ScoreEntry({
           );
         })}
       </ul>
+
+      {/* Side games on this hole */}
+      {closest && hole.par === 3 && !locked && (
+        <ClosestCard
+          key={`ctp-${current}`}
+          eventId={eventId}
+          holeNumber={current}
+          players={players}
+          names={names}
+          current={closest[current]}
+          onSaved={(c) => setClosest((all) => ({ ...all, [current]: c }))}
+        />
+      )}
+      {beerPutts && !locked && (
+        <BeerPuttCard
+          key={`beer-${current}`}
+          eventId={eventId}
+          holeNumber={current}
+          players={players}
+          names={names}
+          putts={beerPutts.filter((b) => b.holeNumber === current)}
+          puttsOnHole={Object.fromEntries(players.map((p) => [p.id, card[current][p.id].putts]))}
+          onAdded={(b) => setBeerPutts((all) => [...(all ?? []), b])}
+          onRemoved={(id) => setBeerPutts((all) => (all ?? []).filter((b) => b.id !== id))}
+        />
+      )}
 
       {problem && <FormMessage state={{ ok: false, message: problem }} />}
 

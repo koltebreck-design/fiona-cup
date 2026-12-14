@@ -30,6 +30,9 @@
   --color-on-amber: var(--on-amber);
   --color-amber-ink: var(--amber-ink);
   --color-danger: var(--danger);
+  /* Leaderboard tags: each tag has its own color (FIONA neon, CUP amber, BAR TAB violet). */
+  --color-bar-tab: var(--bar-tab);
+  --color-on-bar-tab: var(--on-bar-tab);
 
   /* Spacing: p-1 p-2 p-3 p-4 p-6 p-8 p-12 (same for m-, gap-, w-, h-),
      plus h-tap / w-tap (56px) and h-tap-big / w-tap-big (72px). */

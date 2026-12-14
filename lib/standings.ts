@@ -4,7 +4,7 @@
 import { countback, netOnHole, type Hole } from "./scoring";
 
 export type BoardPlayer = { id: string; name: string; courseHcp: number; foursome: number };
-export type BoardScore = { playerId: string; holeNumber: number; gross: number };
+export type BoardScore = { playerId: string; holeNumber: number; gross: number; putts?: number | null; updatedAt?: string };
 
 export type Standing = {
   player: BoardPlayer;

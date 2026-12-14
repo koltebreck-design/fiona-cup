@@ -44,7 +44,7 @@ async function ScoreBody() {
     );
   }
 
-  const { event, holes, roster, scores } = loaded.data;
+  const { event, holes, roster, scores, beerPutts, closestToPin } = loaded.data;
   const you = me && me.eventId === event.id ? roster.find((p) => p.playerId === me.playerId) : undefined;
 
   if (!you) {
@@ -89,6 +89,21 @@ async function ScoreBody() {
         saved={saved}
         snakeOn={event.snake_on}
         locked={event.status === "final"}
+        names={Object.fromEntries(roster.map((p) => [p.playerId, p.name]))}
+        closest={
+          event.closest_to_pin_on
+            ? Object.fromEntries(
+                closestToPin.filter((c) => c.player_id).map((c) => [c.hole_number, { playerId: c.player_id!, distance: c.distance ?? "" }]),
+              )
+            : null
+        }
+        beerPutts={
+          event.beer_putt_on
+            ? beerPutts
+                .filter((b) => ids.has(b.putterId))
+                .map((b) => ({ id: b.id, holeNumber: b.holeNumber, putterId: b.putterId, callerIds: b.callerIds, made: b.made }))
+            : null
+        }
       />
       <div className="flex items-center justify-between gap-3">
         <span className="caption text-ink-muted">Scoring as {you.name}</span>

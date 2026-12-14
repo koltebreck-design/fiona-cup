@@ -22,6 +22,9 @@ The app is called Fiona Golf. Its big day is the Fiona Cup, the annual round on 
 - 2-man best ball Nassau inside each foursome (optional).
 - Beer Putt: once a player is on the green, others in the same foursome can call Beer Putt before the first putt. The player must hole out in 2 strokes or fewer, with no gimmes. If they make it, each caller owes them 1 beer. If they miss, they owe each caller 1 beer. Track it in a Beer Bank (won, owed, net, and a settle-up list per pair). It never changes golf scores.
 
+## Leaderboard tags
+Each tag has its own color so players are easy to spot: FIONA (neon pink, the Fiona spot), CUP (amber, the leader) and BAR TAB (violet, whoever owes the most Beer Putt beers, only when Beer Putt is on). Later: a clever tag for each other side game (Skins, Closest to the Pin, Snake, Nassau), each with its own color, shown only when that game is on.
+
 ## Screens (version 1)
 Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard, Side Games with the Beer Bank, Results, Hall of Shame (past Fiona carriers by year).
 

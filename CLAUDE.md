@@ -27,8 +27,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   - Colors: `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`,
     `bg-logo-ground`, `border-line`, `border-line-strong`, `text-ink`,
     `text-ink-muted`, `neon`, `on-neon`, `neon-ink`, `accent`, `on-accent`,
-    `accent-ink`, `go`, `amber`, `on-amber`, `amber-ink`, `danger` (with any
-    prefix: `bg-`, `text-`, `border-`, ...).
+    `accent-ink`, `go`, `amber`, `on-amber`, `amber-ink`, `danger`, `bar-tab`,
+    `on-bar-tab` (with any prefix: `bg-`, `text-`, `border-`, ...).
   - Spacing: `1` (4px), `2` (8px), `3` (12px), `4` (16px), `6` (24px),
     `8` (32px), `12` (48px), `tap` (56px), `tap-big` (72px), e.g. `p-4`,
     `gap-3`, `min-h-tap`, `h-tap-big`.
@@ -65,6 +65,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   starts with `requireAdmin()`.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
   Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
+- `lib/side-games.ts`: Skins, Snake and Nassau math (tested in `tests/side-games.test.ts`).
+  The Games screen (`app/games/`) shows only the side games switched on in Setup.
+- `app/score/side-game-cards.tsx`: Closest to the Pin (par 3s) and Beer Putt entry on
+  the Score screen; their server actions are in `app/score/actions.ts`.
 - `lib/beer-bank.ts`: Beer Putt math (won, owed, settle-up) and `barTabIds()`, whoever
   owes the most beers (the BAR TAB tag, shown only when Beer Putt is on). Tested in
   `tests/beer-bank.test.ts`.
@@ -126,6 +130,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **No pill shapes. No drop shadows.**
 - **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
   and - buttons** (`h-tap-big w-tap-big`).
+- **Leaderboard tags each have their own color**, so a glance tells them apart:
+  FIONA is neon (the Fiona spot), CUP is amber, BAR TAB is violet (`bar-tab`).
+  A new tag gets a new color token from the owner.
 - **Color never carries meaning alone.** Always pair it with a shape or a word.
 - **The logo** (`public/fiona-logo.jpg`) always sits inside a round black badge
   (`app/components/logo-badge.tsx`), in the header and as the app icon

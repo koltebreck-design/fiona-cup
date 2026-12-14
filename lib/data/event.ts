@@ -1,8 +1,7 @@
 import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
-import type { BeerPuttCall } from "@/lib/beer-bank";
-import { readBeerPutts } from "./beer-putts";
+import { readBeerPutts, type BeerPuttRow } from "./beer-putts";
 
 // Reads the current round from the database: the one set up most recently.
 
@@ -10,6 +9,7 @@ type Tables = Database["public"]["Tables"];
 export type EventRow = Tables["events"]["Row"];
 export type HoleRow = Tables["holes"]["Row"];
 export type ScoreRow = Tables["scores"]["Row"];
+export type ClosestRow = Tables["closest_to_pin"]["Row"];
 
 export type RosterPlayer = {
   playerId: string;
@@ -28,7 +28,8 @@ export type CurrentEvent = {
   holes: HoleRow[];
   roster: RosterPlayer[];
   scores: ScoreRow[];
-  beerPutts: BeerPuttCall[];
+  beerPutts: BeerPuttRow[];
+  closestToPin: ClosestRow[];
 };
 
 export type LoadResult =
@@ -53,14 +54,15 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
   if (error) return { state: "offline", reason: `Couldn't reach the database (${error.message}).` };
   if (!event) return { state: "empty" };
 
-  const [holes, players, people, scored, beerPutts] = await Promise.all([
+  const [holes, players, people, scored, beerPutts, closest] = await Promise.all([
     db.from("holes").select("*").eq("event_id", event.id).order("number"),
     db.from("event_players").select("*").eq("event_id", event.id),
     db.from("players").select("id, name"),
     db.from("scores").select("*").eq("event_id", event.id),
     readBeerPutts(db, event.id),
+    db.from("closest_to_pin").select("*").eq("event_id", event.id),
   ]);
-  const failed = holes.error ?? players.error ?? people.error ?? scored.error;
+  const failed = holes.error ?? players.error ?? people.error ?? scored.error ?? closest.error;
   if (failed) return { state: "offline", reason: `Couldn't read the round (${failed.message}).` };
   if (!beerPutts) return { state: "offline", reason: "Couldn't read the Beer Putts." };
 
@@ -89,6 +91,7 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
       roster,
       scores: scored.data ?? [],
       beerPutts,
+      closestToPin: closest.data ?? [],
     },
   };
 }
@@ -110,7 +113,7 @@ export function boardData({ event, holes, roster, scores, beerPutts }: CurrentEv
     isCup: event.kind === "cup",
     holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index })),
     players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome })),
-    scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })),
+    scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross, putts: s.putts, updatedAt: s.updated_at })),
     /** null when the Beer Putt side game is switched off. */
     beerPutts: event.beer_putt_on ? beerPutts : null,
   };

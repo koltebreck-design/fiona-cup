@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/browser";
 import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
-import type { BeerPuttCall } from "@/lib/beer-bank";
-import { readBeerPutts } from "@/lib/data/beer-putts";
+import { readBeerPutts, type BeerPuttRow } from "@/lib/data/beer-putts";
 import type { BoardScore } from "@/lib/standings";
 
 export type LiveState = "live" | "connecting" | "offline";
@@ -17,8 +16,8 @@ export type LiveState = "live" | "connecting" | "offline";
 export function useLiveScores(
   eventId: string,
   initial: BoardScore[],
-  initialBeerPutts: BeerPuttCall[] | null,
-): { scores: BoardScore[]; beerPutts: BeerPuttCall[] | null; state: LiveState } {
+  initialBeerPutts: BeerPuttRow[] | null,
+): { scores: BoardScore[]; beerPutts: BeerPuttRow[] | null; state: LiveState } {
   const [scores, setScores] = useState(initial);
   const [beerPutts, setBeerPutts] = useState(initialBeerPutts);
   const followBeer = initialBeerPutts !== null;
@@ -32,11 +31,11 @@ export function useLiveScores(
 
     async function reload() {
       const [{ data, error }, beer] = await Promise.all([
-        db.from("scores").select("player_id, hole_number, gross").eq("event_id", eventId),
+        db.from("scores").select("player_id, hole_number, gross, putts, updated_at").eq("event_id", eventId),
         followBeer ? readBeerPutts(db, eventId) : Promise.resolve(null),
       ]);
       if (stopped) return;
-      if (!error && data) setScores(data.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross })));
+      if (!error && data) setScores(data.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross, putts: s.putts, updatedAt: s.updated_at })));
       if (beer) setBeerPutts(beer);
     }
     // A saved hole changes up to 4 rows at once: wait a moment, then read once.
