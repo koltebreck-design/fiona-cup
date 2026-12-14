@@ -40,6 +40,18 @@ The owner is the designer and a beginner. Claude writes all the code.
 - Fonts load with `next/font` in `app/layout.tsx`: Manrope 700 and 800, DM Sans
   500, 600 and 700.
 
+## Where the code lives
+
+- `app/components/ui/`: shared building blocks. Use these before making new ones:
+  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`/`FionaTag`/`CupTag`,
+  `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
+  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
+- `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
+- `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
+  bogey, countback).
+- `lib/fake-data.ts`: sample data for Stage 1, replaced by Supabase in Stage 2.
+- Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
+
 ## Design rules
 
 - **Tokens only.** Never add new hex values or arbitrary values like

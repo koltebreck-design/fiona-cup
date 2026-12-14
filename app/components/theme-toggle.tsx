@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { SwitchTrack } from "./ui/switch";
 
 type Theme = "dark" | "light";
 const STORAGE_KEY = "fiona-theme";
@@ -41,17 +42,7 @@ export function ThemeToggle() {
       onClick={toggle}
       className="flex min-h-tap items-center gap-3 rounded-control px-3 label text-ink"
     >
-      {/* Track + knob: position and the word both say the state, not just color */}
-      <span
-        aria-hidden
-        className={`flex h-6 w-12 items-center rounded-control border-accent-line border-accent p-1 ${
-          isLight ? "justify-end bg-accent" : "justify-start bg-surface-sunken"
-        }`}
-      >
-        <span
-          className={`h-3 w-3 rounded-tag ${isLight ? "bg-on-accent" : "bg-accent"}`}
-        />
-      </span>
+      <SwitchTrack on={isLight} />
       Light mode
     </button>
   );

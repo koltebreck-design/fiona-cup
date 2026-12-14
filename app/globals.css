@@ -34,6 +34,7 @@
   /* Spacing: p-1 p-2 p-3 p-4 p-6 p-8 p-12 (same for m-, gap-, w-, h-),
      plus h-tap / w-tap (56px) and h-tap-big / w-tap-big (72px). */
   --spacing: initial;
+  --spacing-0: 0px;
   --spacing-1: var(--space-1);
   --spacing-2: var(--space-2);
   --spacing-3: var(--space-3);
@@ -69,8 +70,15 @@
   --text-*: initial;
 }
 
+/* The 2px accent line: all sides, or just the top or bottom edge. */
 @utility border-accent-line {
   border-width: var(--accent-line);
+}
+@utility border-t-accent-line {
+  border-top-width: var(--accent-line);
+}
+@utility border-b-accent-line {
+  border-bottom-width: var(--accent-line);
 }
 
 /*

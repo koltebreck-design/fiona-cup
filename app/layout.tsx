@@ -3,6 +3,7 @@ import { DM_Sans, Manrope } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
 import { SiteHeader } from "./components/site-header";
+import { TabBar } from "./components/tab-bar";
 
 // Titles, headings and player names
 const manrope = Manrope({
@@ -47,6 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         {children}
+        <TabBar />
       </body>
     </html>
   );
