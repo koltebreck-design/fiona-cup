@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "db:test": "supabase/tests/run.sh",
-    "db:push": "DO_NOT_TRACK=1 supabase db push --db-url \"$POSTGRES_URL_NON_POOLING\""
+    "vercel-build": "scripts/vercel-build.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
