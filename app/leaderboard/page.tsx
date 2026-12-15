@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { LiveBoard } from "../components/live-board";
+import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
@@ -43,6 +44,34 @@ async function Board() {
     );
   }
   const { event } = loaded.data;
+  // The board only shows a round that's in play. Before the first score, or once the round is
+  // finished, it says so instead (a finished round's final board lives in Results).
+  if (event.status !== "live") {
+    const done = event.status === "final";
+    return (
+      <>
+        <PageTitle title="Leaderboard" />
+        <Card className="flex flex-col gap-4">
+          <CardTitle>{done ? "No round in play" : "Not teed off yet"}</CardTitle>
+          <p className="caption text-ink-muted">
+            {done
+              ? `${roundTitle(event)} at ${event.course_name} is finished. Its final standings are in Results. The board comes back when the next round tees off.`
+              : `${roundTitle(event)} at ${event.course_name} is getting ready. The board goes live with the first score.`}
+          </p>
+          {done ? (
+            <div className="flex flex-wrap gap-2">
+              <ButtonLink href={`/results?round=${event.id}`} variant="primary">See results</ButtonLink>
+              <ButtonLink href="/join">Join a round</ButtonLink>
+            </div>
+          ) : (
+            <ButtonLink href={me?.eventId === event.id ? "/score" : "/join"} variant="primary">
+              {me?.eventId === event.id ? "Keep score" : "Join the round"}
+            </ButtonLink>
+          )}
+        </Card>
+      </>
+    );
+  }
   const isCup = event.kind === "cup";
   // Reactions on the Feed (none yet if the table isn't there: the Feed still shows the moments).
   const saved = await supabaseServer().from("reactions").select("moment_key, player_id, emoji").eq("event_id", event.id);
