@@ -51,10 +51,13 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
-- `app/components/`: the header (hidden on Home, which has its own big logo and theme switch),
-  bottom tab bar (`tab-bar.tsx`, a floating round-ended tile with Home, Score, Board and Games,
-  plus the round Settings button to its right: a gear around a golf ball, a teal ring, solid
-  teal on the Settings pages), the grass behind every screen
+- `app/components/`: the header (hidden on Home, which has its own big logo; the logo is the way
+  home, your picture is top right on every screen, Home included),
+  bottom tab bar (`tab-bar.tsx`, a floating round-ended tile: Score, Board, Play, Games, Settings.
+  No Home tab. Play is the big teal circle in the middle that rises above the tile; it goes to
+  `/score` while this phone has joined an unfinished round, else `/setup?new=1` (`PlayTarget` in
+  `play-target.tsx`, drawn by the server). Settings is a gear around a golf ball, lit on the
+  Settings, Setup and Players pages), the grass behind every screen
   (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: a tight green (fine even speckle) in `go` green at 30% in dark mode, a gray paper grain in `ink` at 22% in light mode), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
@@ -74,7 +77,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   checks the player pass and only saves scores for the player's own foursome.
 - Starting a round is three steps (`RoundSteps` in `app/setup/round-steps.tsx`): Round and
   course (`/setup?new=1`), Players (`/players?new=1`), Side games (`/setup/games?new=1`, "Start
-  the round"). Mid-round, the Settings button opens `app/settings/` (course, players, side games,
+  the round"). Mid-round, the Settings tab opens `app/settings/` (course, players, side games,
   round code, finish the round, start the next one, admin tools); the same three screens open
   from there without `?new=1`.
 - Course search on "Round and course" (`CoursePicker` in `app/setup/course-picker.tsx`, server
@@ -141,7 +144,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
 - Home shows a row of three line icons (Scorecards, Hall, Share), centered between the GOLF action
-  (with its plus under it) and the menu; the board,
+  and the menu; the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -203,15 +206,14 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Tokens only.** Never add new hex values or arbitrary values like
   `bg-[#...]` or `p-[13px]`. If something is missing, ask the owner for a new
   token.
-- **Dark mode is the default.** The light mode toggle in the header sets
+- **Dark mode is the default.** The Light mode switch (Settings, Appearance) sets
   `data-theme="light"` on the `<html>` element and is remembered on the phone
   (localStorage key `fiona-theme`).
 - **Palette A, "Blackout":** a near-black ground (`#111111`, the same as the logo's), with
   white as the main color (`primary`): the one primary button per screen and the active
   state, such as the selected tab.
-- **Pink (neon) is used in only three places:** the logo, the Fiona spot (Fiona's keeper
-  and whoever is in Fiona position), and the short line under Home's main action (`.hero-line`,
-  a gradient that fades out at both ends, no glow). Only the Fiona spot gets the glow (`shadow-glow`).
+- **Pink (neon) is used in only two places:** the logo and the Fiona spot (Fiona's keeper
+  and whoever is in Fiona position). Only the Fiona spot gets the glow (`shadow-glow`).
   The one other glow: the neon `GlowIcon`s in the splash and the wrap-up, which glow in
   their own tag color.
 - **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
@@ -222,9 +224,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   (set on `body`, and built into `score` and `score-xl`).
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
-  stroke dots, score circles and profile pictures.
+  stroke dots, score circles, profile pictures and the menu's Play button.
 - **No pill shapes. No drop shadows.** Exceptions: the bottom menu tile has round ends
-  (`rounded-full`), with a white circle behind the current page's icon; and on Home only,
+  (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
+  button in the middle; and on Home only,
   things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`
   in `app/globals.css`, values `--float-*` in `app/tokens.css`).
 - **The logo glows only when big** (`LogoMark` 120px and up). Smaller logos are a crisp thin

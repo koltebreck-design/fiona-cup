@@ -250,13 +250,6 @@ summary::-webkit-details-marker {
 @keyframes splash-exit {
   to { opacity: 0; filter: blur(14px); transform: scale(1.15); visibility: hidden; }
 }
-/* Home's main action: a short pink line under the words, fading out at both ends. */
-.hero-line {
-  width: 64px;
-  height: 2px;
-  border-radius: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-neon), transparent);
-}
 /* Home only: the logo, FIONA, the main action, the link rows and the menu tile float a
    little above the grass. The one exception to "no drop shadows". */
 .float-card {

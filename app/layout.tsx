@@ -7,7 +7,8 @@ import { GrassTexture } from "./components/grass-texture";
 import { ProfileChip } from "./components/profile-chip";
 import { SiteHeader } from "./components/site-header";
 import { Splash } from "./components/splash";
-import { TabBar } from "./components/tab-bar";
+import { TabBar, PlayButton } from "./components/tab-bar";
+import { PlayTarget } from "./components/play-target";
 
 // Titles, headings and player names
 const manrope = Manrope({
@@ -86,7 +87,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }
         />
         {children}
-        <TabBar />
+        <TabBar
+          play={
+            <Suspense fallback={<PlayButton href="/setup?new=1" />}>
+              <PlayTarget />
+            </Suspense>
+          }
+        />
       </body>
     </html>
   );

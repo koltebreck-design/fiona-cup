@@ -27,16 +27,19 @@ export function SideGamesForm({
   initial,
   startRound,
   players = [],
+  me: initialMe = "",
 }: {
   eventId: string;
   initial: SideGameFlags;
   startRound: boolean;
   /** This round's players, for "Which one is you?" (new round only). */
   players?: Array<{ id: string; name: string }>;
+  /** The signed-in person's player, picked for "Which one is you?" to begin with. */
+  me?: string;
 }) {
   const router = useRouter();
   const [v, setV] = useState(initial);
-  const [me, setMe] = useState("");
+  const [me, setMe] = useState(initialMe);
   const [state, setState] = useState<ActionState | null>(null);
   const [pending, start] = useTransition();
 

@@ -5,6 +5,7 @@ import { Card, CardTitle } from "../../components/ui/card";
 import { Page } from "../../components/ui/page-shell";
 import { PageTitle } from "../../components/ui/page-title";
 import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { currentProfile } from "@/lib/profile-session";
 import { RoundSteps } from "../round-steps";
 import { SideGamesForm } from "./side-games-form";
 
@@ -35,7 +36,9 @@ async function SideGamesBody({ searchParams }: { searchParams: PageProps<"/setup
       </>
     );
   }
-  const { event } = loaded.data;
+  const { event, roster } = loaded.data;
+  const myPlayer = (await currentProfile())?.profile?.playerId ?? null;
+  const me = roster.some((p) => p.playerId === myPlayer) ? myPlayer! : "";
   return (
     <>
       {isNew ? (
@@ -53,6 +56,7 @@ async function SideGamesBody({ searchParams }: { searchParams: PageProps<"/setup
       <SideGamesForm
         eventId={event.id}
         startRound={isNew}
+        me={me}
         players={loaded.data.roster.map((p) => ({ id: p.playerId, name: p.name }))}
         initial={{
           skinsOn: event.skins_on,

@@ -6,12 +6,13 @@ import { boardData, loadEventById } from "@/lib/data/event";
 import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { forgetJoinedPlayer, saveJoinedPlayer } from "@/lib/player-session";
-import { linkSignedInPlayer, signedInUserId } from "@/lib/profile-session";
+import { currentProfile, linkSignedInPlayer, signedInUserId } from "@/lib/profile-session";
 import { canDeleteRound } from "@/lib/starter-pass";
 import { rememberStartedHere, roundsStartedHere } from "@/lib/starter-session";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   coursePar,
+  foursomeChoices,
   manualFromAverage,
   parseEventForm,
   parsePlayerForm,
@@ -101,11 +102,13 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
   if (holes.error) return fail(`Couldn't save the holes (${holes.error.message}).`);
 
   const course = { slope: v.slope, courseRating: v.courseRating, par };
-  if (!eventId && copyFrom) {
-    const copied = await copyPlayers(copyFrom, event.id, course);
-    if (!copied.ok) return copied;
+  if (!eventId) {
+    const copied = copyFrom ? await copyPlayers(copyFrom, event.id, course) : null;
+    if (copied && !copied.ok) return copied;
+    // Whoever starts the round while signed in is in it from the start, with their profile's name and index.
+    const creator = await addCreator(event.id, course);
     refresh();
-    return done(`Round created. ${copied.message}`);
+    return done(["Round created.", copied?.message, creator ?? (copied ? undefined : "Now add the players.")].filter(Boolean).join(" "));
   }
 
   // The course may have changed, so work out every player's course handicap again.
@@ -113,7 +116,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
   if (!recalculated.ok) return recalculated;
 
   refresh();
-  return done(eventId ? (recalculated.message ?? "Saved.") : "Round created. Now add the players.");
+  return done(recalculated.message ?? "Saved.");
 }
 
 /** Puts last round's players into a new round, in the same foursomes, with handicaps for the new course. */
@@ -139,6 +142,49 @@ async function copyPlayers(fromEventId: string, toEventId: string, course: Cours
   const added = await db.from("event_players").insert(rows);
   if (added.error) return fail(`The round was created, but its players couldn't be copied (${added.error.message}).`);
   return done(`Copied ${rows.length} player${rows.length === 1 ? "" : "s"} from the last round.`);
+}
+
+/**
+ * Puts the signed-in person who started a new round into it (the first foursome with room),
+ * with their profile's name and handicap index, and links their profile to that player.
+ * Does nothing when nobody is signed in or they're already in (copied from last round).
+ * Returns a line for the message, or null.
+ */
+async function addCreator(eventId: string, course: Course): Promise<string | null> {
+  const me = await currentProfile();
+  const profile = me?.profile;
+  if (!profile) return null;
+  const db = supabaseServer();
+  let playerId = profile.playerId;
+  if (!playerId) {
+    // Not linked yet: reuse a player of the same name nobody else has claimed, else make one.
+    const { data: same } = await db.from("players").select("id").ilike("name", profile.displayName.replace(/[%_\\]/g, (c) => `\\${c}`)).maybeSingle();
+    const { data: claimed } = same ? await db.from("profiles").select("id").eq("player_id", same.id).maybeSingle() : { data: null };
+    if (same && !claimed) playerId = same.id;
+    else if (!same) {
+      const created = await db.from("players").insert({ name: profile.displayName }).select("id").single();
+      if (created.error || !created.data) return null;
+      playerId = created.data.id;
+    } else return null; // that name belongs to someone else: they add themselves on Players
+  }
+  const { data: roster } = await db.from("event_players").select("player_id, foursome").eq("event_id", eventId);
+  const places = (roster ?? []).map((p) => ({ playerId: p.player_id, foursome: p.foursome }));
+  if (places.some((p) => p.playerId === playerId)) return null;
+  const foursome = foursomeChoices(places, null).find((c) => !c.full)?.foursome;
+  if (!foursome) return null;
+  const added = await db.from("event_players").insert({
+    event_id: eventId,
+    player_id: playerId,
+    foursome,
+    handicap_index: profile.handicapIndex,
+    usual_score: null,
+    manual_course_handicap: null,
+    course_handicap: playerCourseHandicap({ handicapIndex: profile.handicapIndex, manualCourseHandicap: null }, course),
+    nassau_team: null,
+  });
+  if (added.error) return null;
+  await linkSignedInPlayer(playerId);
+  return `Added you (${profile.displayName}).`;
 }
 
 async function recalculateHandicaps(eventId: string, course: Course): Promise<ActionState> {
