@@ -113,6 +113,25 @@ export type Database = {
         },
         "year" | "player_name"
       >;
+      tee_orders: Table<
+        {
+          event_id: string;
+          foursome: number;
+          player_ids: string[];
+          updated_at: string;
+        },
+        "event_id" | "foursome" | "player_ids"
+      >;
+      reactions: Table<
+        {
+          event_id: string;
+          moment_key: string;
+          player_id: string;
+          emoji: "fire" | "clap" | "laugh" | "skull" | "beer";
+          created_at: string;
+        },
+        "event_id" | "moment_key" | "player_id" | "emoji"
+      >;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

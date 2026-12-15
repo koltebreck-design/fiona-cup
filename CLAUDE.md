@@ -84,6 +84,20 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
   check. Tested in `tests/results.test.ts`.
+- `app/components/splash.tsx`: the launch screen (the flamingo draws in, FIONA rises, it fades).
+  Pure CSS in `app/globals.css`, once per visit (the script in `app/layout.tsx`). iPhone launch
+  images are in `public/splash/`, listed in `app/layout.tsx` metadata.
+- `app/score/tee-order.tsx`: "Spin the tee" on the Score screen. The server picks a fair order
+  (`spinTeeOrder` in `app/score/actions.ts`, `lib/tee-order.ts`), saves it in `tee_orders` for
+  the foursome, and the phone animates the spin.
+- `lib/moments.ts` and `app/components/feed.tsx`: the Feed tab on the Board: birdies, blow-ups,
+  skins and beer putts, with five emoji reactions (`lib/reactions.ts`, saved in `reactions` by
+  `toggleReaction` in `app/leaderboard/actions.ts`; joined players only). Tested in
+  `tests/moments.test.ts` and `tests/reactions.test.ts`.
+- `lib/wrap-up.ts` and `app/results/wrap-up.tsx`: the end-of-round story on Results (plays once
+  by itself per phone, then from "Play the wrap-up"). Tested in `tests/wrap-up.test.ts`.
+- Motion: `animate-pop` and `animate-rise` (in `app/globals.css`) are off when the phone asks to
+  reduce motion. Keep new animations behind the same setting.
 - `lib/scorecard.ts`: one player's card hole by hole (Out, In, strokes, net). Tested in
   `tests/scorecard.test.ts`.
 - `app/share/` and `lib/qr.ts`: the Share screen, a QR code of the app's address

@@ -15,6 +15,10 @@ import { fionaCarriers, winners } from "@/lib/results";
 import { formatToPar } from "@/lib/scoring";
 import { matchStatus, nassau, skins, snake } from "@/lib/side-games";
 import { buildBoard, type Standing } from "@/lib/standings";
+import type { ReactionRow } from "@/lib/reactions";
+import { supabaseServer } from "@/lib/supabase/server";
+import { wrapUp } from "@/lib/wrap-up";
+import { WrapUp } from "./wrap-up";
 
 export default function ResultsPage() {
   return (
@@ -70,10 +74,13 @@ async function Results() {
       </>
     );
   }
-  return <FinalResults data={loaded.data} title={title} />;
+  // The Feed's reactions, for the wrap-up's "Moment of the day".
+  const saved = await supabaseServer().from("reactions").select("moment_key, player_id, emoji").eq("event_id", event.id);
+  const reactions: ReactionRow[] = (saved.data ?? []).map((r) => ({ momentKey: r.moment_key, playerId: r.player_id, emoji: r.emoji }));
+  return <FinalResults data={loaded.data} title={title} reactions={reactions} />;
 }
 
-function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
+function FinalResults({ data, title, reactions }: { data: CurrentEvent; title: string; reactions: ReactionRow[] }) {
   const { event, closestToPin } = data;
   const isCup = event.kind === "cup";
   const b = boardData(data);
@@ -139,6 +146,16 @@ function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
         title={title}
         caption={`${event.course_name} · Final. Ties go to the back 9, last 6, last 3, then the 18th.`}
         aside={<Tag tone="neutral">✓ Final</Tag>}
+      />
+
+      <WrapUp
+        eventId={event.id}
+        slides={wrapUp({
+          ...b,
+          roundTitle: roundTitle(event),
+          when: `${new Date(`${event.play_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ${event.course_name}`,
+          reactions,
+        })}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

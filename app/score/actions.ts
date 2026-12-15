@@ -2,7 +2,9 @@
 
 import { madeFromPutts } from "@/lib/beer-bank";
 import { joinedPlayer } from "@/lib/player-session";
+import { randomInt } from "node:crypto";
 import { checkHoleScores, outsideFoursome } from "@/lib/score-rules";
+import { shuffle } from "@/lib/tee-order";
 import { supabaseServer } from "@/lib/supabase/server";
 
 // Saves scores and side games for a foursome. Anyone could call these directly, so
@@ -153,4 +155,23 @@ export async function removeBeerPutt(input: { eventId: string; id: string }): Pr
   if (wrong) return { ok: false, message: wrong };
   const del = await db.from("beer_putts").delete().eq("id", input.id);
   return del.error ? { ok: false, message: NO_SIGNAL } : { ok: true };
+}
+
+// ---------- Tee order ----------
+
+export type SpinResult = { ok: true; order: string[] } | { ok: false; message: string };
+
+/** Picks a fair random teeing order for this phone's foursome and saves it for the whole group. */
+export async function spinTeeOrder(input: { eventId: unknown }): Promise<SpinResult> {
+  const s = await scorer(input.eventId);
+  if (typeof s === "string") return { ok: false, message: s };
+  const group = s.players.filter((p) => p.foursome === s.foursome).map((p) => p.playerId);
+  if (group.length < 2) return { ok: false, message: "Your foursome needs at least two players to spin." };
+  // The server picks the order (so nobody can fix the spin); the phone only animates it.
+  const order = shuffle(group, (n) => randomInt(n));
+  const saved = await supabaseServer()
+    .from("tee_orders")
+    .upsert({ event_id: s.eventId, foursome: s.foursome, player_ids: order, updated_at: new Date().toISOString() });
+  if (saved.error) return { ok: false, message: NO_SIGNAL.replace("Save", "Spin") };
+  return { ok: true, order };
 }
