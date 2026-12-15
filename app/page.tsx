@@ -36,11 +36,14 @@ export default function Home() {
               key={m.href}
               href={m.href}
               aria-label={m.aria}
-              className="float-text flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control px-2 py-2"
+              className="flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control px-2 py-2"
             >
-              <svg aria-hidden viewBox="0 0 24 24" className="h-12 w-12 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-                <path d={m.icon} />
-              </svg>
+              {/* A round glass tile, like an iPhone's, with the line icon inside. */}
+              <span className="glass-tile grid h-tap-big w-tap-big place-items-center rounded-full">
+                <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={m.icon} />
+                </svg>
+              </span>
               <span className="label whitespace-nowrap text-ink-muted">{m.label}</span>
             </Link>
           ))}
