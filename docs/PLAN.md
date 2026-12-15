@@ -44,5 +44,7 @@ Home, Join (4-digit code and pick your name), New round in three steps (round an
 6. Side games and Beer Putt with tests.
 7. Results and Hall of Fame and Shame. The organizer finishes the round in Setup: scores lock, Results go up, and in a Cup the winner joins the Hall of Fame and the Fiona carrier the Hall of Shame (reopen to fix a mistake). Past years can be added on the Hall.
 8. Polish on a phone in dark and light mode. Every screen is checked in both modes at 360px and 320px wide: 56px tap targets, nothing wider than the screen, no errors. A web app manifest lets phones add Fiona Golf to the home screen.
+9. Profiles: sign in with an email code or link, then a photo (a circle), name, nickname, handicap index, a ring color from 8 (no pink), round history and Sign out. The profile picture sits in the header and on Home.
+10. Personas (next): a playing personality on each profile that changes how the app behaves around that player.
 
 Schedule: test round Dec 23, freeze Dec 25, open the app Dec 26 so Supabase wakes up.

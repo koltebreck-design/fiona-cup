@@ -6,6 +6,7 @@ import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
 import { CupTag, Tag } from "../components/ui/tag";
 import { loadRoundList, roundTitle, type RoundSummary } from "@/lib/data/event";
+import { formatDay } from "@/lib/history";
 import { supabaseServer } from "@/lib/supabase/server";
 import { RoundResults } from "./round-results";
 
@@ -92,12 +93,4 @@ function RoundRow({ round, champs }: { round: RoundSummary; champs?: string[] })
       </svg>
     </Link>
   );
-}
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-/** "2026-12-27" → "Dec 27, 2026", without reading the clock. */
-function formatDay(date: string): string {
-  const [y, m, d] = date.split("-").map(Number);
-  return `${MONTHS[m - 1] ?? "?"} ${d}, ${y}`;
 }

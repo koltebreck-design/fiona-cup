@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { LogoMark } from "./components/logo-badge";
 import { ThemeToggle } from "./components/theme-toggle";
 import { GrassTexture } from "./components/grass-texture";
+import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
 import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
@@ -18,7 +19,10 @@ export default function Home() {
   return (
     <Page>
       <GrassTexture />
-      <div className="-mb-6 flex justify-end">
+      <div className="-mb-6 flex items-center justify-between">
+        <Suspense fallback={<span />}>
+          <ProfileChip />
+        </Suspense>
         <ThemeToggle />
       </div>
       <Suspense fallback={<Hero />}>

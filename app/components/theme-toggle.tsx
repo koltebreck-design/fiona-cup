@@ -20,7 +20,9 @@ function readTheme(): Theme {
 }
 
 // The light/dark switch: a thin outline track, a small knob and the word, all in the muted ink.
-export function ThemeToggle({ className = "" }: { className?: string }) {
+// `compact` (the header) hides the word on phones to make room for your profile picture;
+// the button still says "Light mode" to screen readers.
+export function ThemeToggle({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "dark");
   const isLight = theme === "light";
 
@@ -52,7 +54,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       >
         <span className="h-2 w-2 rounded-tag bg-ink-muted" />
       </span>
-      <span className="wordmark-sm text-ink-muted">Light</span>
+      <span className={`wordmark-sm text-ink-muted ${compact ? "hidden sm:inline" : ""}`}>Light</span>
     </button>
   );
 }
