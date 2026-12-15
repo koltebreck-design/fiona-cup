@@ -273,7 +273,7 @@ summary::-webkit-details-marker {
 }
 /* The grass behind every screen (app/components/grass-texture.tsx): light, the same everywhere. */
 .home-grass {
-  opacity: 0.14;
+  opacity: 0.3;
 }
 .home-paper {
   display: none;
