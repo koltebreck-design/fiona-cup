@@ -265,12 +265,17 @@ summary::-webkit-details-marker {
   filter: drop-shadow(var(--float-logo));
 }
 /* The grass behind every screen (app/components/grass-texture.tsx): light, the same everywhere. */
+.home-grass,
+.home-paper {
+  /* Strongest at the top of the screen, fading out toward the bottom. */
+  mask-image: linear-gradient(to bottom, black 0%, transparent 75%);
+}
 .home-grass {
-  opacity: 0.3;
+  opacity: 0.45;
 }
 .home-paper {
   display: none;
-  opacity: 0.22;
+  opacity: 0.32;
 }
 html[data-theme="light"] .home-grass {
   display: none;

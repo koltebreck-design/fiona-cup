@@ -93,6 +93,8 @@ async function ScoreBody() {
       <ScoreEntry
         eventId={event.id}
         foursome={you.foursome}
+        courseName={event.course_name}
+        tees={event.tees}
         holes={holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index, yards: h.yards ?? null }))}
         // A saved order only counts while the foursome is the same players.
         teeOrder={tee.data && isOrderOf(tee.data.player_ids, [...ids]) ? tee.data.player_ids : null}

@@ -49,7 +49,11 @@ export function ScoreEntry({
   closest: closestAtLoad,
   beerPutts: beerPuttsAtLoad,
   teeOrder: teeOrderAtLoad,
+  courseName,
+  tees,
 }: {
+  courseName: string;
+  tees: string;
   /** This foursome's saved teeing order (player ids), or null before anyone spins. */
   teeOrder: string[] | null;
   /** Every player in the round, by id (Closest to the Pin can be someone in another group). */
@@ -150,6 +154,9 @@ export function ScoreEntry({
           ))}
         </dl>
       </div>
+      <p className="-mt-4 caption truncate text-ink-muted">
+        {courseName} · <b className="text-ink">{tees} tees</b>
+      </p>
 
       <HoleStrip holes={holes} current={current} isSaved={isSaved} isChanged={isChanged} onPick={goTo} />
 
@@ -171,30 +178,30 @@ export function ScoreEntry({
           const strokes = strokesOnHole(p.courseHcp, hole.strokeIndex);
           const counted = adjustedGross(e.gross, hole.par, strokes);
           return (
-            <Card as="li" key={p.id} className="flex flex-col gap-3">
-              <div className="flex items-center justify-between gap-3">
-                <span className="flex items-center gap-3">
-                  <span className="heading">{p.name}</span>
+            // Short on purpose, so a whole foursome fits on the screen: the name and result on
+            // top, then strokes and putts side by side.
+            <Card as="li" key={p.id} className="flex flex-col gap-2 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="heading truncate">{p.name}</span>
                   <StrokeDots count={strokes} />
                 </span>
-                {snakeOn && e.putts >= 3 && <Tag tone="amber">3-putt · Snake</Tag>}
+                <span className="flex shrink-0 items-center gap-2">
+                  <ScoreMark gross={e.gross} par={hole.par} size="sm" />
+                  <span className="caption text-ink-muted">· Net {counted - strokes}</span>
+                </span>
               </div>
-
-              <Stepper
-                label={`${p.name} strokes`}
-                value={e.gross}
-                onChange={(gross) => update(p.id, { gross, putts: Math.min(e.putts, gross - 1) })}
-              />
-              <div className="flex items-center justify-between gap-3">
-                <ScoreMark gross={e.gross} par={hole.par} />
-                <span className="body text-ink-muted">Net {counted - strokes}</span>
-              </div>
-              {counted < e.gross && <p className="caption text-ink-muted">Counts as {counted} for net double bogey</p>}
-
-              <div className="flex items-center justify-between gap-3 border-t border-line pt-3">
-                <span className="label text-ink-muted">Putts</span>
+              <div className="flex items-center justify-between gap-2">
                 <Stepper
-                  size="small"
+                  size="compact"
+                  word="strokes"
+                  label={`${p.name} strokes`}
+                  value={e.gross}
+                  onChange={(gross) => update(p.id, { gross, putts: Math.min(e.putts, gross - 1) })}
+                />
+                <Stepper
+                  size="compact"
+                  word="putts"
                   min={0}
                   max={Math.max(0, e.gross - 1)}
                   label={`${p.name} putts`}
@@ -202,6 +209,12 @@ export function ScoreEntry({
                   onChange={(putts) => update(p.id, { putts })}
                 />
               </div>
+              {(counted < e.gross || (snakeOn && e.putts >= 3)) && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {snakeOn && e.putts >= 3 && <Tag tone="amber">3-putt · Snake</Tag>}
+                  {counted < e.gross && <span className="caption text-ink-muted">Counts as {counted} for net double bogey</span>}
+                </div>
+              )}
             </Card>
           );
         })}

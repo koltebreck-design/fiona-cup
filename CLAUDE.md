@@ -58,7 +58,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   `/score` while this phone has joined an unfinished round, else `/setup?new=1` (`PlayTarget` in
   `play-target.tsx`, drawn by the server). Settings is a gear around a golf ball, lit on the
   Settings, Setup and Players pages), the grass behind every screen
-  (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: a tight green (fine even speckle) in `go` green at 30% in dark mode, a gray paper grain in `ink` at 22% in light mode), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
+  (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: a tight green (fine even speckle) in `go` green at 45% in dark mode, a gray paper grain in `ink` at 32% in light mode, both strongest at the top of the screen and fading out toward the bottom), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
@@ -125,7 +125,7 @@ The owner is the designer and a beginner. Claude writes all the code.
 - Score screen hole header (`app/score/score-entry.tsx`): the hole, then Par, Yards and HCP (the
   hole handicap, also called stroke index) in big teal numbers. Yards live in `holes.yards`
   (migration `20261224000000_hole_yards.sql`), filled in by the course search or typed in on
-  Setup (optional; a dash when blank).
+  Setup (optional; a dash when blank). The course and tees show in a line under it.
 - `lib/moments.ts` and `app/components/feed.tsx`: the Feed tab on the Board: birdies, blow-ups,
   skins and beer putts, with five emoji reactions (`lib/reactions.ts`, saved in `reactions` by
   `toggleReaction` in `app/leaderboard/actions.ts`; joined players only). Tested in
@@ -149,8 +149,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`app/results/`) lists every round (`loadRoundList()`); `/results?round=<id>` shows one round
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
-- Home shows a row of three line icons (Scorecards, Hall, Share), centered between the GOLF action
-  and the menu; the board,
+- Home: the logo, FIONA with GOLF under it (words, not a button), "Join a round" only while a round
+  is on that this phone hasn't joined, and a row of three line icons (Scorecards, Hall, Share); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -238,8 +238,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   in `app/globals.css`, values `--float-*` in `app/tokens.css`).
 - **The logo glows only when big** (`LogoMark` 120px and up). Smaller logos are a crisp thin
   line with no glow, so they stay sharp.
-- **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
-  and - buttons** (`h-tap-big w-tap-big`).
+- **Tap targets are at least 56px** (`min-h-tap`). The Score screen's player tiles use the compact
+  `Stepper` (56px buttons, strokes and putts side by side) so a whole foursome fits on a phone.
+- **No redundant buttons on Home.** Never repeat there what the menu already does (Play starts a
+  round or opens your card).
 - **Leaderboard tags each have their own color**, so a glance tells them apart:
   FIONA is neon (the Fiona spot), CUP is amber, BAR TAB is violet (`bar-tab`),
   SKIN DEALER is mint (`skins`), SNIPER is sky blue (`pin`), SNAKEBIT is orange
