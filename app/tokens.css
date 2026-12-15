@@ -32,6 +32,10 @@
   --hustler: #E5E7EB;
   --on-tag: #111111;
   --glow: 0 0 0 1.5px #FF8FC4, 0 0 16px rgba(255, 143, 196, 0.45);
+  /* Home only: things float a little above the grass. */
+  --float-card: 0 4px 10px rgba(0, 0, 0, 0.35);
+  --float-text: 0 8px 6px rgba(0, 0, 0, 0.9);
+  --float-logo: 0 16px 4px rgba(0, 0, 0, 1);
 }
 [data-theme="light"] {
   --surface: #F4F4F5;
@@ -64,6 +68,9 @@
   --hustler: #D4D6DB;
   --on-tag: #111111;
   --glow: 0 0 0 2px #A8336C, 0 0 10px rgba(255, 143, 196, 0.5);
+  --float-card: 0 4px 10px rgba(0, 0, 0, 0.08);
+  --float-text: 0 8px 6px rgba(0, 0, 0, 0.18);
+  --float-logo: 0 16px 4px rgba(0, 0, 0, 0.22);
 }
 :root {
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;

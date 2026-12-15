@@ -250,6 +250,20 @@ summary::-webkit-details-marker {
   border-radius: 1px;
   background: linear-gradient(90deg, transparent, var(--color-neon), transparent);
 }
+/* Home only: the logo, FIONA, the main action, the link rows and the menu tile float a
+   little above the grass. The one exception to "no drop shadows". */
+.float-card {
+  box-shadow: var(--float-card);
+}
+.float-text {
+  text-shadow: var(--float-text);
+}
+.float-shape {
+  filter: drop-shadow(var(--float-text));
+}
+.float-logo {
+  filter: drop-shadow(var(--float-logo));
+}
 /* The grass behind Home (app/components/grass-texture.tsx): light, the same everywhere. */
 .home-grass {
   opacity: 0.1;

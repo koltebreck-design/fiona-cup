@@ -172,8 +172,12 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots and score circles.
-- **No pill shapes. No drop shadows.** One exception: the bottom menu tile has round ends
-  (`rounded-full`), with a white circle behind the current page's icon.
+- **No pill shapes. No drop shadows.** Exceptions: the bottom menu tile has round ends
+  (`rounded-full`), with a white circle behind the current page's icon; and on Home only,
+  things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`
+  in `app/globals.css`, values `--float-*` in `app/tokens.css`).
+- **The logo glows only when big** (`LogoMark` 120px and up). Smaller logos are a crisp thin
+  line with no glow, so they stay sharp.
 - **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
   and - buttons** (`h-tap-big w-tap-big`).
 - **Leaderboard tags each have their own color**, so a glance tells them apart:
