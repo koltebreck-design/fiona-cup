@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeProfilePass, readProfilePass } from "@/lib/profile-pass";
-import { checkProfile, cleanCode, cleanEmail, formatIndex, initials } from "@/lib/profile-rules";
+import { checkProfile, cleanCode, cleanEmail, formatIndex, initials, joinIndexText, splitIndexText } from "@/lib/profile-rules";
 
 const KEY = "test-key";
 const NOW = 1_800_000_000_000;
@@ -75,5 +75,26 @@ describe("display helpers", () => {
     expect(initials("sam")).toBe("SA");
     expect(initials("Mary Jo Smith")).toBe("MS");
     expect(initials("  ")).toBe("?");
+  });
+});
+
+describe("handicap box with a + button", () => {
+  it("splits a plus handicap into the + and the number", () => {
+    expect(splitIndexText("+2.1")).toEqual({ plus: true, digits: "2.1" });
+    expect(splitIndexText("-2.1")).toEqual({ plus: true, digits: "2.1" });
+    expect(splitIndexText("12.4")).toEqual({ plus: false, digits: "12.4" });
+    expect(splitIndexText("")).toEqual({ plus: false, digits: "" });
+  });
+  it("keeps only digits and one decimal point", () => {
+    expect(splitIndexText("1,5").digits).toBe("1.5");
+    expect(splitIndexText("1.2.3").digits).toBe("1.23");
+    expect(splitIndexText("ab7").digits).toBe("7");
+  });
+  it("joins them back the way the form checks expect", () => {
+    expect(joinIndexText(true, "2.1")).toBe("+2.1");
+    expect(joinIndexText(false, "12.4")).toBe("12.4");
+    expect(joinIndexText(true, "")).toBe("+"); // + tapped first, number still to come
+    expect(splitIndexText("+")).toEqual({ plus: true, digits: "" });
+    expect(checkProfile({ displayName: "Al", handicapIndex: joinIndexText(true, "2.1"), color: "teal" })).toMatchObject({ ok: true, value: { handicapIndex: -2.1 } });
   });
 });

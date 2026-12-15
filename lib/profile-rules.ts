@@ -64,6 +64,24 @@ export function formatIndex(n: number | null): string {
   return n < 0 ? `+${(-n).toFixed(1)}` : n.toFixed(1);
 }
 
+/**
+ * The handicap box with its + button: splits typed text like "+2.1" into the + and the number,
+ * and joins them back. Phone number pads have no + key, so the + is a button of its own.
+ * Only digits and one decimal point stay in the number ("," becomes ".").
+ */
+export function splitIndexText(text: string): { plus: boolean; digits: string } {
+  const t = text.trim();
+  return { plus: /^[+-]/.test(t), digits: cleanIndexDigits(t.replace(/^[+-]/, "")) };
+}
+export function cleanIndexDigits(text: string): string {
+  const [whole, ...rest] = text.replace(",", ".").replace(/[^\d.]/g, "").split(".");
+  return rest.length ? `${whole}.${rest.join("")}` : whole;
+}
+/** "+" alone means the + is on and the number is still to come. */
+export function joinIndexText(plus: boolean, digits: string): string {
+  return plus ? `+${digits}` : digits;
+}
+
 export function cleanEmail(v: unknown): string | null {
   const email = String(v ?? "").trim().toLowerCase();
   return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : null;

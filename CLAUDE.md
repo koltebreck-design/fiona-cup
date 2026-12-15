@@ -50,7 +50,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `app/components/ui/`: shared building blocks. Use these before making new ones:
   `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
-  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
+  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`, `HandicapField` (the Handicap Index box with a
+  + button beside it for plus handicaps, because phone number pads have no + key; used on Players
+  and Profile; `splitIndexText` / `joinIndexText` in `lib/profile-rules.ts`).
 - `app/components/`: the header (hidden on Home, which has its own big logo; docked at the top with
   a solid `bg-surface` so nothing scrolls behind it (`fixed`, not `sticky`, so pulling the page
   down on an iPhone never drags it; a 72px spacer under it); its flamingo sits on a round 3D button,

@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Button } from "../components/ui/button";
 import { Field, FormMessage } from "../components/ui/field";
 import { COLOR_RING } from "../components/avatar";
+import { HandicapField } from "../components/ui/handicap-field";
 import { COLOR_NAMES, PROFILE_COLORS, formatIndex, type ProfileColor } from "@/lib/profile-rules";
 import { saveProfile, type Result } from "./actions";
 
@@ -31,13 +32,12 @@ export function ProfileForm({ initial, isNew }: { initial: ProfileFormValues; is
         error={errors.nickname}
         hint="What the group actually calls you."
       />
-      <Field
-        label="Handicap index (optional)"
+      <HandicapField
         name="handicapIndex"
-        inputMode="decimal"
+        label="Handicap index (optional)"
         defaultValue={initial.handicapIndex === null ? "" : formatIndex(initial.handicapIndex)}
         error={errors.handicapIndex}
-        hint="Like 12.4. A plus handicap is written +2.1."
+        hint="Like 12.4. Tap + for a plus handicap."
       />
       <fieldset className="flex flex-col gap-2">
         <legend className="label mb-1 text-ink-muted">Your color</legend>
