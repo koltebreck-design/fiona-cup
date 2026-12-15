@@ -3,6 +3,7 @@
 import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { Button } from "../components/ui/button";
 import { Choice, Field, FormMessage } from "../components/ui/field";
+import { HandicapField } from "../components/ui/handicap-field";
 import { foursomeChoices, manualFromAverage, playerCourseHandicap, type Course } from "@/lib/setup-rules";
 import { removePlayer, savePlayer, type ActionState } from "../setup/actions";
 
@@ -114,15 +115,12 @@ export function PlayerEditor({
       />
 
       {v.handicapType === "index" ? (
-        <Field
-          label="Handicap Index"
+        <HandicapField
           name="handicapIndex"
-          inputMode="decimal"
-          placeholder="12.4"
           value={v.handicapIndex}
-          onChange={(e) => set("handicapIndex", e.target.value)}
+          onValue={(next) => set("handicapIndex", next)}
           error={err.handicapIndex}
-          hint="From their golf app. Write a plus handicap as +2.1."
+          hint="From their golf app. Tap + for a plus handicap."
         />
       ) : (
         <Field
