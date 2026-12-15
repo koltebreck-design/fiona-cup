@@ -6,7 +6,6 @@ import { LiveSummary } from "./components/live-board";
 import { ThemeToggle } from "./components/theme-toggle";
 import { Card } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
-import { Tag } from "./components/ui/tag";
 import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
@@ -26,7 +25,7 @@ export default function Home() {
       <div className="-mb-6 flex justify-end">
         <ThemeToggle />
       </div>
-      <Suspense fallback={<Hero subtitle="Golf" detail="Loading the round…" />}>
+      <Suspense fallback={<Hero detail="Loading the round…" />}>
         <RoundHero />
       </Suspense>
 
@@ -50,26 +49,16 @@ export default function Home() {
   );
 }
 
-const STATUS = {
-  setup: { text: "Getting ready", tone: "neutral" },
-  live: { text: "Round in progress", tone: "go" },
-  final: { text: "✓ Final", tone: "neutral" },
-} as const;
-
 /**
  * The top of Home: the flamingo on the app background, then the thin wordmark.
- * FIONA is in big thin capitals; the line under it says CUP · 2026 or GOLF.
+ * FIONA in big thin capitals, and the date and course under it.
  */
 function Hero({
-  subtitle,
   detail,
-  tag,
   action,
   after,
 }: {
-  subtitle: string;
   detail: string;
-  tag?: ReactNode;
   action?: ReactNode;
   after?: ReactNode;
 }) {
@@ -77,12 +66,8 @@ function Hero({
     <>
       <section className="flex flex-col items-center gap-4 text-center">
         <LogoMark size={176} />
-        <h1 className="flex flex-col items-center gap-1">
-          <span className="wordmark-xl">Fiona</span>
-          <span className="wordmark text-ink-muted">{subtitle}</span>
-        </h1>
+        <h1 className="wordmark-xl">Fiona</h1>
         <p className="body text-ink-muted">{detail}</p>
-        {tag}
       </section>
       {action}
       {after}
@@ -96,7 +81,6 @@ async function RoundHero() {
   if (loaded.state !== "ready") {
     return (
       <Hero
-        subtitle="Golf"
         detail={loaded.state === "empty" ? "No round set up yet. The organizer starts one in Setup." : loaded.reason}
       />
     );
@@ -109,17 +93,9 @@ async function RoundHero() {
     timeZone: "UTC",
   });
   const joined = me?.eventId === event.id;
-  const status = STATUS[event.status];
   return (
     <Hero
-      subtitle={event.kind === "cup" ? `Cup · ${event.year}` : "Golf"}
       detail={`${date} · ${event.course_name}`}
-      tag={
-        <span className="flex flex-wrap justify-center gap-2">
-          <Tag tone={event.kind === "cup" ? "accent" : "neutral"}>{event.kind === "cup" ? "Fiona Cup" : "Regular round"}</Tag>
-          <Tag tone={status.tone}>{status.text}</Tag>
-        </span>
-      }
       action={
         event.status === "final" ? (
           <HeroAction href="/results">See the results</HeroAction>

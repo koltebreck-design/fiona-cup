@@ -171,7 +171,7 @@ summary::-webkit-details-marker {
   animation: draw 1100ms ease-in-out both;
 }
 .splash {
-  animation: fade-out 450ms ease-in var(--d) forwards;
+  animation: splash-exit 800ms ease-in var(--d) forwards;
 }
 .splash-rise {
   animation: rise 600ms ease-out 700ms both;
@@ -183,12 +183,65 @@ summary::-webkit-details-marker {
 .splash-intro {
   animation: morph-away 600ms ease-in var(--d) forwards;
 }
+/* Headline words sit under the icon's spot; the icon lives in .splash-stage. */
 .splash-headline {
+  top: calc(var(--icon-top) + 76px);
   opacity: 0;
-  animation: morph 1650ms ease-in-out var(--d) both;
+  animation: morph-slow calc(var(--step) + 500ms) ease-in-out var(--d) both;
 }
-.splash-headline .glow-draw {
+.splash {
+  --icon-top: max(46%, 272px);
+  --ring-top: max(18%, 112px);
+}
+/* An icon sharpens in at its headline's spot, then flies up to its seat on the ring. */
+.splash-icon {
+  left: 50%;
+  top: var(--icon-top);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation:
+    icon-in 700ms ease-out var(--d) forwards,
+    dock 1000ms cubic-bezier(0.55, 0, 0.2, 1) var(--dock) forwards;
+}
+.splash-icon .glow-draw {
   animation-delay: var(--d);
+}
+/* Finale: the full ring glides to the middle, grows and turns once, then all melts away. */
+.splash-stage {
+  transform-origin: 50% var(--ring-top);
+  animation: ring-finale 3000ms cubic-bezier(0.45, 0, 0.25, 1) var(--d) forwards;
+}
+.splash-finale {
+  opacity: 0;
+  animation: rise 700ms ease-out var(--d) forwards;
+}
+.splash-finale .logo-draw {
+  animation: draw 1400ms ease-in-out var(--d) both;
+}
+@keyframes morph-slow {
+  0% { opacity: 0; filter: blur(16px); transform: scale(0.86); }
+  12% { opacity: 1; filter: blur(0); transform: scale(1); }
+  88% { opacity: 1; filter: blur(0); transform: scale(1); }
+  100% { opacity: 0; filter: blur(16px); transform: scale(1.12); }
+}
+@keyframes icon-in {
+  from { opacity: 0; filter: blur(12px); }
+  to { opacity: 1; filter: blur(0); }
+}
+@keyframes dock {
+  to {
+    left: calc(50% + var(--x));
+    top: calc(var(--ring-top) + var(--y));
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+}
+@keyframes ring-finale {
+  0% { transform: none; }
+  35% { transform: translateY(calc(50vh - var(--ring-top))) scale(1.4); }
+  100% { transform: translateY(calc(50vh - var(--ring-top))) scale(1.4) rotate(360deg); }
+}
+@keyframes splash-exit {
+  to { opacity: 0; filter: blur(14px); transform: scale(1.15); visibility: hidden; }
 }
 html[data-splash="seen"] .splash {
   display: none;
@@ -199,7 +252,9 @@ html[data-splash="seen"] .splash {
   .splash-intro {
     animation: none;
   }
-  .splash-headline {
+  .splash-headline,
+  .splash-stage,
+  .splash-finale {
     display: none;
   }
   .splash {
