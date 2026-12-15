@@ -1,12 +1,14 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
+import { isAdmin, requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
 import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { saveJoinedPlayer } from "@/lib/player-session";
-import { linkSignedInPlayer } from "@/lib/profile-session";
+import { linkSignedInPlayer, signedInUserId } from "@/lib/profile-session";
+import { canDeleteRound } from "@/lib/starter-pass";
+import { rememberStartedHere, roundsStartedHere } from "@/lib/starter-session";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   coursePar,
@@ -70,7 +72,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
   };
   const saved = eventId
     ? await db.from("events").update(fields).eq("id", eventId).select("id").single()
-    : await db.from("events").insert(fields).select("id").single();
+    : await db.from("events").insert({ ...fields, ...(await starterField()) }).select("id").single();
   const event = saved.data;
   if (saved.error || !event) {
     if (saved.error?.message.includes("events_one_cup_per_year")) {
@@ -81,6 +83,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     return fail(`Couldn't save the round (${saved.error?.message ?? "no reply"}).`);
   }
 
+  if (!eventId) await rememberStartedHere(event.id); // this phone may delete the round later
   const secrets = await db.from("event_secrets").upsert({ event_id: event.id, join_code: v.joinCode });
   if (secrets.error) return fail(`Couldn't save the round code (${secrets.error.message}).`);
 
@@ -253,6 +256,53 @@ export async function clearScores(eventId: string): Promise<ActionState> {
   if (reset.error) return fail(`Scores cleared, but couldn't reset the round (${reset.error.message}).`);
   refresh();
   return done("All scores cleared. The round is back to getting ready.");
+}
+
+/** Who set up a new round, when they're signed in. Left out before the database knows the column. */
+async function starterField(): Promise<{ created_by?: string }> {
+  const userId = await signedInUserId();
+  return userId ? { created_by: userId } : {};
+}
+
+// ---------- Deleting a round ----------
+
+/**
+ * Deletes a round that's getting ready or in progress, with all its players' entries, scores
+ * and side games. Only whoever started it (or an admin) can. The app goes back to the
+ * previous round. Names nobody else uses are removed too.
+ */
+export async function deleteRound(eventId: string): Promise<ActionState> {
+  const db = supabaseServer();
+  const { data: event } = await db.from("events").select("*").eq("id", eventId).maybeSingle();
+  if (!event) return fail("Couldn't find this round. It may already be deleted.");
+  const [admin, startedHere, userId] = await Promise.all([isAdmin(), roundsStartedHere(), signedInUserId()]);
+  const check = canDeleteRound(
+    { id: event.id, status: event.status, createdBy: event.created_by ?? null },
+    { admin, startedHere, userId },
+  );
+  if (!check.ok) return fail(check.reason);
+
+  const { data: entries } = await db.from("event_players").select("player_id").eq("event_id", eventId);
+  const del = await db.from("events").delete().eq("id", eventId); // everything in the round goes with it
+  if (del.error) return fail(`Couldn't delete the round (${del.error.message}).`);
+
+  // Tidy up names that were only in this round and aren't anyone's profile.
+  const ids = (entries ?? []).map((e) => e.player_id);
+  if (ids.length > 0) {
+    const [stillPlaying, claimed, fame, shame] = await Promise.all([
+      db.from("event_players").select("player_id").in("player_id", ids),
+      db.from("profiles").select("player_id").in("player_id", ids),
+      db.from("cup_winners").select("player_id").in("player_id", ids),
+      db.from("fiona_carriers").select("player_id").in("player_id", ids),
+    ]);
+    const keep = new Set(
+      [stillPlaying, claimed, fame, shame].flatMap((r) => (r.data ?? []).map((row) => row.player_id)),
+    );
+    const orphans = ids.filter((id) => !keep.has(id));
+    if (orphans.length > 0) await db.from("players").delete().in("id", orphans);
+  }
+  refresh();
+  return done("Round deleted.");
 }
 
 // ---------- Finishing the round ----------

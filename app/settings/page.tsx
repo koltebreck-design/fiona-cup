@@ -11,6 +11,10 @@ import { unfinished } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { AdminUnlock } from "../setup/admin-unlock";
 import { ClearScores } from "../setup/clear-scores";
+import { DeleteRound } from "../setup/delete-round";
+import { signedInUserId } from "@/lib/profile-session";
+import { canDeleteRound } from "@/lib/starter-pass";
+import { roundsStartedHere } from "@/lib/starter-session";
 import { DbStatus, DbStatusLoading } from "../setup/db-status";
 import { FinishRound } from "../setup/finish-round";
 import { LockButton } from "../setup/lock-button";
@@ -57,7 +61,11 @@ async function SettingsBody() {
   }
   const current = loaded.data;
   const { event, roster } = current;
-  const [code, admin] = await Promise.all([loadJoinCode(event.id), isAdmin()]);
+  const [code, admin, startedHere, userId] = await Promise.all([loadJoinCode(event.id), isAdmin(), roundsStartedHere(), signedInUserId()]);
+  const mayDelete = canDeleteRound(
+    { id: event.id, status: event.status, createdBy: event.created_by ?? null },
+    { admin, startedHere, userId },
+  ).ok;
   const games = [
     event.skins_on && "Skins",
     event.closest_to_pin_on && "Closest to the Pin",
@@ -95,6 +103,9 @@ async function SettingsBody() {
           detail={event.status === "live" ? "Finish this one first: a new round moves everyone over." : "Starts from this course. This round stays saved."}
         />
       </section>
+      {mayDelete && (
+        <DeleteRound eventId={event.id} title={`${roundTitle(event)} at ${event.course_name}`} players={roster.length} holesSaved={current.scores.length} />
+      )}
       {/* Wiping every score is the one thing that still needs the admin code. */}
       {admin ? (
         <>
