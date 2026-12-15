@@ -148,9 +148,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   shows (`installView()` in `lib/install.ts`, tested in `tests/install.test.ts`): Android gets one
   "Install Fiona Golf" button (Chrome's own offer, caught early by the script in `app/layout.tsx`),
   an iPhone gets today's four Safari steps (☰ by the address bar, Share, scroll to Add to Home
-  Screen, Add) one at a time with a small drawing of what to tap (Apple lets no website add itself), a link opened inside another app (Instagram, ...) says "Open this
-  in Safari first" with Copy link, a computer points to Share, and a phone that already has the
-  app goes straight to Home.
+  Screen, Add) playing by themselves at a reading pace (`ms` per step, about 22 seconds in all, story-style
+  bars) with a small drawing of what to tap, then Replay (Apple lets no website add itself), a link opened inside another app (Instagram, ...) says "Open this
+  in Safari first" with Copy link, a computer points to Share, and the app opened from its home-screen
+  icon goes straight to Home (a link tapped in Safari can't know the icon is there).
 - `lib/side-game-tags.ts`: which leaderboard tags each player gets (`rowTags()`): CUP, FIONA,
   BAR TAB, SKIN DEALER, SNIPER, SNAKEBIT, HUSTLER. Tested in `tests/side-game-tags.test.ts`.
 - `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
