@@ -45,7 +45,7 @@ async function Board() {
   }
   const { event } = loaded.data;
   // The board only shows a round that's in play. Before the first score, or once the round is
-  // finished, it says so instead (a finished round's final board lives in Results).
+  // finished, it says so instead (a finished round's final board lives in Scorecards).
   if (event.status !== "live") {
     const done = event.status === "final";
     return (
@@ -55,12 +55,12 @@ async function Board() {
           <CardTitle>{done ? "No round in play" : "Not teed off yet"}</CardTitle>
           <p className="caption text-ink-muted">
             {done
-              ? `${roundTitle(event)} at ${event.course_name} is finished. Its final standings are in Results. The board comes back when the next round tees off.`
+              ? `${roundTitle(event)} at ${event.course_name} is finished. Its final standings are in Scorecards. The board comes back when the next round tees off.`
               : `${roundTitle(event)} at ${event.course_name} is getting ready. The board goes live with the first score.`}
           </p>
           {done ? (
             <div className="flex flex-wrap gap-2">
-              <ButtonLink href={`/results?round=${event.id}`} variant="primary">See results</ButtonLink>
+              <ButtonLink href={`/results?round=${event.id}`} variant="primary">See scorecards</ButtonLink>
               <ButtonLink href="/join">Join a round</ButtonLink>
             </div>
           ) : (

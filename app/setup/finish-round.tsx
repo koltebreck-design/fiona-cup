@@ -31,7 +31,7 @@ export function FinishRound({ eventId, isCup, final, anyScores, notDone }: Finis
         </p>
         <FormMessage state={state} />
         <div className="flex flex-wrap gap-2">
-          <ButtonLink href={`/results?round=${eventId}`}>See results</ButtonLink>
+          <ButtonLink href={`/results?round=${eventId}`}>See scorecards</ButtonLink>
           <Button
             variant="quiet"
             disabled={pending}

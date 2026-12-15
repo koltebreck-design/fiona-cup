@@ -268,6 +268,16 @@ summary::-webkit-details-marker {
 .home-grass {
   opacity: 0.14;
 }
+.home-paper {
+  display: none;
+  opacity: 0.22;
+}
+html[data-theme="light"] .home-grass {
+  display: none;
+}
+html[data-theme="light"] .home-paper {
+  display: block;
+}
 html[data-splash="seen"] .splash {
   display: none;
 }
