@@ -10,7 +10,7 @@ export function ShareButtons({ url }: { url: string }) {
   async function share() {
     if (navigator.share) {
       try {
-        await navigator.share({ title: "Fiona Golf", text: "Fiona Golf: live scores for our round", url });
+        await navigator.share({ title: "Fiona Golf", text: "Fiona Golf: put it on your home screen", url });
         return;
       } catch {
         return; // closed the share sheet

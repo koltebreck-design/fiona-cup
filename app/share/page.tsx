@@ -9,13 +9,13 @@ import { ShareButtons } from "./share-buttons";
 export default function SharePage() {
   return (
     <Page>
-      <PageTitle title="Share the app" caption="Friends scan the code with their phone camera to open Fiona Golf." />
+      <PageTitle title="Share the app" caption="Friends scan the code or tap the link, and it walks them through putting Fiona Golf on their home screen." />
       <Suspense fallback={<Card><p className="caption text-ink-muted">Making the code…</p></Card>}>
         <ShareCard />
       </Suspense>
       <p className="caption text-ink-muted">
         To keep score they tap Join the round and type the round code. Only the organizer has it, so the code
-        isn&apos;t in this QR. Once in, they can add the app to their home screen from the browser&apos;s Share menu.
+        isn&apos;t in this QR.
       </p>
     </Page>
   );
@@ -24,7 +24,8 @@ export default function SharePage() {
 async function ShareCard() {
   // The real address of the app: Vercel's production address when there is one, otherwise this one.
   const host = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? (await headers()).get("host") ?? "localhost:3000";
-  const url = `${host.startsWith("localhost") ? "http" : "https"}://${host}`;
+  // The Install page (/install): it helps them put the app on their home screen, or opens it.
+  const url = `${host.startsWith("localhost") ? "http" : "https"}://${host}/install`;
   const { d, size } = qrPath(url);
   return (
     <Card>
