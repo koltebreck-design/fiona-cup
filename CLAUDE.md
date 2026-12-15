@@ -117,9 +117,15 @@ The owner is the designer and a beginner. Claude writes all the code.
   melts away; "Skip" ends it). Pure CSS timing in
   `app/globals.css`, once per visit (the script in `app/layout.tsx`). Always dark. iPhone launch
   images are in `public/splash/`, listed in `app/layout.tsx` metadata.
-- `app/score/tee-order.tsx`: "Spin the tee" on the Score screen. The server picks a fair order
-  (`spinTeeOrder` in `app/score/actions.ts`, `lib/tee-order.ts`), saves it in `tee_orders` for
-  the foursome, and the phone animates the spin.
+- `app/score/tee-order.tsx`: "Spin the tee" on the Score screen, on hole 1 only. The server picks a
+  fair order (`spinTeeOrder` in `app/score/actions.ts`, `lib/tee-order.ts`), saves it in `tee_orders`
+  for the foursome, and the phone animates the spin with the slim white tee (`TeeArt` in
+  `app/score/tee-art.tsx`). Once spun, the card folds to one line and the player cards follow the
+  order on every hole (`useTeeOrder` keeps it live).
+- Score screen hole header (`app/score/score-entry.tsx`): the hole, then Par, Yards and HCP (the
+  hole handicap, also called stroke index) in big teal numbers. Yards live in `holes.yards`
+  (migration `20261224000000_hole_yards.sql`), filled in by the course search or typed in on
+  Setup (optional; a dash when blank).
 - `lib/moments.ts` and `app/components/feed.tsx`: the Feed tab on the Board: birdies, blow-ups,
   skins and beer putts, with five emoji reactions (`lib/reactions.ts`, saved in `reactions` by
   `toggleReaction` in `app/leaderboard/actions.ts`; joined players only). Tested in

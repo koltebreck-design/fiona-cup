@@ -11,8 +11,9 @@ import { Tag } from "../components/ui/tag";
 import { adjustedGross, strokesOnHole } from "@/lib/scoring";
 import { saveHole } from "./actions";
 import { BeerPuttCard, ClosestCard, type BeerPuttEntry, type Closest } from "./side-game-cards";
+import { TeeOrder, useTeeOrder } from "./tee-order";
 
-type Hole = { number: number; par: number; strokeIndex: number };
+type Hole = { number: number; par: number; strokeIndex: number; yards: number | null };
 type GroupPlayer = { id: string; name: string; courseHcp: number };
 type Entry = { gross: number; putts: number };
 /** Scores already in the database: hole number → player id → score. */
@@ -47,7 +48,10 @@ export function ScoreEntry({
   names,
   closest: closestAtLoad,
   beerPutts: beerPuttsAtLoad,
+  teeOrder: teeOrderAtLoad,
 }: {
+  /** This foursome's saved teeing order (player ids), or null before anyone spins. */
+  teeOrder: string[] | null;
   /** Every player in the round, by id (Closest to the Pin can be someone in another group). */
   names: Record<string, string>;
   /** null when Closest to the Pin is off. Hole number → who is closest. */
@@ -76,6 +80,11 @@ export function ScoreEntry({
   const [closest, setClosest] = useState(closestAtLoad);
   const [beerPutts, setBeerPutts] = useState(beerPuttsAtLoad);
   const [saving, startSave] = useTransition();
+  const [teeOrder, setTeeOrder] = useTeeOrder(eventId, foursome, teeOrderAtLoad);
+  // The player cards follow the teeing order once it's spun (anyone not in it goes last).
+  const ordered = teeOrder
+    ? [...players].sort((a, b) => rank(teeOrder, a.id) - rank(teeOrder, b.id))
+    : players;
 
   const hole = holes[current - 1];
   const allSaved = holes.every((h) => isSaved(h.number) && !isChanged(h.number));
@@ -122,21 +131,32 @@ export function ScoreEntry({
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Hole header */}
-      <div className="flex items-end justify-between gap-4">
+      {/* Hole header: the hole, then its par, length and handicap (HCP) in big numbers. */}
+      <div className="flex items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <span className="label text-ink-muted">
-            Foursome {foursome} · Hole {hole.number} of 18
-          </span>
-          <h1 className="title">Hole {hole.number}</h1>
+          <span className="label text-ink-muted">Foursome {foursome}</span>
+          <h1 className="title whitespace-nowrap">Hole {hole.number}</h1>
         </div>
-        <div className="flex gap-2">
-          <Tag tone="neutral">Par {hole.par}</Tag>
-          <Tag tone="neutral">SI {hole.strokeIndex}</Tag>
-        </div>
+        <dl className="flex gap-4">
+          {[
+            { label: "Par", value: String(hole.par) },
+            { label: "Yards", value: hole.yards ? String(hole.yards) : "–" },
+            { label: "HCP", value: String(hole.strokeIndex) },
+          ].map((s) => (
+            <div key={s.label} className="flex flex-col items-end">
+              <dt className="label text-ink-muted">{s.label}</dt>
+              <dd className="score text-accent-ink">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
       </div>
 
       <HoleStrip holes={holes} current={current} isSaved={isSaved} isChanged={isChanged} onPick={goTo} />
+
+      {/* The teeing order only matters on the first tee. */}
+      {current === 1 && (
+        <TeeOrder eventId={eventId} players={players.map((p) => ({ id: p.id, name: p.name }))} order={teeOrder} onOrder={setTeeOrder} locked={locked} />
+      )}
 
       <p className="caption" aria-live="polite">
         {status === "saved" && <span className="text-go">✓ Saved</span>}
@@ -146,7 +166,7 @@ export function ScoreEntry({
 
       {/* One card per player */}
       <ul className="flex flex-col gap-3">
-        {players.map((p) => {
+        {ordered.map((p) => {
           const e = card[current][p.id];
           const strokes = strokesOnHole(p.courseHcp, hole.strokeIndex);
           const counted = adjustedGross(e.gross, hole.par, strokes);
@@ -240,6 +260,12 @@ export function ScoreEntry({
       )}
     </div>
   );
+}
+
+/** Where a player sits in the teeing order; players not in it go after everyone else. */
+function rank(order: string[], id: string): number {
+  const i = order.indexOf(id);
+  return i === -1 ? order.length : i;
 }
 
 // Quick jump to any hole. Saved holes show a check, changed ones a dot, the current hole is outlined.

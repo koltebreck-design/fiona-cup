@@ -6,6 +6,7 @@ import { supabasePublicKey, supabaseUrl } from "@/lib/supabase/env";
 import { Button } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { spinTeeOrder } from "./actions";
+import { TeeArt } from "./tee-art";
 
 type Player = { id: string; name: string };
 
@@ -13,30 +14,11 @@ const SPIN_MS = 2200;
 const PAUSE_MS = 700;
 
 /**
- * Teeing order for the foursome. "Spin the tee" asks the server for a fair random order,
- * then a wooden tee spins among the names and picks them one by one. Everyone in the
- * foursome sees the saved order (live).
+ * This foursome's teeing order, kept live: when someone else in the group spins, the
+ * new order shows up here too. Used by the Score screen to order the player cards.
  */
-export function TeeOrder({
-  eventId,
-  foursome,
-  players,
-  initial,
-  locked,
-}: {
-  eventId: string;
-  foursome: number;
-  players: Player[];
-  initial: string[] | null;
-  locked: boolean;
-}) {
+export function useTeeOrder(eventId: string, foursome: number, initial: string[] | null) {
   const [order, setOrder] = useState<string[] | null>(initial);
-  const [spinning, setSpinning] = useState<string[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, start] = useTransition();
-  const name = (id: string) => players.find((p) => p.id === id)?.name ?? "?";
-
-  // Someone else in the group spun: show their order here too.
   useEffect(() => {
     if (!supabaseUrl() || !supabasePublicKey()) return;
     const db = supabaseBrowser();
@@ -51,6 +33,33 @@ export function TeeOrder({
       db.removeChannel(channel);
     };
   }, [eventId, foursome]);
+  return [order, setOrder] as const;
+}
+
+/**
+ * Teeing order for the foursome, on hole 1 only. "Spin the tee" asks the server for a fair
+ * random order, then a white tee spins among the names and picks them one by one. Once
+ * there's an order the card folds to one line (tap it to see the order or spin again),
+ * and the player cards below follow that order.
+ */
+export function TeeOrder({
+  eventId,
+  players,
+  order,
+  onOrder,
+  locked,
+}: {
+  eventId: string;
+  players: Player[];
+  order: string[] | null;
+  onOrder: (order: string[]) => void;
+  locked: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [spinning, setSpinning] = useState<string[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const name = (id: string) => players.find((p) => p.id === id)?.name ?? "?";
 
   function spin() {
     setError(null);
@@ -61,9 +70,47 @@ export function TeeOrder({
     });
   }
 
+  const spinner = spinning && (
+    <Spinner
+      players={players}
+      order={spinning}
+      onDone={() => {
+        onOrder(spinning);
+        setSpinning(null);
+        setOpen(false);
+      }}
+    />
+  );
+
+  // Folded: one line with the order. Tap to open it.
+  if (order && !open) {
+    return (
+      <>
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          className="flex min-h-tap w-full items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2 text-left"
+        >
+          <span className="flex min-w-0 items-center gap-3">
+            <TeeIcon id="tee-small" className="h-8 w-auto shrink-0" />
+            <span className="flex min-w-0 flex-col">
+              <span className="label text-ink-muted">Teeing order</span>
+              <span className="body truncate font-bold">{order.map(name).join(", ")}</span>
+            </span>
+          </span>
+          <span className="caption font-bold text-accent-ink">Show</span>
+        </button>
+        {spinner}
+      </>
+    );
+  }
+
   return (
     <Card className="flex flex-col gap-3">
-      <CardTitle>Teeing order</CardTitle>
+      <CardTitle aside={order ? <button type="button" onClick={() => setOpen(false)} className="flex min-h-tap items-center caption font-bold text-accent-ink">Hide</button> : undefined}>
+        Teeing order
+      </CardTitle>
       {order ? (
         <ol className="flex flex-col gap-1">
           {order.map((id, i) => (
@@ -81,21 +128,12 @@ export function TeeOrder({
       )}
       {!locked && (
         <Button className="w-full" onClick={spin} disabled={pending || spinning !== null}>
-          <TeeIcon className="h-6 w-6" />
+          <TeeIcon id="tee-button" className="h-6 w-auto" />
           {pending ? "Spinning…" : order ? "Spin again" : "Spin the tee"}
         </Button>
       )}
       {error && <p className="caption text-danger" role="alert">✕ {error}</p>}
-      {spinning && (
-        <Spinner
-          players={players}
-          order={spinning}
-          onDone={() => {
-            setOrder(spinning);
-            setSpinning(null);
-          }}
-        />
-      )}
+      {spinner}
     </Card>
   );
 }
@@ -168,7 +206,7 @@ function Spinner({ players, order, onDone }: { players: Player[]; order: string[
           className="absolute inset-0 flex items-center justify-center"
           style={{ transform: `rotate(${angle}deg)`, transition: `transform ${reduce ? 0 : SPIN_MS}ms cubic-bezier(0.15, 0.7, 0.15, 1)` }}
         >
-          <TeeIcon className="h-1/2 w-auto" />
+          <TeeIcon id="tee-spin" className="h-1/2 w-auto" />
         </div>
       </div>
       <ol className="flex w-full max-w-xs flex-col gap-2" aria-live="polite">
@@ -187,18 +225,7 @@ function Spinner({ players, order, onDone }: { players: Player[]; order: string[
   );
 }
 
-/** A wooden golf tee, point up: the cup at the bottom, the peg tapering to the tip. */
-function TeeIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 64" aria-hidden className={className}>
-      <path
-        d="M12 2 L14.2 40 Q14.4 44 17 46 Q22 48.5 22 52 L22 54 Q22 56 20 56 L4 56 Q2 56 2 54 L2 52 Q2 48.5 7 46 Q9.6 44 9.8 40 Z"
-        className="fill-amber stroke-amber-ink"
-        strokeWidth="1.2"
-        strokeLinejoin="round"
-      />
-      <path d="M12 8 L12 38" className="stroke-amber-ink" strokeWidth="0.8" opacity="0.5" />
-      <path d="M5 52 L19 52" className="stroke-amber-ink" strokeWidth="0.8" opacity="0.5" />
-    </svg>
-  );
+/** The slim white golf tee (see tee-art.tsx). `id` keeps its drawing parts apart from other tees on the page. */
+function TeeIcon({ id, className = "" }: { id: string; className?: string }) {
+  return <TeeArt id={id} className={className} />;
 }

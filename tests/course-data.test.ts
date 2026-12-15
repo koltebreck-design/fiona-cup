@@ -55,7 +55,17 @@ describe("teeChoices", () => {
       slope: "128",
       pars: PARS.map(String),
       strokeIndexes: SIS.map(String),
+      yards: Array(18).fill("400"),
     });
+  });
+
+  it("leaves a hole's yards blank when the data has none or it can't be right", () => {
+    const h = holes();
+    h[0] = { ...h[0], yardage: undefined };
+    h[1] = { ...h[1], yardage: 0 };
+    h[2] = { ...h[2], yardage: 1200 };
+    const t = teeChoices({ id: "x", club_name: "C", tees: { male: [{ tee_name: "W", course_rating: 70, slope_rating: 120, holes: h }] } })[0];
+    expect(t.fill!.yards.slice(0, 4)).toEqual(["", "", "", "400"]);
   });
 
   it("marks women's tees in the tee name", () => {

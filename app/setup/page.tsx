@@ -48,6 +48,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
     slope: base ? String(base.slope) : "",
     pars: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.par ?? 4)),
     strokeIndexes: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.stroke_index ?? "")),
+    yards: Array.from({ length: 18 }, (_, i) => String(byNumber.get(i + 1)?.yards ?? "")),
     skinsOn: base?.skins_on ?? true,
     closestToPinOn: base?.closest_to_pin_on ?? true,
     snakeOn: base?.snake_on ?? true,

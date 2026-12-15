@@ -8,7 +8,6 @@ import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 import { LeaveButton } from "../join/leave-button";
 import { ScoreEntry, type Saved } from "./score-entry";
-import { TeeOrder } from "./tee-order";
 import { supabaseServer } from "@/lib/supabase/server";
 import { isOrderOf } from "@/lib/tee-order";
 
@@ -91,18 +90,12 @@ async function ScoreBody() {
 
   return (
     <>
-      <TeeOrder
-        eventId={event.id}
-        foursome={you.foursome}
-        players={group.map((p) => ({ id: p.id, name: p.name }))}
-        // A saved order only counts while the foursome is the same players.
-        initial={tee.data && isOrderOf(tee.data.player_ids, [...ids]) ? tee.data.player_ids : null}
-        locked={event.status === "final"}
-      />
       <ScoreEntry
         eventId={event.id}
         foursome={you.foursome}
-        holes={holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index }))}
+        holes={holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index, yards: h.yards ?? null }))}
+        // A saved order only counts while the foursome is the same players.
+        teeOrder={tee.data && isOrderOf(tee.data.player_ids, [...ids]) ? tee.data.player_ids : null}
         players={group}
         saved={saved}
         snakeOn={event.snake_on}

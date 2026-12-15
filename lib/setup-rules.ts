@@ -6,7 +6,8 @@ import { courseHandicap, manualCourseHandicap } from "./scoring";
 export type FieldErrors = Record<string, string>;
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: FieldErrors };
 
-export type HoleInput = { number: number; par: number; strokeIndex: number };
+/** `yards` is optional: blank when the course was typed in without lengths. */
+export type HoleInput = { number: number; par: number; strokeIndex: number; yards?: number | null };
 
 export type RoundKind = "cup" | "regular";
 
@@ -50,7 +51,7 @@ function num(raw: string): number {
 
 const SIDE_GAME_FIELDS = ["skinsOn", "closestToPinOn", "snakeOn", "nassauOn", "beerPuttOn"] as const;
 
-/** Reads and checks the Setup form. Hole fields are named par-1..par-18 and si-1..si-18. */
+/** Reads and checks the Setup form. Hole fields are named par-1..par-18, si-1..si-18 and yards-1..yards-18 (optional). */
 export function parseEventForm(form: FormData): Result<EventInput> {
   const errors: FieldErrors = {};
 
@@ -94,7 +95,12 @@ export function parseEventForm(form: FormData): Result<EventInput> {
     if (!Number.isInteger(strokeIndex) || strokeIndex < 1 || strokeIndex > 18) {
       errors[`si-${n}`] = `Hole ${n}: stroke index is 1 to 18.`;
     }
-    holes.push({ number: n, par, strokeIndex });
+    const yardsRaw = text(form, `yards-${n}`);
+    const yards = yardsRaw === "" ? null : num(yardsRaw);
+    if (yards !== null && (!Number.isInteger(yards) || yards < 1 || yards > 999)) {
+      errors[`yards-${n}`] = `Hole ${n}: yards is a whole number up to 999, or blank.`;
+    }
+    holes.push({ number: n, par, strokeIndex, yards });
   }
   const holeErrors = checkStrokeIndexes(holes);
   if (holeErrors) errors.holes = holeErrors;

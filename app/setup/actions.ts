@@ -96,7 +96,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
   const holes = await db
     .from("holes")
     .upsert(
-      v.holes.map((h) => ({ event_id: event.id, number: h.number, par: h.par, stroke_index: h.strokeIndex })),
+      v.holes.map((h) => ({ event_id: event.id, number: h.number, par: h.par, stroke_index: h.strokeIndex, yards: h.yards ?? null })),
       { onConflict: "event_id,number" },
     );
   if (holes.error) return fail(`Couldn't save the holes (${holes.error.message}).`);

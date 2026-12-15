@@ -48,6 +48,7 @@ export type TeeFill = {
   slope: string;
   pars: string[]; // 18
   strokeIndexes: string[]; // 18, blank where the data has none
+  yards: string[]; // 18, blank where the data has none
 };
 
 /** One set of tees in the picker. `fill` is missing when the app can't use these tees. */
@@ -132,6 +133,7 @@ function teeChoice(courseName: string, gender: "Men's" | "Women's", t: ApiTee, k
     slope: slope && Number.isInteger(slope) && slope >= 55 && slope <= 155 ? String(slope) : "",
     pars: pars.map(String),
     strokeIndexes: hasSis ? sis.map(String) : Array(18).fill(""),
+    yards: holes.map((h) => (h.yardage && Number.isInteger(h.yardage) && h.yardage >= 1 && h.yardage <= 999 ? String(h.yardage) : "")),
   };
   const missing = [
     !fill.courseRating && "course rating",
