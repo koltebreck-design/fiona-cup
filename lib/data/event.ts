@@ -2,8 +2,13 @@ import "server-only";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Database } from "@/lib/supabase/database.types";
 import { readBeerPutts, type BeerPuttRow } from "./beer-putts";
+import { pickCurrentRound, roundForCode } from "@/lib/current-round";
+import { joinedPlayer } from "@/lib/player-session";
+import { signedInUserId } from "@/lib/profile-session";
+import { roundsStartedHere } from "@/lib/starter-session";
 
-// Reads the current round from the database: the one set up most recently.
+// Reads rounds from the database: this phone's current round (each phone has its own),
+// or one round by its id.
 
 type Tables = Database["public"]["Tables"];
 export type EventRow = Tables["events"]["Row"];
@@ -37,8 +42,45 @@ export type LoadResult =
   | { state: "empty" } // database works, no round set up yet
   | { state: "offline"; reason: string };
 
-export function loadCurrentEvent(): Promise<LoadResult> {
-  return loadEvent(null);
+/**
+ * This phone's current round (see lib/current-round.ts): the round it joined, started or
+ * (signed in) played in. A phone with no rounds of its own sees the newest round.
+ */
+export async function loadCurrentEvent(): Promise<LoadResult> {
+  let id: string | null = null;
+  try {
+    id = await currentRoundId();
+  } catch {
+    // fall back to the newest round
+  }
+  return loadEvent(id);
+}
+
+async function currentRoundId(): Promise<string | null> {
+  const db = supabaseServer();
+  const [joined, startedHere, userId] = await Promise.all([joinedPlayer(), roundsStartedHere(), signedInUserId()]);
+  const ids = new Set<string>(startedHere);
+  if (joined) ids.add(joined.eventId);
+  if (userId) {
+    const { data: me } = await db.from("profiles").select("player_id").eq("id", userId).maybeSingle();
+    if (me?.player_id) {
+      const { data: played } = await db.from("event_players").select("event_id").eq("player_id", me.player_id);
+      for (const p of played ?? []) ids.add(p.event_id);
+    }
+  }
+  if (ids.size === 0) return null;
+  const { data: rounds } = await db.from("events").select("id, status, created_at").in("id", [...ids]);
+  return pickCurrentRound(rounds ?? [], joined?.eventId ?? null);
+}
+
+/** The newest unfinished round whose code is this one, for Join. */
+export async function findRoundByCode(code: string): Promise<string | null> {
+  const db = supabaseServer();
+  const { data: secrets } = await db.from("event_secrets").select("event_id").eq("join_code", code);
+  const ids = (secrets ?? []).map((s) => s.event_id);
+  if (ids.length === 0) return null;
+  const { data: rounds } = await db.from("events").select("id, status, created_at").in("id", ids);
+  return roundForCode(rounds ?? []);
 }
 
 /** One round by its id (Results for an older round). "empty" when there is no such round. */

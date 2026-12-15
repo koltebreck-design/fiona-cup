@@ -89,11 +89,19 @@ async function RoundHero() {
     <Hero
       action={
         // Once a round is finished, Home starts the next one (anyone can). While one is on,
-        // it takes you to your card instead, so nobody replaces a live round by accident.
+        // it takes you to your card instead (or to Join, with a link to start your own round).
         event.status === "final" ? (
           <HeroAction href="/setup?new=1" plus label="Golf: start a new round">Golf</HeroAction>
         ) : (
-          <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join the round"}</HeroAction>
+          <>
+            <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join a round"}</HeroAction>
+            {/* Each phone has its own current round, so starting your own never moves anyone else. */}
+            {!joined && (
+              <Link href="/setup?new=1" className="float-text -mt-4 mx-auto flex min-h-tap items-center px-4 caption font-bold text-accent-ink">
+                Or start your own round
+              </Link>
+            )}
+          </>
         )
       }
     />

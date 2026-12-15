@@ -65,7 +65,7 @@ async function JoinBody() {
 
   return (
     <>
-      <PageTitle title="Join the round" caption={`${caption}. Enter the 4-digit code, then tap your name.`} />
+      <PageTitle title="Join a round" caption="Enter the round's 4-digit code, then tap your name." />
       <JoinForm />
     </>
   );

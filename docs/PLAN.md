@@ -4,7 +4,7 @@ The app is called Fiona Golf. Its big day is the Fiona Cup, the annual round on 
 ## Rounds and players
 - Each round is set up as either the **Fiona Cup** (one per year) or a **regular round** (any day of the year, as many as you like).
 - Any number of players, 4 to a foursome, in as many foursomes as needed.
-- The current round is the one set up most recently. Starting a new round can copy the last round's players and foursomes.
+- Each phone has its own current round: the round it joined, or the newest one it started or (signed in) played in. A phone with no rounds of its own sees the newest round. Join finds any round that is on by its code, so a solo round never takes over the group's round. Starting a new round can copy the last round's players and foursomes.
 - The Fiona spot, Results' Fiona carrier and the Hall of Fame and Shame are for Fiona Cup rounds only. Regular rounds use the same scoring and side games.
 
 ## Scoring

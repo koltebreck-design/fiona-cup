@@ -89,8 +89,8 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
           {current && current.event.status === "live" && (
             <Card>
               <p className="caption text-ink-muted">
-                ⚠ {roundTitle(current.event)} is still in progress. Starting a new round moves everyone over to it, so
-                finish that one first (in Settings).
+                {roundTitle(current.event)} is still in progress. A new round is separate: that one stays on for
+                everyone in it, and this phone moves to the new one.
               </p>
             </Card>
           )}
