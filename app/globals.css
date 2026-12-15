@@ -19,6 +19,9 @@
   --color-line-strong: var(--line-strong);
   --color-ink: var(--ink);
   --color-ink-muted: var(--ink-muted);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-ink: var(--primary-ink);
   --color-neon: var(--neon);
   --color-on-neon: var(--on-neon);
   --color-neon-ink: var(--neon-ink);
@@ -30,9 +33,15 @@
   --color-on-amber: var(--on-amber);
   --color-amber-ink: var(--amber-ink);
   --color-danger: var(--danger);
-  /* Leaderboard tags: each tag has its own color (FIONA neon, CUP amber, BAR TAB violet). */
+  /* Leaderboard tags: each tag has its own color (FIONA neon, CUP amber, BAR TAB violet,
+     SKIN DEALER mint, SNIPER sky, SNAKEBIT orange, HUSTLER silver). */
   --color-bar-tab: var(--bar-tab);
   --color-on-bar-tab: var(--on-bar-tab);
+  --color-skins: var(--skins);
+  --color-pin: var(--pin);
+  --color-snake: var(--snake);
+  --color-hustler: var(--hustler);
+  --color-on-tag: var(--on-tag);
 
   /* Spacing: p-1 p-2 p-3 p-4 p-6 p-8 p-12 (same for m-, gap-, w-, h-),
      plus h-tap / w-tap (56px) and h-tap-big / w-tap-big (72px). */
@@ -66,7 +75,8 @@
 
   /* Fonts: font-display (Manrope) and font-body (DM Sans).
      Sizes come from the type classes in tokens.css:
-     display-xl, title, heading, label, score-xl, score, body, caption. */
+     display-xl, wordmark-xl, wordmark, wordmark-sm, title, heading, label, score-xl,
+     score, body, caption. */
   --font-*: initial;
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -92,6 +102,7 @@
 :root {
   --font-display: var(--font-manrope), Manrope, "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-dm-sans), "DM Sans", system-ui, sans-serif;
+  --font-wordmark: var(--font-jost), Jost, "Futura", system-ui, sans-serif;
 }
 
 html {

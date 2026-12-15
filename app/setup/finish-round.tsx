@@ -16,7 +16,7 @@ export type FinishRoundProps = {
   notDone: string[];
 };
 
-/** End of the day: lock the scores and put up the results (and, in a Cup, Fiona's carrier). */
+/** End of the day: lock the scores and put up the results (and, in a Cup, the Hall of Fame and Shame). */
 export function FinishRound({ eventId, isCup, final, anyScores, notDone }: FinishRoundProps) {
   const [state, setState] = useState<ActionState | null>(null);
   const [pending, start] = useTransition();
@@ -26,7 +26,7 @@ export function FinishRound({ eventId, isCup, final, anyScores, notDone }: Finis
       <Card className="flex flex-col gap-3">
         <CardTitle aside={<Tag tone="neutral">✓ Final</Tag>}>Round finished</CardTitle>
         <p className="caption text-ink-muted">
-          Scores are locked and the results are up.{isCup ? " Fiona's carrier is in the Hall of Shame." : ""} Made a mistake?
+          Scores are locked and the results are up.{isCup ? " The winner is in the Hall of Fame and Fiona's carrier is in the Hall of Shame." : ""} Made a mistake?
           Reopen the round, fix it, then finish again.
         </p>
         <FormMessage state={state} />
@@ -36,7 +36,7 @@ export function FinishRound({ eventId, isCup, final, anyScores, notDone }: Finis
             variant="quiet"
             disabled={pending}
             onClick={() => {
-              if (!confirm(isCup ? "Reopen the round? Fiona's carrier comes off the Hall of Shame until you finish again." : "Reopen the round?")) return;
+              if (!confirm(isCup ? "Reopen the round? The winner and Fiona's carrier come off the Hall of Fame and Shame until you finish again." : "Reopen the round?")) return;
               start(async () => setState(await reopenRound(eventId)));
             }}
           >
@@ -52,7 +52,7 @@ export function FinishRound({ eventId, isCup, final, anyScores, notDone }: Finis
       <CardTitle>Finish the round</CardTitle>
       <p className="caption text-ink-muted">
         When the last putt drops: this locks every score and puts up the results
-        {isCup ? ", and the Fiona carrier goes into the Hall of Shame" : ""}. You can reopen it if something needs fixing.
+        {isCup ? ", the winner goes into the Hall of Fame and the Fiona carrier into the Hall of Shame" : ""}. You can reopen it if something needs fixing.
       </p>
       {anyScores && notDone.length > 0 && (
         <p className="caption rounded-control border border-dashed border-line-strong px-3 py-2 text-ink-muted">

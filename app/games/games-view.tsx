@@ -29,7 +29,12 @@ const rowClass = "flex min-h-tap items-center justify-between gap-3 rounded-cont
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function GamesView(props: GamesViewProps) {
-  const { scores: live, beerPutts, state } = useLiveScores(props.eventId, props.scores, props.beerPutts);
+  const { scores: live, beerPutts, closest, state } = useLiveScores(
+    props.eventId,
+    props.scores,
+    props.beerPutts,
+    props.on.closest ? props.closest : null,
+  );
   const scores = live.map((s) => ({ ...s, putts: s.putts ?? null }));
   const name = (id: string | null | undefined) => props.players.find((p) => p.id === id)?.name ?? "?";
 
@@ -40,7 +45,7 @@ export function GamesView(props: GamesViewProps) {
       content: <BeerBankPanel putts={resolveBeerPutts(beerPutts ?? [], scores)} players={props.players} name={name} />,
     },
     props.on.skins && { id: "skins", label: "Skins", content: <SkinsPanel {...props} scores={scores} name={name} /> },
-    props.on.closest && { id: "pins", label: "Pins", content: <PinsPanel {...props} name={name} /> },
+    props.on.closest && { id: "pins", label: "Pins", content: <PinsPanel {...props} closest={closest ?? props.closest} name={name} /> },
     props.on.snake && { id: "snake", label: "Snake", content: <SnakePanel scores={scores} name={name} /> },
     props.on.nassau && { id: "nassau", label: "Nassau", content: <NassauPanel {...props} scores={scores} /> },
   ].filter((t) => t !== false);

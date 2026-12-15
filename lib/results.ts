@@ -1,4 +1,4 @@
-// Results: who won, who carries Fiona, and the checks for the Hall of Shame form.
+// Results: who won, who carries Fiona, and the checks for the Hall of Fame and Shame form.
 // Pure functions, tested in tests/results.test.ts.
 
 import type { Board, Standing } from "./standings";
@@ -36,20 +36,29 @@ export type CarrierRecord = {
 
 /** The Hall of Shame line for a finished Fiona Cup. */
 export function carrierRecord(year: number, carriers: Standing[], courseName: string): CarrierRecord | null {
-  if (carriers.length === 0) return null;
-  const tied = carriers.length > 1;
+  return hallRecord(year, carriers, courseName, "Tied after countback");
+}
+
+/** The Hall of Fame line for a finished Fiona Cup: the winner, or everyone sharing the Cup. */
+export function winnerRecord(year: number, top: Standing[], courseName: string): CarrierRecord | null {
+  return hallRecord(year, top, courseName, "Shared the Cup");
+}
+
+function hallRecord(year: number, people: Standing[], courseName: string, tiedNote: string): CarrierRecord | null {
+  if (people.length === 0) return null;
+  const tied = people.length > 1;
   return {
     year,
-    player_id: tied ? null : carriers[0].player.id,
-    player_name: carriers.map((c) => c.player.name).join(" & ").slice(0, 40),
-    net_to_par: carriers[0].netToPar,
-    note: `${tied ? "Tied after countback · " : ""}${courseName}`.slice(0, 120),
+    player_id: tied ? null : people[0].player.id,
+    player_name: people.map((c) => c.player.name).join(" & ").slice(0, 40),
+    net_to_par: people[0].netToPar,
+    note: `${tied ? `${tiedNote} · ` : ""}${courseName}`.slice(0, 120),
   };
 }
 
 export type CarrierFormErrors = Partial<Record<"year" | "name" | "netToPar" | "note", string>>;
 
-/** Checks the "add a past year" form on the Hall of Shame. */
+/** Checks the "add a past year" form on the Hall of Fame and Shame. */
 export function parseCarrierForm(input: { year: string; name: string; netToPar: string; note: string }):
   | { ok: true; value: CarrierRecord }
   | { ok: false; errors: CarrierFormErrors } {

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { LogoBadge } from "./logo-badge";
+import { LogoMark } from "./logo-badge";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader() {
@@ -10,8 +10,8 @@ export function SiteHeader() {
         className="flex min-h-tap items-center gap-3 rounded-control"
         aria-label="Fiona Golf home"
       >
-        <LogoBadge size={48} />
-        <span className="heading whitespace-nowrap">Fiona Golf</span>
+        <LogoMark size={44} decorative />
+        <span className="wordmark-sm whitespace-nowrap text-ink">Fiona Golf</span>
       </Link>
       <ThemeToggle />
     </header>

@@ -26,9 +26,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   token classes work:
   - Colors: `bg-surface`, `bg-surface-raised`, `bg-surface-sunken`,
     `bg-logo-ground`, `border-line`, `border-line-strong`, `text-ink`,
-    `text-ink-muted`, `neon`, `on-neon`, `neon-ink`, `accent`, `on-accent`,
-    `accent-ink`, `go`, `amber`, `on-amber`, `amber-ink`, `danger`, `bar-tab`,
-    `on-bar-tab` (with any prefix: `bg-`, `text-`, `border-`, ...).
+    `text-ink-muted`, `primary`, `on-primary`, `primary-ink`, `neon`, `on-neon`,
+    `neon-ink`, `accent`, `on-accent`, `accent-ink`, `go`, `amber`, `on-amber`,
+    `amber-ink`, `danger`, and the tag colors `bar-tab`, `on-bar-tab`, `skins`,
+    `pin`, `snake`, `hustler`, `on-tag` (with any prefix: `bg-`, `text-`, `border-`, ...).
   - Spacing: `1` (4px), `2` (8px), `3` (12px), `4` (16px), `6` (24px),
     `8` (32px), `12` (48px), `tap` (56px), `tap-big` (72px), e.g. `p-4`,
     `gap-3`, `min-h-tap`, `h-tap-big`.
@@ -36,19 +37,21 @@ The owner is the designer and a beginner. Claude writes all the code.
     (12px), `rounded-full` (circles only).
   - Shadow: `shadow-glow` only (Fiona spot only).
   - Borders: `border-accent-line` for the 2px accent line.
-  - Fonts: `font-display` (Manrope), `font-body` (DM Sans).
+  - Fonts: `font-display` (Manrope), `font-body` (DM Sans), and the thin
+    wordmark font Jost (only through the `wordmark-xl`, `wordmark`, `wordmark-sm` styles).
   - Text styles are the token classes: `display-xl`, `title`, `heading`,
-    `label`, `score-xl`, `score`, `body`, `caption`.
+    `label`, `score-xl`, `score`, `body`, `caption`, plus `wordmark-xl`, `wordmark`
+    and `wordmark-sm` for the thin all-caps FIONA (Home and the header).
 - Fonts load with `next/font` in `app/layout.tsx`: Manrope 700 and 800, DM Sans
-  500, 600 and 700.
+  500, 600 and 700, Jost 200 and 300.
 
 ## Where the code lives
 
 - `app/components/ui/`: shared building blocks. Use these before making new ones:
-  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`/`FionaTag`/`CupTag`/`BarTabTag`,
+  `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
-- `app/components/`: the header, bottom tab bar, logo badge and leaderboard row.
+- `app/components/`: the header, bottom tab bar, logo (`LogoMark` in `logo-badge.tsx`) and leaderboard row.
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
   Both are covered by `npm test` (tests in `tests/`). Change the math only with a
@@ -77,11 +80,15 @@ The owner is the designer and a beginner. Claude writes all the code.
   Home's "Right now" card. Supabase Realtime pings the phone when a score changes
   (migration `20261216000000_live_scores.sql`), with a 30-second check as a backup.
 - `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
-  her) and the Hall of Shame form check. Tested in `tests/results.test.ts`.
+  her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
+  check. Tested in `tests/results.test.ts`.
+- `lib/side-game-tags.ts`: which leaderboard tags each player gets (`rowTags()`): CUP, FIONA,
+  BAR TAB, SKIN DEALER, SNIPER, SNAKEBIT, HUSTLER. Tested in `tests/side-game-tags.test.ts`.
 - `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
-  sets the round to `final`, which locks scores, and in a Cup writes the Fiona carrier to
-  `fiona_carriers`. "Reopen round" undoes both. Results (`app/results/`) shows only a final round.
-- `app/hall-of-shame/`: reads `fiona_carriers`; admins can add years from before the app.
+  sets the round to `final`, which locks scores, and in a Cup writes the winner(s) to
+  `cup_winners` and the Fiona carrier to `fiona_carriers`. "Reopen round" undoes both. Results (`app/results/`) shows only a final round.
+- `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
+  `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
   time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.
@@ -120,27 +127,31 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Dark mode is the default.** The light mode toggle in the header sets
   `data-theme="light"` on the `<html>` element and is remembered on the phone
   (localStorage key `fiona-theme`).
-- **Pink (neon) is used in only three places:**
-  1. The Fiona spot: Fiona's keeper and whoever is in Fiona position.
-  2. The one primary button per screen.
-  3. The active state, such as the selected tab.
-  Only the Fiona spot gets the glow (`shadow-glow`).
+- **Palette A, "Blackout":** a near-black ground (`#111111`, the same as the logo's), with
+  white as the main color (`primary`): the one primary button per screen and the active
+  state, such as the selected tab.
+- **Pink (neon) is used in only two places:** the logo, and the Fiona spot (Fiona's keeper
+  and whoever is in Fiona position). Only the Fiona spot gets the glow (`shadow-glow`).
+- **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
 - **Deep teal (accent) is the everyday accent:** links, chips, stroke dots,
   toggles and charts. Use `accent-ink` for teal text.
 - **Fonts:** Manrope for titles, headings and player names. DM Sans for body
   text, buttons, labels and every number. Numbers always use tabular figures
   (set on `body`, and built into `score` and `score-xl`).
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
-  cards and panels; 6px on tags and chips. Full circles only for the logo badge,
+  cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots and score circles.
 - **No pill shapes. No drop shadows.**
 - **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
   and - buttons** (`h-tap-big w-tap-big`).
 - **Leaderboard tags each have their own color**, so a glance tells them apart:
-  FIONA is neon (the Fiona spot), CUP is amber, BAR TAB is violet (`bar-tab`).
+  FIONA is neon (the Fiona spot), CUP is amber, BAR TAB is violet (`bar-tab`),
+  SKIN DEALER is mint (`skins`), SNIPER is sky blue (`pin`), SNAKEBIT is orange
+  (`snake`), HUSTLER is silver (`hustler`). Each also has its own icon.
   A new tag gets a new color token from the owner.
 - **Color never carries meaning alone.** Always pair it with a shape or a word.
-- **The logo** (`public/fiona-logo.jpg`) always sits inside a round black badge
-  (`app/components/logo-badge.tsx`), in the header and as the app icon
-  (`app/icon.png`, `app/apple-icon.png`). `app/manifest.ts` lets phones add the app to
-  the home screen.
+- **The logo** is the thin neon flamingo (`public/fiona-logo.svg`, drawn by `LogoMark` in
+  `app/components/logo-badge.tsx`). It sits straight on the app background: no badge, no
+  circle behind it. The app icons (`app/icon.png`, `app/apple-icon.png`) fill the whole
+  square with `#111111` (no white edges) and keep the flamingo inside the safe middle area.
+  `app/manifest.ts` lets phones add the app to the home screen.

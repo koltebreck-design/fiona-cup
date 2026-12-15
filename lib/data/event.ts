@@ -107,14 +107,20 @@ export function roundTitle(event: Pick<EventRow, "kind" | "year">): string {
 }
 
 /** What the live leaderboard needs from a loaded round. */
-export function boardData({ event, holes, roster, scores, beerPutts }: CurrentEvent) {
+export function boardData({ event, holes, roster, scores, beerPutts, closestToPin }: CurrentEvent) {
   return {
     eventId: event.id,
     isCup: event.kind === "cup",
     holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index })),
-    players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome })),
+    players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome, nassauTeam: p.nassauTeam })),
     scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross, putts: s.putts, updatedAt: s.updated_at })),
     /** null when the Beer Putt side game is switched off. */
     beerPutts: event.beer_putt_on ? beerPutts : null,
+    /** null when Closest to the Pin is switched off. */
+    closest: event.closest_to_pin_on
+      ? closestToPin.map((c) => ({ hole: c.hole_number, playerId: c.player_id, distance: c.distance }))
+      : null,
+    /** Which side games are on: their leaderboard tags show only then. */
+    games: { skins: event.skins_on, closest: event.closest_to_pin_on, snake: event.snake_on, nassau: event.nassau_on },
   };
 }

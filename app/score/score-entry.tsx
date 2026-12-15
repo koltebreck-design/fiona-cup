@@ -276,7 +276,7 @@ function HoleStrip({
                 aria-current={isCurrent ? "step" : undefined}
                 aria-label={`Hole ${h.number}${changed ? ", changed, not saved" : saved ? ", saved" : ""}`}
                 className={`flex h-tap w-tap flex-col items-center justify-center rounded-control border body font-bold ${
-                  isCurrent ? "border-accent-line border-neon text-neon-ink" : "border-line text-ink"
+                  isCurrent ? "border-accent-line border-primary text-primary-ink" : "border-line text-ink"
                 }`}
               >
                 {h.number}

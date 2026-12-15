@@ -103,6 +103,16 @@ export type Database = {
         },
         "year" | "player_name"
       >;
+      cup_winners: Table<
+        {
+          year: number;
+          player_id: string | null;
+          player_name: string;
+          net_to_par: number | null;
+          note: string | null;
+        },
+        "year" | "player_name"
+      >;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

@@ -1,7 +1,9 @@
 import type { ReactNode } from "react";
+import type { RowTag } from "@/lib/side-game-tags";
 
 // Tags and chips: 6px corners. "fiona" is pink and only for the Fiona spot.
-type Tone = "fiona" | "accent" | "neutral" | "amber" | "barTab" | "go";
+// Leaderboard tags each have their own color, plus an icon and a word.
+type Tone = "fiona" | "accent" | "neutral" | "amber" | "barTab" | "skins" | "pin" | "snake" | "hustler" | "go";
 
 const tones: Record<Tone, string> = {
   fiona: "bg-neon text-on-neon",
@@ -9,6 +11,10 @@ const tones: Record<Tone, string> = {
   neutral: "border border-line-strong text-ink-muted",
   amber: "bg-amber text-on-amber",
   barTab: "bg-bar-tab text-on-bar-tab",
+  skins: "bg-skins text-on-tag",
+  pin: "bg-pin text-on-tag",
+  snake: "bg-snake text-on-tag",
+  hustler: "bg-hustler text-on-tag",
   go: "border border-go text-go",
 };
 
@@ -47,6 +53,68 @@ export function BarTabTag() {
       <MugMark />
       Bar tab
     </Tag>
+  );
+}
+
+/** Skins: has won the most skins. */
+export function SkinDealerTag() {
+  return (
+    <Tag tone="skins">
+      <Mark d="M8 1.5 13 8l-5 6.5L3 8 8 1.5Z" />
+      Skin dealer
+    </Tag>
+  );
+}
+
+/** Closest to the Pin: closest on the most par 3s. */
+export function SniperTag() {
+  return (
+    <Tag tone="pin">
+      <Mark d="M8 1v3M8 12v3M1 8h3M12 8h3M8 3.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9Z" />
+      Sniper
+    </Tag>
+  );
+}
+
+/** Snake: holding the Snake (last to three-putt). */
+export function SnakebitTag() {
+  return (
+    <Tag tone="snake">
+      <Mark d="M12.5 3C10 1.7 5 2.5 5 5s7.5 1.5 7.5 4.5S8.5 14 3.5 12.5" />
+      Snakebit
+    </Tag>
+  );
+}
+
+/** Nassau: on the team that is up overall in its match. */
+export function HustlerTag() {
+  return (
+    <Tag tone="hustler">
+      <Mark d="M1.5 11.5 6 7l3 3 5.5-5.5M10.5 4.5h4v4" />
+      Hustler
+    </Tag>
+  );
+}
+
+/** Every tag a leaderboard row has earned, in a fixed order. */
+export function RowTags({ tags }: { tags: RowTag[] }) {
+  const one: Record<RowTag, ReactNode> = {
+    cup: <CupTag key="cup" />,
+    fiona: <FionaTag key="fiona" />,
+    barTab: <BarTabTag key="barTab" />,
+    skins: <SkinDealerTag key="skins" />,
+    sniper: <SniperTag key="sniper" />,
+    snake: <SnakebitTag key="snake" />,
+    hustler: <HustlerTag key="hustler" />,
+  };
+  return <>{tags.map((t) => one[t])}</>;
+}
+
+function Mark({ d }: { d: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d={d} />
+    </svg>
   );
 }
 

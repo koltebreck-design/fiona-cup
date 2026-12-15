@@ -24,7 +24,7 @@ export function TabBar() {
                 href={t.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex min-h-tap flex-col items-center justify-center gap-1 border-t-accent-line pt-2 pb-2 caption ${
-                  active ? "border-neon font-bold text-neon-ink" : "border-transparent text-ink-muted"
+                  active ? "border-primary font-bold text-primary-ink" : "border-transparent text-ink-muted"
                 }`}
               >
                 <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">

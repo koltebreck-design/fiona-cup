@@ -1,25 +1,43 @@
-import Image from "next/image";
+import { useId } from "react";
 
-// The Fiona logo always sits inside a round black badge.
-export function LogoBadge({
-  size,
-  priority = false,
-}: {
-  size: number;
-  priority?: boolean;
-}) {
+// The Fiona flamingo: a thin neon line drawing that sits right on the app background,
+// with no circle or square behind it. Same drawing as public/fiona-logo.svg (from the
+// design system); its pink is the logo's own, not a design token.
+export function LogoMark({ size, decorative = false }: { size: number; decorative?: boolean }) {
+  const glow = useId();
   return (
-    <span
-      className="inline-flex shrink-0 overflow-hidden rounded-full bg-logo-ground"
-      style={{ width: size, height: size }}
+    <svg
+      width={size}
+      height={size}
+      viewBox="0.6 0 150 150"
+      className="shrink-0 overflow-visible"
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : "Fiona Golf flamingo logo"}
+      aria-hidden={decorative || undefined}
     >
-      <Image
-        src="/fiona-logo.jpg"
-        alt="Fiona Golf logo"
-        width={size}
-        height={size}
-        priority={priority}
-      />
-    </span>
+      <defs>
+        <filter id={glow} x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" result="b1" />
+          <feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b2" />
+          <feMerge>
+            <feMergeNode in="b2" />
+            <feMergeNode in="b1" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g
+        fill="none"
+        stroke="#F46BAA"
+        // Keep the line about 1.6px on screen at any size, like the logo at full size.
+        strokeWidth={Math.max(0.9, (1.6 * 150) / size)}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        filter={`url(#${glow})`}
+      >
+        <path d="M72 124.2 A49.3 49.3 0 1 1 86.7 123" />
+        <path d="M72 124.2 L72 60 C61 68 52 82 49.7 94.7 L72 85.3 C80 82 87 79 90 75 C93 70 92 65 89.5 60 C87 55 85.5 50 87.5 46.5 C90 42 97 41 100.5 44.5 C103.5 47.5 103.5 55 102.5 62.5 L96.7 55.3" />
+      </g>
+    </svg>
   );
 }

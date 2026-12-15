@@ -5,7 +5,7 @@ The app is called Fiona Golf. Its big day is the Fiona Cup, the annual round on 
 - Each round is set up as either the **Fiona Cup** (one per year) or a **regular round** (any day of the year, as many as you like).
 - Any number of players, 4 to a foursome, in as many foursomes as needed.
 - The current round is the one set up most recently. Starting a new round can copy the last round's players and foursomes.
-- The Fiona spot, Results' Fiona carrier and the Hall of Shame are for Fiona Cup rounds only. Regular rounds use the same scoring and side games.
+- The Fiona spot, Results' Fiona carrier and the Hall of Fame and Shame are for Fiona Cup rounds only. Regular rounds use the same scoring and side games.
 
 ## Scoring
 - Net stroke play at 100% of course handicap.
@@ -23,10 +23,17 @@ The app is called Fiona Golf. Its big day is the Fiona Cup, the annual round on 
 - Beer Putt: once a player is on the green, others in the same foursome can call Beer Putt before the first putt. The player must hole out in 2 strokes or fewer, with no gimmes. If they make it, each caller owes them 1 beer. If they miss, they owe each caller 1 beer. Track it in a Beer Bank (won, owed, net, and a settle-up list per pair). The app reads made or missed from the putts on the scorecard, so nobody has to say. It never changes golf scores.
 
 ## Leaderboard tags
-Each tag has its own color so players are easy to spot: FIONA (neon pink, the Fiona spot), CUP (amber, the leader) and BAR TAB (violet, whoever owes the most Beer Putt beers, only when Beer Putt is on). Later: a clever tag for each other side game (Skins, Closest to the Pin, Snake, Nassau), each with its own color, shown only when that game is on.
+Each tag has its own color and icon so players are easy to spot. A side game's tag shows only when that game is on.
+- FIONA (pink, the Fiona spot, Cup only)
+- CUP (amber, the leader, Cup only)
+- BAR TAB (violet): whoever owes the most Beer Putt beers
+- SKIN DEALER (mint): the most skins
+- SNIPER (sky blue): the most par 3s won in Closest to the Pin
+- SNAKEBIT (orange): whoever holds the snake right now
+- HUSTLER (silver): the team that is up overall in each Nassau match
 
 ## Screens (version 1)
-Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard, Side Games with the Beer Bank, Results, Hall of Shame (past Fiona carriers by year).
+Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard, Side Games with the Beer Bank, Results, Hall of Fame and Shame (Cup winners and Fiona carriers by year, with a Fame/Shame toggle).
 
 ## Build stages
 1. Every screen with fake data and shared components.
@@ -35,7 +42,7 @@ Home, Join (4-digit code and pick your name), Setup (admin), Players and Handica
 4. Real score entry.
 5. Live leaderboard with Supabase Realtime.
 6. Side games and Beer Putt with tests.
-7. Results and Hall of Shame. The organizer finishes the round in Setup: scores lock, Results go up, and in a Cup the Fiona carrier joins the Hall of Shame (reopen to fix a mistake). Past years can be added on the Hall of Shame.
+7. Results and Hall of Fame and Shame. The organizer finishes the round in Setup: scores lock, Results go up, and in a Cup the winner joins the Hall of Fame and the Fiona carrier the Hall of Shame (reopen to fix a mistake). Past years can be added on the Hall.
 8. Polish on a phone in dark and light mode. Every screen is checked in both modes at 360px and 320px wide: 56px tap targets, nothing wider than the screen, no errors. A web app manifest lets phones add Fiona Golf to the home screen.
 
 Schedule: test round Dec 23, freeze Dec 25, open the app Dec 26 so Supabase wakes up.

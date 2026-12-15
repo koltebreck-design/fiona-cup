@@ -8,7 +8,7 @@ const base =
   "inline-flex min-h-tap items-center justify-center gap-2 rounded-control px-6 label disabled:opacity-50";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-neon text-on-neon",
+  primary: "bg-primary text-on-primary",
   secondary: "border border-line-strong bg-surface-raised text-ink",
   quiet: "text-accent-ink",
 };
