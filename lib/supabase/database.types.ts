@@ -150,6 +150,19 @@ export type Database = {
         },
         "event_id" | "moment_key" | "player_id" | "emoji"
       >;
+      /** Courses kept from GolfCourseAPI. Server only: phones can't read it. */
+      courses: Table<
+        {
+          id: string;
+          name: string;
+          place: string;
+          /** The course as GolfCourseAPI sent it (ApiCourse in lib/course-data.ts). */
+          data: unknown;
+          fetched_at: string;
+          used_at: string;
+        },
+        "id" | "name" | "data"
+      >;
     };
     Views: { [_ in never]: never };
     Functions: { [_ in never]: never };

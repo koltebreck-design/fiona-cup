@@ -6,6 +6,7 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
 import { loadCurrentEvent, loadJoinCode, roundTitle } from "@/lib/data/event";
+import { courseSearchReady, recentCourses } from "@/lib/course-api";
 import { EventForm, type EventFormValues } from "./event-form";
 import { RoundSteps } from "./round-steps";
 
@@ -71,6 +72,10 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
     initial = { ...course, eventId: null, kind: "regular", playDate: date, firstTee: "", joinCode: "" };
   }
 
+  // Course search (GolfCourseAPI): on once its key is on Vercel. Courses picked before are free to list.
+  const ready = courseSearchReady();
+  const courseSearch = { ready, recent: ready ? await recentCourses() : [] };
+
   const copyFrom =
     startNew && current && current.roster.length > 0
       ? { eventId: current.event.id, count: current.roster.length, label: `${roundTitle(current.event)}, ${current.event.course_name}` }
@@ -102,7 +107,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
           aside={<ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
         />
       )}
-      <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
+      <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} courseSearch={courseSearch} />
     </>
   );
 }
