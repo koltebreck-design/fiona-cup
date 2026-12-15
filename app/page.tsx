@@ -52,52 +52,33 @@ export default function Home() {
 }
 
 /**
- * The top of Home: the flamingo on the app background, then the thin wordmark.
- * FIONA in big thin capitals. Nothing else under it: GOLF comes next.
+ * The top of Home: the flamingo on the app background, then the thin wordmark:
+ * FIONA in big thin capitals with GOLF under it (words, not a button).
  */
 function Hero({ action }: { action?: ReactNode }) {
   return (
     <>
       <section className="flex flex-col items-center gap-4 text-center">
         <LogoMark size={176} className="float-logo" />
-        <h1 className="wordmark-xl float-text">Fiona</h1>
+        <h1 className="flex flex-col items-center gap-2">
+          <span className="wordmark-xl float-text">Fiona</span>
+          <span className="wordmark float-text">Golf</span>
+        </h1>
       </section>
       {action}
     </>
   );
 }
 
+// Home never repeats a button the menu already has: Play starts a round or opens your card.
+// The one action here is joining a round that's on, which Play can't do.
 async function RoundHero() {
   await cookies(); // read on every visit
   const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
-  if (loaded.state !== "ready") {
-    return (
-      <Hero action={loaded.state === "empty" ? <HeroAction href="/setup">Golf</HeroAction> : undefined} />
-    );
-  }
+  if (loaded.state !== "ready") return <Hero />;
   const { event } = loaded.data;
   const joined = me?.eventId === event.id;
-  return (
-    <Hero
-      action={
-        // Once a round is finished, Home starts the next one (anyone can). While one is on,
-        // it takes you to your card instead (or to Join, with a link to start your own round).
-        event.status === "final" ? (
-          <HeroAction href="/setup?new=1" label="Golf: start a new round">Golf</HeroAction>
-        ) : (
-          <>
-            <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join a round"}</HeroAction>
-            {/* Each phone has its own current round, so starting your own never moves anyone else. */}
-            {!joined && (
-              <Link href="/setup?new=1" className="float-text -mt-4 mx-auto flex min-h-tap items-center px-4 caption font-bold text-accent-ink">
-                Or start your own round
-              </Link>
-            )}
-          </>
-        )
-      }
-    />
-  );
+  return <Hero action={event.status !== "final" && !joined ? <HeroAction href="/join">Join a round</HeroAction> : undefined} />;
 }
 
 /** Home's main action, drawn like the wordmark: thin spaced capitals, no box and no line. */

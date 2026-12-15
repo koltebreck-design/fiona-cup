@@ -1,6 +1,7 @@
 "use client";
 
-// + and - control. "big" is for the score (72px buttons), "small" for putts (56px).
+// + and - control. "big" has 72px buttons, "small" 56px. "compact" (the Score screen's player
+// tiles) has 56px buttons packed tight, with a small word under the number ("strokes", "putts").
 export function Stepper({
   value,
   onChange,
@@ -8,13 +9,16 @@ export function Stepper({
   max = 15,
   size = "big",
   label,
+  word,
 }: {
   value: number;
   onChange: (next: number) => void;
   min?: number;
   max?: number;
-  size?: "big" | "small";
+  size?: "big" | "small" | "compact";
   label: string;
+  /** "compact" only: the word under the number. */
+  word?: string;
 }) {
   const btn =
     size === "big"
@@ -22,7 +26,7 @@ export function Stepper({
       : "h-tap w-tap";
   const btnClass = `${btn} inline-flex items-center justify-center rounded-control border border-line-strong bg-surface-sunken text-ink disabled:opacity-50`;
   return (
-    <div className="flex items-center gap-3" role="group" aria-label={label}>
+    <div className={`flex items-center ${size === "compact" ? "gap-1" : "gap-3"}`} role="group" aria-label={label}>
       <button
         type="button"
         className={btnClass}
@@ -32,12 +36,16 @@ export function Stepper({
       >
         <Glyph kind="minus" />
       </button>
-      <output
-        className={`${size === "big" ? "score-xl w-tap-big" : "score w-12"} text-center`}
-        aria-live="polite"
-      >
-        {value}
-      </output>
+      {size === "compact" ? (
+        <output className="flex w-12 flex-col items-center" aria-live="polite">
+          <span className="score">{value}</span>
+          {word && <span className="caption text-ink-muted">{word}</span>}
+        </output>
+      ) : (
+        <output className={`${size === "big" ? "score-xl w-tap-big" : "score w-12"} text-center`} aria-live="polite">
+          {value}
+        </output>
+      )}
       <button
         type="button"
         className={btnClass}
