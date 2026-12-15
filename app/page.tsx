@@ -12,6 +12,7 @@ import { joinedPlayer } from "@/lib/player-session";
 const MORE = [
   { href: "/results", label: "Scorecards", aria: "Scorecards: every round played", icon: "M4 3h16v18H4zM10 16V7l5 2.5-5 2.5M7 17h10" },
   { href: "/hall", label: "Hall", aria: "Hall of Fame and Shame", icon: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" },
+  { href: "/people", label: "People", aria: "People: find friends and see their profiles", icon: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5a6 6 0 0 1 3 5.5" },
   { href: "/share", label: "Share", aria: "Share the app", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2M18 14h2v2M14 18h2v2M18 18h2v2" },
 ];
 

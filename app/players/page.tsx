@@ -5,6 +5,11 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
 import { loadCurrentEvent } from "@/lib/data/event";
+import { loadFriends } from "@/lib/data/people";
+import { friendsToAdd } from "@/lib/people";
+import { currentProfile } from "@/lib/profile-session";
+import Link from "next/link";
+import { FriendPicker } from "./friend-picker";
 import { NEW_PLAYER, PlayerEditor } from "./player-editor";
 import { PlayerRow } from "./player-row";
 import { RoundSteps } from "../setup/round-steps";
@@ -30,7 +35,7 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
   await cookies(); // read on every visit
   // ?new=1: step 2 of starting a round. Otherwise opened from Settings mid-round.
   const isNew = (await searchParams).new === "1";
-  const loaded = await loadCurrentEvent();
+  const [loaded, me] = await Promise.all([loadCurrentEvent(), currentProfile()]);
 
   if (loaded.state !== "ready") {
     return (
@@ -51,6 +56,9 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
   const course = { slope: event.slope, courseRating: event.course_rating, par: event.par };
   const groups = [...new Set(roster.map((p) => p.foursome))].sort((a, b) => a - b);
   const places = roster.map((p) => ({ playerId: p.playerId, foursome: p.foursome }));
+  const meId = me?.profile?.id ?? null;
+  const allFriends = meId ? await loadFriends(meId) : null;
+  const friends = allFriends && friendsToAdd(allFriends, roster.map((p) => p.playerId), meId);
 
   return (
     <>
@@ -106,6 +114,24 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
           </section>
         );
       })}
+
+      {/* Your friends, ready to tick: their name and index fill in from their profile. */}
+      <Card>
+        <CardTitle>Add friends</CardTitle>
+        {friends === null ? (
+          <p className="caption text-ink-muted">
+            <Link href="/profile" className="font-bold text-accent-ink underline">Sign in</Link> to pick from your
+            friends, with their handicaps filled in.
+          </p>
+        ) : (
+          <FriendPicker
+            key={friends.map((f) => f.id).join()}
+            eventId={event.id}
+            friends={friends}
+            hasFriends={(allFriends ?? []).length > 0}
+          />
+        )}
+      </Card>
 
       <Card>
         <CardTitle>Add a player</CardTitle>

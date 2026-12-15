@@ -11,8 +11,12 @@ import { LogoMark } from "./logo-badge";
 // instead (with your picture in the same top-right spot). The light/dark switch is in
 // Settings. `profile` is your picture (or "Sign in"), drawn by the server.
 export function SiteHeader({ profile }: { profile?: ReactNode }) {
-  const pathname = usePathname();
-  if (pathname === "/") return null;
+  if (usePathname() === "/") return null;
+  return <SiteHeaderView profile={profile} />;
+}
+
+/** The header itself. app/layout.tsx also shows it while a page like /people/<id> loads. */
+export function SiteHeaderView({ profile }: { profile?: ReactNode }) {
   return (
     <>
       {/* Fixed, not sticky: a sticky header slides down with the page when you pull past the top

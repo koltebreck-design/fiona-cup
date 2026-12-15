@@ -5,15 +5,15 @@ import { Avatar } from "../components/avatar";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
-import { CupTag, Tag } from "../components/ui/tag";
 import { loadHistory, unclaimedPlayers } from "@/lib/data/history";
-import { roundTitle } from "@/lib/data/event";
-import { formatDay, type HistoryRound } from "@/lib/history";
 import { currentProfile, type Profile } from "@/lib/profile-session";
 import { COLOR_NAMES, formatIndex } from "@/lib/profile-rules";
 import { PERSONAS } from "@/lib/personas";
-import { formatToPar } from "@/lib/scoring";
 import { ClaimPlayer } from "./claim-player";
+import { RoundRow } from "./round-row";
+import { ButtonLink } from "../components/ui/button";
+import { FriendsStrip } from "../people/friends-strip";
+import { loadFriends } from "@/lib/data/people";
 import { PersonaPicker } from "./persona-picker";
 import { PhotoPicker } from "./photo-picker";
 import { ProfileForm } from "./profile-form";
@@ -63,15 +63,35 @@ async function ProfileBody() {
   }
 
   const p = me.profile;
-  const [history, claimable] = await Promise.all([
+  const [history, claimable, friends] = await Promise.all([
     p.playerId ? loadHistory(p.playerId) : Promise.resolve([]),
     p.playerId ? Promise.resolve([]) : unclaimedPlayers(),
+    loadFriends(p.id),
   ]);
   const last = history.find((r) => r.holesPlayed > 0);
 
   return (
     <>
       <ProfileHeader profile={p} rounds={history.filter((r) => r.holesPlayed > 0).length} />
+
+      {/* Your friends: pick them on Players when you start a round. */}
+      <Card>
+        <CardTitle aside={<Link href={`/people/${p.id}`} className="caption font-bold text-accent-ink underline">See your public profile</Link>}>
+          Friends{friends.length > 0 ? ` · ${friends.length}` : ""}
+        </CardTitle>
+        {friends.length > 0 ? (
+          <div className="mb-4">
+            <FriendsStrip friends={friends} />
+          </div>
+        ) : (
+          <p className="caption mb-4 text-ink-muted">
+            Add your friends and they&apos;re one tap away when you start a round, handicaps filled in.
+          </p>
+        )}
+        <ButtonLink href="/people" className="w-full">
+          Find people
+        </ButtonLink>
+      </Card>
 
       {last && (
         <section className="flex flex-col gap-2">
@@ -172,34 +192,5 @@ function ProfileHeader({ profile: p, rounds }: { profile: Profile; rounds: numbe
         </dl>
       </div>
     </section>
-  );
-}
-
-function RoundRow({ round: r, highlight = false }: { round: HistoryRound; highlight?: boolean }) {
-  return (
-    <Link
-      href={`/results?round=${r.eventId}`}
-      className={`flex min-h-tap items-center justify-between gap-3 rounded-control border bg-surface-raised px-4 py-2 ${
-        highlight ? "border-accent-line border-accent" : "border-line"
-      }`}
-    >
-      <span className="flex min-w-0 flex-col gap-1">
-        <span className="flex flex-wrap items-center gap-2">
-          <span className="body font-bold">{roundTitle(r)}</span>
-          {r.kind === "cup" && <CupTag />}
-          {r.won && <Tag tone="amber">🏆 Won</Tag>}
-          {r.status === "live" && <Tag tone="go">● In progress</Tag>}
-        </span>
-        <span className="caption text-ink-muted">
-          {formatDay(r.date)} · {r.course}
-        </span>
-      </span>
-      <span className="flex shrink-0 flex-col items-end">
-        <span className="score">{r.holesPlayed > 0 ? r.gross : "–"}</span>
-        <span className="caption text-ink-muted">
-          {r.holesPlayed === 0 ? "No scores" : r.holesPlayed < 18 ? `Thru ${r.holesPlayed} · ${formatToPar(r.toPar ?? 0)}` : formatToPar(r.toPar ?? 0)}
-        </span>
-      </span>
-    </Link>
   );
 }

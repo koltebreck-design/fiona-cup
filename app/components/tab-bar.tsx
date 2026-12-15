@@ -25,7 +25,14 @@ const RIGHT = [
 // `play` is the Play button, drawn by the server (PlayTarget) because where it goes
 // depends on whether you're in a round.
 export function TabBar({ play }: { play: ReactNode }) {
-  const pathname = usePathname();
+  return <TabBarView play={play} pathname={usePathname()} />;
+}
+
+/**
+ * The menu drawn for a given page. app/layout.tsx shows it with no page lit while a page
+ * whose address is only known on request (like /people/<id>) loads, then TabBar takes over.
+ */
+export function TabBarView({ play, pathname }: { play: ReactNode; pathname: string }) {
   // On Home the tile is clear glass over the grass; elsewhere it's the solid raised gray.
   const look = pathname === "/" ? "glass-bar" : "border-line bg-surface-raised";
   return (
@@ -76,15 +83,13 @@ function Tab({ href, label, icon, active }: { href: string; label: string; icon:
 
 /** The big Play button in the middle of the menu: a solid teal circle with a flag, "Play" under it. */
 export function PlayButton({ href }: { href: string }) {
-  const pathname = usePathname();
-  const float = pathname === "/" ? "float-shape" : "";
   return (
     <Link
       href={href}
       aria-label={href === "/score" ? "Play: your scorecard" : "Play: start a new round"}
       className="-mt-8 flex flex-col items-center gap-1 caption font-bold text-ink"
     >
-      <span className={`flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface bg-accent text-on-accent ${float}`}>
+      <span className="flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface bg-accent text-on-accent play-disc">
         <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
           <path d="M8 20V3l10 4.5L8 12" />
           <path d="M4 20.5c2-1 14-1 16 0" />

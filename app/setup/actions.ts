@@ -154,37 +154,103 @@ async function addCreator(eventId: string, course: Course): Promise<string | nul
   const me = await currentProfile();
   const profile = me?.profile;
   if (!profile) return null;
+  const outcome = await addProfileToRound(eventId, course, profile);
+  return outcome === "added" ? `Added you (${profile.displayName}).` : null;
+}
+
+/** Someone with a profile, as far as adding them to a round goes. */
+type Joiner = { id: string; displayName: string; handicapIndex: number | null; playerId: string | null };
+type AddOutcome = "added" | "already in" | "full" | "name taken" | "error";
+
+/**
+ * Their name in rounds: the player their profile is linked to, else a player of the same
+ * name nobody else has claimed (linked to them now, so their history follows), else a new one.
+ * Null when that name already belongs to someone else's profile.
+ */
+async function playerForProfile(p: Joiner): Promise<string | null> {
+  if (p.playerId) return p.playerId;
   const db = supabaseServer();
-  let playerId = profile.playerId;
-  if (!playerId) {
-    // Not linked yet: reuse a player of the same name nobody else has claimed, else make one.
-    const { data: same } = await db.from("players").select("id").ilike("name", profile.displayName.replace(/[%_\\]/g, (c) => `\\${c}`)).maybeSingle();
-    const { data: claimed } = same ? await db.from("profiles").select("id").eq("player_id", same.id).maybeSingle() : { data: null };
-    if (same && !claimed) playerId = same.id;
-    else if (!same) {
-      const created = await db.from("players").insert({ name: profile.displayName }).select("id").single();
-      if (created.error || !created.data) return null;
-      playerId = created.data.id;
-    } else return null; // that name belongs to someone else: they add themselves on Players
+  const { data: same } = await db.from("players").select("id").ilike("name", p.displayName.replace(/[%_\\]/g, (c) => `\\${c}`)).maybeSingle();
+  let playerId: string;
+  if (same) {
+    const { data: claimed } = await db.from("profiles").select("id").eq("player_id", same.id).maybeSingle();
+    if (claimed) return null;
+    playerId = same.id;
+  } else {
+    const created = await db.from("players").insert({ name: p.displayName }).select("id").single();
+    if (created.error || !created.data) return null;
+    playerId = created.data.id;
   }
+  await db.from("profiles").update({ player_id: playerId, updated_at: new Date().toISOString() }).eq("id", p.id).is("player_id", null);
+  return playerId;
+}
+
+/** Adds someone with a profile to the round, with their handicap index, in the first foursome with room. */
+async function addProfileToRound(eventId: string, course: Course, p: Joiner): Promise<AddOutcome> {
+  const playerId = await playerForProfile(p);
+  if (!playerId) return "name taken";
+  const db = supabaseServer();
   const { data: roster } = await db.from("event_players").select("player_id, foursome").eq("event_id", eventId);
-  const places = (roster ?? []).map((p) => ({ playerId: p.player_id, foursome: p.foursome }));
-  if (places.some((p) => p.playerId === playerId)) return null;
+  const places = (roster ?? []).map((r) => ({ playerId: r.player_id, foursome: r.foursome }));
+  if (places.some((r) => r.playerId === playerId)) return "already in";
   const foursome = foursomeChoices(places, null).find((c) => !c.full)?.foursome;
-  if (!foursome) return null;
+  if (!foursome) return "full";
   const added = await db.from("event_players").insert({
     event_id: eventId,
     player_id: playerId,
     foursome,
-    handicap_index: profile.handicapIndex,
+    handicap_index: p.handicapIndex,
     usual_score: null,
     manual_course_handicap: null,
-    course_handicap: playerCourseHandicap({ handicapIndex: profile.handicapIndex, manualCourseHandicap: null }, course),
+    course_handicap: playerCourseHandicap({ handicapIndex: p.handicapIndex, manualCourseHandicap: null }, course),
     nassau_team: null,
   });
-  if (added.error) return null;
-  await linkSignedInPlayer(playerId);
-  return `Added you (${profile.displayName}).`;
+  return added.error ? "error" : "added";
+}
+
+/** A list in words: "Al", "Al and Bea", "Al, Bea and Cy". */
+function names(list: string[]): string {
+  return list.length <= 1 ? (list[0] ?? "") : `${list.slice(0, -1).join(", ")} and ${list[list.length - 1]}`;
+}
+
+/**
+ * Players screen, "Add friends": adds the friends you ticked to the round, each with their
+ * name and handicap index from their profile. Only people on your own friends list.
+ */
+export async function addFriendsToRound(eventId: string, friendIds: string[]): Promise<ActionState> {
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) return fail("That round isn't in the app.");
+  const me = await currentProfile();
+  if (!me?.profile) return fail("Sign in on your profile to add friends.");
+  const ids = [...new Set(friendIds)].filter((id) => /^[0-9a-f-]{36}$/i.test(id));
+  if (ids.length === 0) return fail("Tick at least one friend.");
+  const course = await loadCourse(eventId);
+  if (!course) return fail("Set up the round on the Setup screen first.");
+  const db = supabaseServer();
+  const { data: mine } = await db.from("friends").select("friend_id").eq("profile_id", me.profile.id).in("friend_id", ids);
+  const allowed = new Set((mine ?? []).map((f) => f.friend_id));
+  const { data: rows } = await db.from("profiles").select("id, display_name, handicap_index, player_id").in("id", [...allowed]);
+  const added: string[] = [];
+  const skipped: string[] = [];
+  let full = false;
+  for (const r of (rows ?? []).sort((a, b) => a.display_name.localeCompare(b.display_name))) {
+    const outcome = await addProfileToRound(eventId, course, {
+      id: r.id,
+      displayName: r.display_name,
+      handicapIndex: r.handicap_index === null ? null : Number(r.handicap_index),
+      playerId: r.player_id,
+    });
+    if (outcome === "added") added.push(r.display_name);
+    else if (outcome === "full") full = true;
+    else if (outcome !== "already in") skipped.push(r.display_name);
+  }
+  refresh();
+  const parts = [
+    added.length > 0 ? `Added ${names(added)}.` : "",
+    full ? "Some didn't fit: every foursome is full." : "",
+    skipped.length > 0 ? `Couldn't add ${names(skipped)}: someone else in the app has that name. Add them by hand.` : "",
+  ].filter(Boolean);
+  if (added.length === 0) return fail(parts.join(" ") || "They're already in this round.");
+  return done(parts.join(" "));
 }
 
 async function recalculateHandicaps(eventId: string, course: Course): Promise<ActionState> {

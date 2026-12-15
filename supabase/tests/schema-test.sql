@@ -32,6 +32,8 @@ select pg_temp.expect_error($$delete from public.fiona_carriers$$, 'phones canno
 select case when count(*) >= 0 then 'PASS: phones can read tee orders and reactions' end from public.tee_orders, public.reactions;
 select pg_temp.expect_error($$insert into public.reactions (event_id, moment_key, player_id, emoji) values ('00000000-0000-4000-8000-000000002026', 'birdie:x:1', '00000000-0000-4000-8000-00000000000a', 'fire')$$, 'phones cannot react directly');
 select pg_temp.expect_error($$insert into public.tee_orders (event_id, foursome, player_ids) values ('00000000-0000-4000-8000-000000002026', 1, array['00000000-0000-4000-8000-00000000000a']::uuid[])$$, 'phones cannot set the tee order directly');
+select case when count(*) >= 0 then 'PASS: phones can read friends lists' end from public.friends;
+select pg_temp.expect_error($$delete from public.friends$$, 'phones cannot change friends lists');
 reset role;
 
 -- The app's server (service_role) --------------------------------------------
