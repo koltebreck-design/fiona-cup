@@ -29,6 +29,9 @@ select pg_temp.expect_error(
 select case when count(*) >= 0 then 'PASS: phones can read the Hall of Fame' end from public.cup_winners;
 select pg_temp.expect_error($$insert into public.cup_winners (year, player_name) values (2030, 'Hacker')$$, 'phones cannot add to the Hall of Fame');
 select pg_temp.expect_error($$delete from public.fiona_carriers$$, 'phones cannot clear the Hall of Shame');
+select case when count(*) >= 0 then 'PASS: phones can read tee orders and reactions' end from public.tee_orders, public.reactions;
+select pg_temp.expect_error($$insert into public.reactions (event_id, moment_key, player_id, emoji) values ('00000000-0000-4000-8000-000000002026', 'birdie:x:1', '00000000-0000-4000-8000-00000000000a', 'fire')$$, 'phones cannot react directly');
+select pg_temp.expect_error($$insert into public.tee_orders (event_id, foursome, player_ids) values ('00000000-0000-4000-8000-000000002026', 1, array['00000000-0000-4000-8000-00000000000a']::uuid[])$$, 'phones cannot set the tee order directly');
 reset role;
 
 -- The app's server (service_role) --------------------------------------------
@@ -41,6 +44,11 @@ select 'PASS: the server can save a score';
 insert into public.cup_winners (year, player_name, net_to_par) values (2019, 'Josh', -4);
 delete from public.cup_winners where year = 2019;
 select 'PASS: the server can add and remove a Hall of Fame line';
+insert into public.reactions (event_id, moment_key, player_id, emoji) values ('00000000-0000-4000-8000-000000002026', 'birdie:x:1', '00000000-0000-4000-8000-00000000000a', 'fire');
+select pg_temp.expect_error($$insert into public.reactions (event_id, moment_key, player_id, emoji) values ('00000000-0000-4000-8000-000000002026', 'birdie:x:1', '00000000-0000-4000-8000-00000000000a', 'poop')$$, 'only the five reaction emoji are allowed');
+delete from public.reactions;
+insert into public.tee_orders (event_id, foursome, player_ids) values ('00000000-0000-4000-8000-000000002026', 1, array['00000000-0000-4000-8000-00000000000a']::uuid[]);
+select 'PASS: the server can save reactions and tee orders';
 update public.scores set gross = 4 where hole_number = 1;
 select case when updated_at is not null then 'PASS: score edits are timestamped' end from public.scores where hole_number = 1;
 

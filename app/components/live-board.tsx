@@ -7,6 +7,8 @@ import { rowTags, type TagGames } from "@/lib/side-game-tags";
 import type { GamePlayer } from "@/lib/side-games";
 import { buildBoard, groupProgress, type BoardScore } from "@/lib/standings";
 import { scorecard } from "@/lib/scorecard";
+import { Feed } from "./feed";
+import type { ReactionRow } from "@/lib/reactions";
 import { GroupCard, PlayerCard } from "./scorecard-views";
 import { StandingRow } from "./standing-row";
 import { Tabs } from "./ui/tabs";
@@ -31,7 +33,7 @@ function useLiveBoard(props: LiveBoardProps) {
   const { scores, beerPutts, closest, state } = useLiveScores(props.eventId, props.scores, props.beerPutts, props.closest);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
   const tags = rowTags(board, { ...props, scores, beerPutts, closest });
-  return { board, tags, state, scores };
+  return { board, tags, state, scores, beerPutts };
 }
 
 /** Live / reconnecting badge: a dot shape plus a word, never color alone. */
@@ -45,8 +47,8 @@ export function LiveBadge({ state }: { state: LiveState }) {
  * The full leaderboard, updating as scores are saved.
  * Standings: tap a player to open their scorecard. Scorecard: everyone on one card.
  */
-export function LiveBoard(props: LiveBoardProps) {
-  const { board, tags, state, scores } = useLiveBoard(props);
+export function LiveBoard(props: LiveBoardProps & { feed: { reactions: ReactionRow[]; me: string | null } }) {
+  const { board, tags, state, scores, beerPutts } = useLiveBoard(props);
   const cards = board.rows.map((r) => ({
     id: r.player.id,
     name: r.player.name,
@@ -88,6 +90,22 @@ export function LiveBoard(props: LiveBoardProps) {
               ),
             },
             { id: "card", label: "Scorecard", content: <GroupCard rows={cards} /> },
+            {
+              id: "feed",
+              label: "Feed",
+              content: (
+                <Feed
+                  eventId={props.eventId}
+                  holes={props.holes}
+                  players={props.players}
+                  scores={scores.map((s) => ({ ...s, putts: s.putts ?? null }))}
+                  beerPutts={beerPutts}
+                  skinsOn={props.games.skins}
+                  reactions={props.feed.reactions}
+                  me={props.feed.me}
+                />
+              ),
+            },
           ]}
         />
       )}

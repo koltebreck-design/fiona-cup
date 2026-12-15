@@ -3,8 +3,10 @@ import { useId } from "react";
 // The Fiona flamingo: a thin neon line drawing that sits right on the app background,
 // with no circle or square behind it. Same drawing as public/fiona-logo.svg (from the
 // design system); its pink is the logo's own, not a design token.
-export function LogoMark({ size, decorative = false }: { size: number; decorative?: boolean }) {
+// With `draw`, the line draws itself in (the splash screen).
+export function LogoMark({ size, decorative = false, draw = false }: { size: number; decorative?: boolean; draw?: boolean }) {
   const glow = useId();
+  const line = draw ? { pathLength: 1, className: "logo-draw" } : {};
   return (
     <svg
       width={size}
@@ -35,8 +37,8 @@ export function LogoMark({ size, decorative = false }: { size: number; decorativ
         strokeLinejoin="round"
         filter={`url(#${glow})`}
       >
-        <path d="M72 124.2 A49.3 49.3 0 1 1 86.7 123" />
-        <path d="M72 124.2 L72 60 C61 68 52 82 49.7 94.7 L72 85.3 C80 82 87 79 90 75 C93 70 92 65 89.5 60 C87 55 85.5 50 87.5 46.5 C90 42 97 41 100.5 44.5 C103.5 47.5 103.5 55 102.5 62.5 L96.7 55.3" />
+        <path {...line} d="M72 124.2 A49.3 49.3 0 1 1 86.7 123" />
+        <path {...line} d="M72 124.2 L72 60 C61 68 52 82 49.7 94.7 L72 85.3 C80 82 87 79 90 75 C93 70 92 65 89.5 60 C87 55 85.5 50 87.5 46.5 C90 42 97 41 100.5 44.5 C103.5 47.5 103.5 55 102.5 62.5 L96.7 55.3" />
       </g>
     </svg>
   );

@@ -8,6 +8,9 @@ import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 import { LeaveButton } from "../join/leave-button";
 import { ScoreEntry, type Saved } from "./score-entry";
+import { TeeOrder } from "./tee-order";
+import { supabaseServer } from "@/lib/supabase/server";
+import { isOrderOf } from "@/lib/tee-order";
 
 export default function ScorePage() {
   return (
@@ -79,8 +82,23 @@ async function ScoreBody() {
     (saved[s.hole_number] ??= {})[s.player_id] = { gross: s.gross, putts: s.putts };
   }
 
+  const tee = await supabaseServer()
+    .from("tee_orders")
+    .select("player_ids")
+    .eq("event_id", event.id)
+    .eq("foursome", you.foursome)
+    .maybeSingle();
+
   return (
     <>
+      <TeeOrder
+        eventId={event.id}
+        foursome={you.foursome}
+        players={group.map((p) => ({ id: p.id, name: p.name }))}
+        // A saved order only counts while the foursome is the same players.
+        initial={tee.data && isOrderOf(tee.data.player_ids, [...ids]) ? tee.data.player_ids : null}
+        locked={event.status === "final"}
+      />
       <ScoreEntry
         eventId={event.id}
         foursome={you.foursome}

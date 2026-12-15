@@ -3,6 +3,7 @@ import { DM_Sans, Jost, Manrope } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
 import { SiteHeader } from "./components/site-header";
+import { Splash } from "./components/splash";
 import { TabBar } from "./components/tab-bar";
 
 // Titles, headings and player names
@@ -29,7 +30,25 @@ const dmSans = DM_Sans({
 export const metadata: Metadata = {
   title: "Fiona Golf",
   description: "Golf scoring for friends: the yearly Fiona Cup on December 27, and every round in between.",
-  appleWebApp: { title: "Fiona Golf", statusBarStyle: "black" },
+  appleWebApp: {
+    capable: true,
+    title: "Fiona Golf",
+    statusBarStyle: "black",
+    // iPhone launch screens (public/splash/): the flamingo on the app background, so opening
+    // the app from the home screen never flashes white. One image per iPhone screen size.
+    startupImage: [
+      { url: "/splash/1320x2868.png", media: "(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1290x2796.png", media: "(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1206x2622.png", media: "(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1179x2556.png", media: "(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1284x2778.png", media: "(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1170x2532.png", media: "(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1125x2436.png", media: "(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/1242x2688.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" },
+      { url: "/splash/828x1792.png", media: "(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
+      { url: "/splash/750x1334.png", media: "(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" },
+    ],
+  },
 };
 
 export const viewport: Viewport = {
@@ -38,8 +57,9 @@ export const viewport: Viewport = {
 };
 
 // Runs before the page paints: if this phone picked light mode last time,
-// switch to it right away so the screen never flashes dark first.
-const rememberTheme = `try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}`;
+// switch to it right away so the screen never flashes dark first. Also shows the
+// splash screen only once per visit (sessionStorage is cleared when the app is closed).
+const rememberTheme = `try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}try{if(sessionStorage.getItem("fiona-splash")){document.documentElement.dataset.splash="seen"}else{sessionStorage.setItem("fiona-splash","1")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -53,6 +73,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: rememberTheme }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <Splash />
         <SiteHeader />
         {children}
         <TabBar />
