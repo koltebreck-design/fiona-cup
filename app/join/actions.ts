@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { sameCode } from "@/lib/admin-token";
 import { loadCurrentEvent, loadJoinCode } from "@/lib/data/event";
 import { forgetJoinedPlayer, saveJoinedPlayer } from "@/lib/player-session";
+import { linkSignedInPlayer } from "@/lib/profile-session";
 
 // The Join screen: check the round code, then save who this phone is.
 
@@ -37,6 +38,7 @@ export async function joinRound(code: string, playerId: string): Promise<{ ok: b
   if (!(await saveJoinedPlayer({ eventId: checked.eventId, playerId }))) {
     return { ok: false, message: "Couldn't save on this phone. Try again." };
   }
+  await linkSignedInPlayer(playerId);
   return { ok: true };
 }
 

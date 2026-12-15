@@ -6,6 +6,7 @@ import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { saveJoinedPlayer } from "@/lib/player-session";
+import { linkSignedInPlayer } from "@/lib/profile-session";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   coursePar,
@@ -335,5 +336,6 @@ export async function startRound(eventId: string, games: SideGameFlags, playerId
   if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("This isn't the current round any more.");
   if (!loaded.data.roster.some((p) => p.playerId === playerId)) return fail("Pick your name from the list.");
   if (!(await saveJoinedPlayer({ eventId, playerId }))) return fail("Saved, but couldn't sign this phone in. Join with the round code instead.");
+  await linkSignedInPlayer(playerId);
   return done("Round started.");
 }

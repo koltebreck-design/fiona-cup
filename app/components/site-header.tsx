@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { LogoMark } from "./logo-badge";
 import { ThemeToggle } from "./theme-toggle";
 
 // The header on every screen except Home: Home has the big flamingo and wordmark instead
-// (and its own light/dark switch).
-export function SiteHeader() {
+// (and its own light/dark switch). `profile` is your picture (or "Sign in"), drawn by the server.
+export function SiteHeader({ profile }: { profile?: ReactNode }) {
   const pathname = usePathname();
   if (pathname === "/") return null;
   return (
@@ -20,7 +21,10 @@ export function SiteHeader() {
         <LogoMark size={44} decorative />
         <span className="wordmark-sm whitespace-nowrap text-ink">Fiona Golf</span>
       </Link>
-      <ThemeToggle />
+      <div className="flex items-center gap-1">
+        <ThemeToggle compact />
+        {profile}
+      </div>
     </header>
   );
 }

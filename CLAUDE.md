@@ -131,6 +131,17 @@ The owner is the designer and a beginner. Claude writes all the code.
   Fiona now, with the Fiona-spot glow), past years four to a shelf below. Trophies are in
   `app/hall/trophies.tsx`: a gold cup (`amber-ink`) for Fame, the logo on a plinth (`FionaTrophy`
   in `logo-badge.tsx`, the logo's own pink, never glowing) for Shame.
+- Profiles (`app/profile/`): sign in with an email (Supabase sends a code and a link; no
+  password). `verifyCode` / `verifyLink` in `app/profile/actions.ts` check it, then the app saves
+  its own signed 90-day "profile pass" cookie (`lib/profile-pass.ts`, `lib/profile-session.ts`);
+  Supabase never keeps a session on the phone. The link lands on `app/auth/confirm/`. A profile
+  (`profiles` table) has a name, nickname, handicap index, one of 8 colors (`PROFILE_COLORS` in
+  `lib/profile-rules.ts`, no pink) and a photo (shrunk to a 512px JPEG on the phone, saved in the
+  public `avatars` storage folder by the server). Joining a round or "Which one is you?" while
+  signed in links the profile to that player (`linkSignedInPlayer`), which gives the round history
+  (`lib/history.ts`, `lib/data/history.ts`). `Avatar` (`app/components/avatar.tsx`) is the round
+  picture with a ring in the person's color; `ProfileChip` shows it in the header and on Home.
+  Tested in `tests/profile.test.ts` and `tests/history.test.ts`.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
   time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.
@@ -186,7 +197,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (set on `body`, and built into `score` and `score-xl`).
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
-  stroke dots and score circles.
+  stroke dots, score circles and profile pictures.
 - **No pill shapes. No drop shadows.** Exceptions: the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon; and on Home only,
   things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`

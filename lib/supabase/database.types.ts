@@ -17,6 +17,20 @@ export type Database = {
   public: {
     Tables: {
       players: Table<{ id: string; name: string; created_at: string }, "name">;
+      profiles: Table<
+        {
+          id: string;
+          display_name: string;
+          nickname: string | null;
+          handicap_index: number | null;
+          color: string;
+          photo_path: string | null;
+          player_id: string | null;
+          created_at: string;
+          updated_at: string;
+        },
+        "id" | "display_name"
+      >;
       events: Table<
         {
           id: string;

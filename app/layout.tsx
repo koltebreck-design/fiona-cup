@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import { DM_Sans, Jost, Manrope } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
+import { Suspense } from "react";
+import { ProfileChip } from "./components/profile-chip";
 import { SiteHeader } from "./components/site-header";
 import { Splash } from "./components/splash";
 import { TabBar } from "./components/tab-bar";
@@ -74,7 +76,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="min-h-full flex flex-col">
         <Splash />
-        <SiteHeader />
+        <SiteHeader
+          profile={
+            <Suspense fallback={null}>
+              <ProfileChip />
+            </Suspense>
+          }
+        />
         {children}
         <TabBar />
       </body>
