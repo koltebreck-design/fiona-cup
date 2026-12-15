@@ -165,13 +165,13 @@ summary::-webkit-details-marker {
   }
 }
 
-/* Splash screen (app/components/splash.tsx) */
+/* Splash screen (app/components/splash.tsx). Times come from the --d delays set there. */
 .logo-draw {
   stroke-dasharray: 1;
   animation: draw 1100ms ease-in-out both;
 }
 .splash {
-  animation: fade-out 450ms ease-in 1900ms forwards;
+  animation: fade-out 450ms ease-in var(--d) forwards;
 }
 .splash-rise {
   animation: rise 600ms ease-out 700ms both;
@@ -179,16 +179,80 @@ summary::-webkit-details-marker {
 .splash-late {
   animation-delay: 950ms;
 }
+/* The logo and wordmark melt away as the first headline sharpens in. */
+.splash-intro {
+  animation: morph-away 600ms ease-in var(--d) forwards;
+}
+.splash-headline {
+  opacity: 0;
+  animation: morph 1650ms ease-in-out var(--d) both;
+}
+.splash-headline .glow-draw {
+  animation-delay: var(--d);
+}
 html[data-splash="seen"] .splash {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .logo-draw,
-  .splash-rise {
+  .splash-rise,
+  .splash-intro {
     animation: none;
+  }
+  .splash-headline {
+    display: none;
   }
   .splash {
     animation: fade-out 300ms ease-in 600ms forwards;
+  }
+}
+
+/* Morphing: a headline (or wrap-up slide) blurs and grows away while the next one
+   sharpens in from the same spot, so one seems to melt into the other. */
+@keyframes morph {
+  0% { opacity: 0; filter: blur(16px); transform: scale(0.86); }
+  20% { opacity: 1; filter: blur(0); transform: scale(1); }
+  78% { opacity: 1; filter: blur(0); transform: scale(1); }
+  100% { opacity: 0; filter: blur(16px); transform: scale(1.12); }
+}
+@keyframes morph-in {
+  from { opacity: 0; filter: blur(16px); transform: scale(0.86); }
+  to { opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes morph-away {
+  to { opacity: 0; filter: blur(16px); transform: scale(1.12); }
+}
+@utility animate-morph-in {
+  animation: morph-in 650ms ease-out both;
+}
+@utility animate-morph-away {
+  animation: morph-away 650ms ease-in forwards;
+}
+
+/* Glowing icons (app/components/glow-icons.tsx): the line glows in its own color, with a
+   soft halo behind. The glow follows the icon's color, so no new colors are needed. */
+.glow-line {
+  filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 10px currentColor);
+}
+.glow-halo {
+  background: radial-gradient(circle, currentColor 0%, transparent 65%);
+  opacity: 0.22;
+  animation: breathe 2400ms ease-in-out infinite;
+}
+.glow-draw {
+  stroke-dasharray: 1;
+  animation: draw 900ms ease-in-out both;
+}
+@keyframes breathe {
+  0%, 100% { opacity: 0.16; transform: scale(0.9); }
+  50% { opacity: 0.3; transform: scale(1.08); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-halo,
+  .glow-draw,
+  .animate-morph-in,
+  .animate-morph-away {
+    animation: none;
   }
 }
 
