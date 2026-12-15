@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import { makeProfilePass, readProfilePass, PROFILE_PASS_DAYS } from "./profile-pass";
 import { isProfileColor, type ProfileColor } from "./profile-rules";
+import { isPersonaKey, type PersonaKey } from "./personas";
 import { supabaseServer } from "./supabase/server";
 import { supabasePublicKey, supabaseUrl } from "./supabase/env";
 
@@ -65,6 +66,7 @@ export type Profile = {
   color: ProfileColor;
   photoUrl: string | null;
   playerId: string | null;
+  persona: PersonaKey | null;
 };
 
 /** The public web address of a profile photo. */
@@ -89,6 +91,7 @@ export async function currentProfile(): Promise<{ userId: string; profile: Profi
       color: isProfileColor(data.color) ? data.color : "teal",
       photoUrl: photoUrl(data.photo_path),
       playerId: data.player_id,
+      persona: isPersonaKey(data.persona) ? data.persona : null,
     },
   };
 }

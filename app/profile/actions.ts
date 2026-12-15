@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { supabaseServer } from "@/lib/supabase/server";
 import { authClient, forgetSignedIn, linkSignedInPlayer, saveSignedIn, signedInUserId } from "@/lib/profile-session";
 import { checkProfile, cleanCode, cleanEmail } from "@/lib/profile-rules";
+import { isPersonaKey } from "@/lib/personas";
 
 // Sign in with an email (a code or a link in it), the Profile form, the photo and Sign out.
 
@@ -152,4 +153,18 @@ export async function unlinkPlayer(): Promise<void> {
   if (!userId) return;
   await supabaseServer().from("profiles").update({ player_id: null, updated_at: new Date().toISOString() }).eq("id", userId);
   refresh();
+}
+
+/** Picks (or clears, with null) your persona. */
+export async function savePersona(persona: string | null): Promise<Result> {
+  const userId = await signedInUserId();
+  if (!userId) return { ok: false, message: "You're signed out. Sign in again." };
+  if (persona !== null && !isPersonaKey(persona)) return { ok: false, message: "Pick one of the personas." };
+  const { error } = await supabaseServer()
+    .from("profiles")
+    .update({ persona, updated_at: new Date().toISOString() })
+    .eq("id", userId);
+  if (error) return { ok: false, message: OFFLINE };
+  refresh();
+  return { ok: true, message: persona ? "Persona saved. It joins your next round with you." : "Persona cleared." };
 }

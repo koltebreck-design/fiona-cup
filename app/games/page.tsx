@@ -4,6 +4,7 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
 import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { loadRoundPersonas } from "@/lib/data/personas";
 import { GamesView } from "./games-view";
 
 export default function GamesPage() {
@@ -40,6 +41,7 @@ async function Games() {
   const { event, roster, closestToPin } = loaded.data;
   const board = boardData(loaded.data);
   const teams = new Map(roster.map((p) => [p.playerId, p.nassauTeam]));
+  const personas = await loadRoundPersonas(roster.map((p) => p.playerId));
   return (
     <>
       <PageTitle title="Side games" caption={`${roundTitle(event)} · ${event.course_name}`} />
@@ -50,6 +52,7 @@ async function Games() {
         scores={board.scores}
         beerPutts={board.beerPutts}
         closest={closestToPin.map((c) => ({ hole: c.hole_number, playerId: c.player_id, distance: c.distance }))}
+        personas={personas}
         on={{
           skins: event.skins_on,
           closest: event.closest_to_pin_on,

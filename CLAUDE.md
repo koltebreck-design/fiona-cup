@@ -147,6 +147,12 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`lib/history.ts`, `lib/data/history.ts`). `Avatar` (`app/components/avatar.tsx`) is the round
   picture with a ring in the person's color; `ProfileChip` shows it in the header and on Home.
   Tested in `tests/profile.test.ts` and `tests/history.test.ts`.
+- Personas (`lib/personas.ts`, tested in `tests/personas.test.ts`): nine playing personalities a
+  player picks on their profile (`PersonaPicker` in `app/profile/persona-picker.tsx`, `savePersona`;
+  `profiles.persona`). Each brings a mini-challenge to every round they join, listed under "Persona
+  challenges" on the Games screen (`loadRoundPersonas` in `lib/data/personas.ts`). `personaStatus()`
+  tracks Grinder, Grip It and Sip It, The Hall Pass, Long Ball's hole and the Chaos Agent's two bets
+  (steady per round and player) from the scores; the rest run on the honor system.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
   time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.
