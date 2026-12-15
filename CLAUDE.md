@@ -153,7 +153,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
 - Home: the logo, FIONA with GOLF under it (words, not a button), "Join a round" only while a round
-  is on that this phone hasn't joined, and a row of three line icons on round glass tiles (`glass-tile`: Scorecards, Hall, Share); the board,
+  is on that this phone hasn't joined, and a row of four line icons on round glass tiles (`glass-tile`: Scorecards, Hall, People, Share); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -172,6 +172,18 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`lib/history.ts`, `lib/data/history.ts`). `Avatar` (`app/components/avatar.tsx`) is the round
   picture with a ring in the person's color; `ProfileChip` shows it in the header and on Home.
   Tested in `tests/profile.test.ts` and `tests/history.test.ts`.
+- People and friends (`app/people/`): `/people` is the directory of everyone with a profile, with a
+  search box and Friends / Everyone (`directory.tsx`); `/people/<id>` is anyone's public profile
+  (`public-profile.tsx`: picture, name, nickname, index, color, Cup wins, Fiona years, best and
+  average 18, persona, friends, rounds; never the email). Adding a friend is one tap, no approval,
+  one-way (`friends` table, migration `20261225000000_friends.sql`; `addFriend` / `removeFriend` in
+  `app/people/actions.ts`). Your profile has a Friends card and "Find people"; Home has a People tile.
+  On Players, "Add friends" (`app/players/friend-picker.tsx`, `addFriendsToRound` in
+  `app/setup/actions.ts`) adds ticked friends with their name and index from their profile.
+  Math in `lib/people.ts` (search, friends not yet in the round, profile numbers), tested in
+  `tests/people.test.ts`; reads in `lib/data/people.ts`. The header and menu are wrapped in
+  `<Suspense>` in `app/layout.tsx` (fallbacks `SiteHeaderView`, `TabBarView`) because a page with an
+  id in its address only knows that address on request; keep `usePathname` out of `PlayButton`.
 - Personas (`lib/personas.ts`, tested in `tests/personas.test.ts`): nine playing personalities a
   player picks on their profile (`PersonaPicker` in `app/profile/persona-picker.tsx`, `savePersona`;
   `profiles.persona`). Each brings a mini-challenge to every round they join, listed under "Persona

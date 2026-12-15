@@ -5,9 +5,9 @@ import "./globals.css";
 import { Suspense } from "react";
 import { GrassTexture } from "./components/grass-texture";
 import { ProfileChip } from "./components/profile-chip";
-import { SiteHeader } from "./components/site-header";
+import { SiteHeader, SiteHeaderView } from "./components/site-header";
 import { Splash } from "./components/splash";
-import { TabBar, PlayButton } from "./components/tab-bar";
+import { TabBar, TabBarView, PlayButton } from "./components/tab-bar";
 import { PlayTarget } from "./components/play-target";
 
 // Titles, headings and player names
@@ -66,6 +66,16 @@ export const viewport: Viewport = {
 const rememberTheme = `try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}try{if(sessionStorage.getItem("fiona-splash")){document.documentElement.dataset.splash="seen"}else{sessionStorage.setItem("fiona-splash","1")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const profile = (
+    <Suspense fallback={null}>
+      <ProfileChip />
+    </Suspense>
+  );
+  const play = (
+    <Suspense fallback={<PlayButton href="/setup?new=1" />}>
+      <PlayTarget />
+    </Suspense>
+  );
   return (
     <html
       lang="en"
@@ -79,21 +89,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <GrassTexture />
         <Splash />
-        <SiteHeader
-          profile={
-            <Suspense fallback={null}>
-              <ProfileChip />
-            </Suspense>
-          }
-        />
+        {/* The header and menu read the page's address. On a page whose address is only known
+            on request (like /people/<id>) that waits, so the plain header and menu show first. */}
+        <Suspense fallback={<SiteHeaderView profile={profile} />}>
+          <SiteHeader profile={profile} />
+        </Suspense>
         {children}
-        <TabBar
-          play={
-            <Suspense fallback={<PlayButton href="/setup?new=1" />}>
-              <PlayTarget />
-            </Suspense>
-          }
-        />
+        <Suspense fallback={<TabBarView play={play} pathname="" />}>
+          <TabBar play={play} />
+        </Suspense>
       </body>
     </html>
   );

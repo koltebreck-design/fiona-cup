@@ -297,6 +297,10 @@ summary::-webkit-details-marker {
   backdrop-filter: blur(16px) saturate(1.5);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
 }
+/* On Home (inside the glass menu) the Play circle floats like the other Home shapes. */
+.glass-bar .play-disc {
+  filter: drop-shadow(var(--float-text));
+}
 .float-logo {
   filter: drop-shadow(var(--float-logo));
 }

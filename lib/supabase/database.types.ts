@@ -150,6 +150,8 @@ export type Database = {
         },
         "event_id" | "moment_key" | "player_id" | "emoji"
       >;
+      /** Friends lists: profile_id added friend_id (one-way, one tap). */
+      friends: Table<{ profile_id: string; friend_id: string; created_at: string }, "profile_id" | "friend_id">;
       /** Courses kept from GolfCourseAPI. Server only: phones can't read it. */
       courses: Table<
         {
