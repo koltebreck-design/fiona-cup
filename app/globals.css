@@ -272,19 +272,6 @@ summary::-webkit-details-marker {
     linear-gradient(160deg, var(--line-strong), var(--line) 55%, var(--surface-sunken));
   box-shadow: var(--logo-button-shadow), inset 0 1px 0 color-mix(in srgb, var(--ink) 26%, transparent);
 }
-/* See-through glass: Home's round tiles (Scorecards, Hall, People, Share), and the menu tile on
-   every screen, which is almost clear with a bright top edge. Both blur what's behind them. */
-.glass-tile {
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--ink) 22%, transparent) 0%,
-    color-mix(in srgb, var(--ink) 6%, transparent) 48%,
-    color-mix(in srgb, var(--ink) 4%, transparent) 100%
-  );
-  border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 45%, transparent), var(--glass-shadow);
-  backdrop-filter: blur(14px) saturate(1.4);
-}
 /* Every tile in the app (cards, rows, secondary buttons): clear glass, barely tinted, with a
    bright top edge, blurring the grass behind it. Light mode tints it white so it stays bright.
    Not for anything with the Fiona glow (that keeps its solid ground and shadow), the QR code
@@ -302,6 +289,29 @@ html[data-theme="light"] .glass {
     inset 0 1px 0 var(--surface-raised),
     inset 0 -10px 18px color-mix(in srgb, var(--surface-raised) 46%, transparent);
 }
+/* Home's round tiles: the clear glass above plus a soft shine across the top. */
+.glass-shine {
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 8%, color-mix(in srgb, var(--ink) 30%, transparent), transparent 70%),
+    color-mix(in srgb, var(--ink) 6%, transparent);
+}
+html[data-theme="light"] .glass-shine {
+  background:
+    radial-gradient(ellipse 75% 45% at 50% 8%, var(--surface-raised), transparent 70%),
+    color-mix(in srgb, var(--surface-raised) 54%, transparent);
+}
+/* Their icons' aqua gradient: mint to sky. In light mode it starts from the darker teal so
+   the lines still stand out on white. */
+.aqua-from {
+  stop-color: var(--skins);
+}
+.aqua-to {
+  stop-color: var(--pin);
+}
+html[data-theme="light"] .aqua-from {
+  stop-color: var(--accent-ink);
+}
+/* The menu tile on every screen: almost clear, with a bright top edge, blurring what's behind. */
 .glass-bar {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   border-color: color-mix(in srgb, var(--ink) 22%, transparent);
