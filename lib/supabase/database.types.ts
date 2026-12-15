@@ -49,6 +49,8 @@ export type Database = {
           snake_on: boolean;
           nassau_on: boolean;
           beer_putt_on: boolean;
+          /** The signed-in person who set the round up, if any. */
+          created_by: string | null;
           created_at: string;
           updated_at: string;
         },

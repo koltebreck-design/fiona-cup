@@ -77,6 +77,11 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `app/setup/actions.ts`: the server actions that save Setup and Players (`saveSideGames` for the side-game step). Anyone with the app
   can set up a round, add players and finish or reopen a round, so the group runs it without
   the organizer. Only `clearScores` (wipe every score) starts with `requireAdmin()`.
+- Deleting a round (`deleteRound`, the "Delete this round" card in Settings, `app/setup/delete-round.tsx`):
+  only while it's getting ready or in progress, and only by whoever started it: the phone that set it
+  up (a signed "starter pass" cookie, `lib/starter-pass.ts`, `lib/starter-session.ts`), the signed-in
+  person who set it up (`events.created_by`), or an admin (`canDeleteRound`, tested in
+  `tests/starter-pass.test.ts`). Everything in the round goes with it; names only in that round go too.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
   Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
 - `lib/side-games.ts`: Skins, Snake and Nassau math (tested in `tests/side-games.test.ts`).
