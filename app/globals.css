@@ -243,6 +243,17 @@ summary::-webkit-details-marker {
 @keyframes splash-exit {
   to { opacity: 0; filter: blur(14px); transform: scale(1.15); visibility: hidden; }
 }
+/* Home's main action: a short pink line under the words, fading out at both ends. */
+.hero-line {
+  width: 64px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-neon), transparent);
+}
+/* The grass behind Home (app/components/grass-texture.tsx): light, the same everywhere. */
+.home-grass {
+  opacity: 0.1;
+}
 html[data-splash="seen"] .splash {
   display: none;
 }

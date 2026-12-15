@@ -52,7 +52,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
 - `app/components/`: the header (hidden on Home, which has its own big logo and theme switch),
-  bottom tab bar, logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
+  bottom tab bar (`tab-bar.tsx`, a floating round-ended tile), the grass behind Home
+  (`grass-texture.tsx`, `go` green at 10%, whole screen), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
@@ -79,8 +80,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   putter's putts on that hole (2 or fewer is made, `resolveBeerPutts()`), never from a button. Also `barTabIds()`, whoever
   owes the most beers (the BAR TAB tag, shown only when Beer Putt is on). Tested in
   `tests/beer-bank.test.ts`.
-- `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard and
-  Home's "Right now" card. Supabase Realtime pings the phone when a score changes
+- `app/components/use-live-scores.ts` and `live-board.tsx`: the live leaderboard. Supabase Realtime pings the phone when a score changes
   (migration `20261216000000_live_scores.sql`), with a 30-second check as a backup.
 - `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
@@ -158,8 +158,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Palette A, "Blackout":** a near-black ground (`#111111`, the same as the logo's), with
   white as the main color (`primary`): the one primary button per screen and the active
   state, such as the selected tab.
-- **Pink (neon) is used in only two places:** the logo, and the Fiona spot (Fiona's keeper
-  and whoever is in Fiona position). Only the Fiona spot gets the glow (`shadow-glow`).
+- **Pink (neon) is used in only three places:** the logo, the Fiona spot (Fiona's keeper
+  and whoever is in Fiona position), and the short line under Home's main action (`.hero-line`,
+  a gradient that fades out at both ends, no glow). Only the Fiona spot gets the glow (`shadow-glow`).
   The one other glow: the neon `GlowIcon`s in the splash and the wrap-up, which glow in
   their own tag color.
 - **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
@@ -171,7 +172,8 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots and score circles.
-- **No pill shapes. No drop shadows.**
+- **No pill shapes. No drop shadows.** One exception: the bottom menu tile has round ends
+  (`rounded-full`), with a white circle behind the current page's icon.
 - **Tap targets are at least 56px** (`min-h-tap`), and **72px for the score +
   and - buttons** (`h-tap-big w-tap-big`).
 - **Leaderboard tags each have their own color**, so a glance tells them apart:

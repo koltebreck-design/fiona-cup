@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import type { BeerPuttRow } from "@/lib/data/beer-putts";
 import type { Hole } from "@/lib/scoring";
 import { rowTags, type TagGames } from "@/lib/side-game-tags";
@@ -108,36 +107,6 @@ export function LiveBoard(props: LiveBoardProps & { feed: { reactions: ReactionR
             },
           ]}
         />
-      )}
-    </>
-  );
-}
-
-/** Home's "Right now" card: the leader and, in a Fiona Cup, whoever is in the Fiona spot. */
-export function LiveSummary(props: LiveBoardProps) {
-  const { board, tags, state } = useLiveBoard(props);
-  const leader = board.rows.find((r) => r.player.id === board.leaderId);
-  const fiona = board.rows.find((r) => r.player.id === board.fionaId);
-  const second = !fiona ? board.rows.find((r) => r.thru > 0 && r.player.id !== board.leaderId) : undefined;
-  return (
-    <>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <h2 className="heading">Right now</h2>
-        <span className="flex items-center gap-2">
-          <LiveBadge state={state} />
-          <Link href="/leaderboard" className="flex min-h-tap items-center px-2 label text-accent-ink">
-            Full board
-          </Link>
-        </span>
-      </div>
-      {!leader ? (
-        <p className="caption text-ink-muted">No scores yet. The board fills in as each foursome saves a hole.</p>
-      ) : (
-        <ol className="flex flex-col gap-2">
-          <StandingRow row={leader} position={leader.position} tags={tags.get(leader.player.id) ?? []} />
-          {fiona && <StandingRow row={fiona} position={fiona.position} tags={tags.get(fiona.player.id) ?? []} />}
-          {second && <StandingRow row={second} position={second.position} tags={tags.get(second.player.id) ?? []} />}
-        </ol>
       )}
     </>
   );

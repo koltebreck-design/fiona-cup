@@ -10,26 +10,34 @@ const TABS = [
   { href: "/games", label: "Games", icon: "M12 3v18M5 7h14M7 7l-3 7a3 3 0 0 0 6 0zM17 7l-3 7a3 3 0 0 0 6 0z" },
 ];
 
-// Bottom navigation. The current tab is pink (active state) with a bar on top and bold text.
+// Bottom navigation: one tile with round ends that floats above the bottom of the screen.
+// The page you're on gets a white circle behind its icon (dark icon inside) and a bold
+// white label; the others stay grey. Shape and word, not just color.
 export function TabBar() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="sticky bottom-0 z-10 border-t border-line bg-surface">
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+    <nav aria-label="Main" className="sticky bottom-0 z-10 px-4 pb-4">
+      <ul className="mx-auto flex max-w-xl gap-1 rounded-full border border-line bg-surface-raised px-3 py-2">
         {TABS.map((t) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           return (
-            <li key={t.href}>
+            <li key={t.href} className="flex-1">
               <Link
                 href={t.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-tap flex-col items-center justify-center gap-1 border-t-accent-line pt-2 pb-2 caption ${
-                  active ? "border-primary font-bold text-primary-ink" : "border-transparent text-ink-muted"
+                className={`flex min-h-tap flex-col items-center justify-center caption ${
+                  active ? "font-bold text-ink" : "text-ink-muted"
                 }`}
               >
-                <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
-                  <path d={t.icon} />
-                </svg>
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-full ${
+                    active ? "bg-primary text-on-primary" : ""
+                  }`}
+                >
+                  <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+                    <path d={t.icon} />
+                  </svg>
+                </span>
                 {t.label}
               </Link>
             </li>

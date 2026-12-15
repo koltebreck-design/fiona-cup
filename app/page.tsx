@@ -2,11 +2,10 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LogoMark } from "./components/logo-badge";
-import { LiveSummary } from "./components/live-board";
 import { ThemeToggle } from "./components/theme-toggle";
-import { Card } from "./components/ui/card";
+import { GrassTexture } from "./components/grass-texture";
 import { Page } from "./components/ui/page-shell";
-import { boardData, loadCurrentEvent } from "@/lib/data/event";
+import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
 const MORE = [
@@ -22,6 +21,7 @@ const MORE = [
 export default function Home() {
   return (
     <Page>
+      <GrassTexture />
       <div className="-mb-6 flex justify-end">
         <ThemeToggle />
       </div>
@@ -56,11 +56,9 @@ export default function Home() {
 function Hero({
   detail,
   action,
-  after,
 }: {
   detail?: string;
   action?: ReactNode;
-  after?: ReactNode;
 }) {
   return (
     <>
@@ -70,7 +68,6 @@ function Hero({
         {detail && <p className="body text-ink-muted">{detail}</p>}
       </section>
       {action}
-      {after}
     </>
   );
 }
@@ -82,7 +79,7 @@ async function RoundHero() {
     return (
       <Hero
         detail={loaded.state === "empty" ? "No round set up yet." : loaded.reason}
-        action={loaded.state === "empty" ? <HeroAction href="/setup">New round</HeroAction> : undefined}
+        action={loaded.state === "empty" ? <HeroAction href="/setup" plus>Golf</HeroAction> : undefined}
       />
     );
   }
@@ -94,29 +91,34 @@ async function RoundHero() {
         // Once a round is finished, Home starts the next one (anyone can). While one is on,
         // it takes you to your card instead, so nobody replaces a live round by accident.
         event.status === "final" ? (
-          <HeroAction href="/setup?new=1">New round</HeroAction>
+          <HeroAction href="/setup?new=1" plus label="Golf: start a new round">Golf</HeroAction>
         ) : (
           <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join the round"}</HeroAction>
         )
-      }
-      after={
-        <Card>
-          <LiveSummary {...boardData(loaded.data)} />
-        </Card>
       }
     />
   );
 }
 
 /**
- * Home's main action, drawn like the wordmark: thin spaced capitals with a short line
- * under them, and no box. It belongs with the flamingo and FIONA above it.
+ * Home's main action, drawn like the wordmark: thin spaced capitals over a short pink line
+ * that fades out at both ends, and no box. To start a round it reads GOLF with a small
+ * plus in a circle beside it.
  */
-function HeroAction({ href, children }: { href: string; children: ReactNode }) {
+function HeroAction({ href, children, plus = false, label }: { href: string; children: ReactNode; plus?: boolean; label?: string }) {
   return (
-    <Link href={href} className="mx-auto flex min-h-tap flex-col items-center justify-center gap-2 px-6 text-ink">
-      <span className="wordmark">{children}</span>
-      <span aria-hidden className="w-12 border-t border-ink" />
+    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap items-center justify-center gap-3 px-6 text-ink">
+      <span className="flex flex-col items-center gap-2">
+        <span className="wordmark">{children}</span>
+        <span aria-hidden className="hero-line" />
+      </span>
+      {plus && (
+        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full border border-ink">
+          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
+            <path d="M6 1v10M1 6h10" />
+          </svg>
+        </span>
+      )}
     </Link>
   );
 }
