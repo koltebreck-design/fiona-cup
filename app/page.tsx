@@ -1,11 +1,8 @@
 import Link from "next/link";
-import { Suspense, type ReactNode } from "react";
-import { cookies } from "next/headers";
+import { Suspense } from "react";
 import { LogoMark } from "./components/logo-badge";
 import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
-import { loadCurrentEvent } from "@/lib/data/event";
-import { joinedPlayer } from "@/lib/player-session";
 
 // The row under GOLF: three line icons with a short word, no boxes. `aria` is the full name
 // a screen reader says. Icons are 24-unit line drawings in the teal accent.
@@ -25,9 +22,7 @@ export default function Home() {
           <ProfileChip />
         </Suspense>
       </div>
-      <Suspense fallback={<Hero />}>
-        <RoundHero />
-      </Suspense>
+      <Hero />
 
       {/* Centered in the space between GOLF and the menu. */}
       <div className="flex flex-1 flex-col justify-center">
@@ -68,38 +63,16 @@ export default function Home() {
 /**
  * The top of Home: the flamingo on the app background, then the thin wordmark:
  * FIONA in big thin capitals with GOLF under it (words, not a button).
+ * Home shows no other words or buttons: joining a round lives on Score and Board.
  */
-function Hero({ action }: { action?: ReactNode }) {
+function Hero() {
   return (
-    <>
-      <section className="flex flex-col items-center gap-4 text-center">
-        <LogoMark size={176} className="float-logo" />
-        <h1 className="flex flex-col items-center gap-2">
-          <span className="wordmark-xl float-text">Fiona</span>
-          <span className="wordmark float-text">Golf</span>
-        </h1>
-      </section>
-      {action}
-    </>
-  );
-}
-
-// Home never repeats a button the menu already has: Play starts a round or opens your card.
-// The one action here is joining a round that's on, which Play can't do.
-async function RoundHero() {
-  await cookies(); // read on every visit
-  const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
-  if (loaded.state !== "ready") return <Hero />;
-  const { event } = loaded.data;
-  const joined = me?.eventId === event.id;
-  return <Hero action={event.status !== "final" && !joined ? <HeroAction href="/join">Join a round</HeroAction> : undefined} />;
-}
-
-/** Home's main action, drawn like the wordmark: thin spaced capitals, no box and no line. */
-function HeroAction({ href, children, label }: { href: string; children: ReactNode; label?: string }) {
-  return (
-    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap flex-col items-center justify-center px-6 text-ink">
-      <span className="wordmark float-text">{children}</span>
-    </Link>
+    <section className="flex flex-col items-center gap-4 text-center">
+      <LogoMark size={176} className="float-logo" />
+      <h1 className="flex flex-col items-center gap-2">
+        <span className="wordmark-xl float-text">Fiona</span>
+        <span className="wordmark float-text">Golf</span>
+      </h1>
+    </section>
   );
 }
