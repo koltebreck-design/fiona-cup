@@ -92,7 +92,7 @@ async function SettingsBody() {
         <SettingsRow href="/players" title="Players and handicaps" detail={rosterSummary(roster.map((p) => p.foursome))} />
         <SettingsRow href="/setup/games" title="Side games" detail={games.length > 0 ? games.join(", ") : "None switched on"} />
         {code && (
-          <div className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-3">
+          <div className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line glass px-4 py-3">
             <span className="flex flex-col">
               <span className="body font-bold">Round code</span>
               <span className="caption text-ink-muted">Friends type it on Join</span>
@@ -128,7 +128,7 @@ async function SettingsBody() {
 
 function SettingsRow({ href, title, detail }: { href: string; title: string; detail: string }) {
   return (
-    <Link href={href} className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-3">
+    <Link href={href} className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line glass px-4 py-3">
       <span className="flex min-w-0 flex-col">
         <span className="body font-bold">{title}</span>
         <span className="caption text-ink-muted">{detail}</span>

@@ -246,9 +246,14 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots, score circles, profile pictures and the menu's Play button.
+- **Tiles are clear glass.** Cards, rows and secondary buttons use the `glass` class (in
+  `app/globals.css`: barely tinted, a bright top edge, blurring the grass behind; white-tinted in
+  light mode), not `bg-surface-raised`. The menu is `glass-bar` on every screen (it floats only on
+  Home, `home-float`). Keep solid `bg-surface-raised` only for: the Fiona-glow tiles, the selected
+  tab, the QR card on Share, the scorecard grid (its frozen name column must hide what scrolls
+  under it) and the wrap-up. Write `backdrop-filter` without the `-webkit-` copy: the build adds it.
 - **No pill shapes. No drop shadows.** Exceptions: the header's flamingo button (`.logo-button`);
-  on Home, the glass tiles (`glass-tile`, shadow `--glass-shadow`) and the clear-glass menu tile
-  (`glass-bar`; on other screens the menu stays solid `bg-surface-raised`);
+  on Home, the round glass tiles (`glass-tile`, shadow `--glass-shadow`) and the menu's float;
   the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
   button in the middle; and on Home only,

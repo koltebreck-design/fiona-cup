@@ -10,7 +10,7 @@ export function RoundRow({ round: r, highlight = false }: { round: HistoryRound;
   return (
     <Link
       href={`/results?round=${r.eventId}`}
-      className={`flex min-h-tap items-center justify-between gap-3 rounded-control border bg-surface-raised px-4 py-2 ${
+      className={`flex min-h-tap items-center justify-between gap-3 rounded-control border glass px-4 py-2 ${
         highlight ? "border-accent-line border-accent" : "border-line"
       }`}
     >

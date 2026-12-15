@@ -21,7 +21,7 @@ const RIGHT = [
 // Score, Board, then the big teal Play button in the middle (it rises above the tile), then
 // Games and Settings. The page you're on gets a white circle behind its icon and a bold
 // white label; the others stay grey. Shape and word, not just color. No Home tab: the
-// logo at the top of every screen takes you home. On Home it's clear glass over the grass.
+// logo at the top of every screen takes you home. It's clear glass, like every tile.
 // `play` is the Play button, drawn by the server (PlayTarget) because where it goes
 // depends on whether you're in a round.
 export function TabBar({ play }: { play: ReactNode }) {
@@ -33,12 +33,10 @@ export function TabBar({ play }: { play: ReactNode }) {
  * whose address is only known on request (like /people/<id>) loads, then TabBar takes over.
  */
 export function TabBarView({ play, pathname }: { play: ReactNode; pathname: string }) {
-  // On Home the tile is clear glass over the grass; elsewhere it's the solid raised gray.
-  const look = pathname === "/" ? "glass-bar" : "border-line bg-surface-raised";
   return (
     <nav aria-label="Main" className="sticky bottom-0 z-10 px-4 pb-4">
       <ul
-        className={`mx-auto flex max-w-xl items-center gap-1 rounded-full border px-3 py-2 ${look}`}
+        className={`mx-auto flex max-w-xl items-center gap-1 rounded-full border px-3 py-2 glass-bar ${pathname === "/" ? "home-float" : ""}`}
       >
         {LEFT.map((t) => (
           <Tab key={t.href} {...t} active={t.match.some((p) => pathname.startsWith(p))} />

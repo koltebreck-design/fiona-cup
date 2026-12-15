@@ -29,7 +29,7 @@ export function StandingRow({
 }) {
   const isFiona = tags.includes("fiona");
   const frame = `rounded-control border ${
-    isFiona ? "border-transparent bg-surface-raised shadow-glow" : "border-line bg-surface-raised"
+    isFiona ? "border-transparent bg-surface-raised shadow-glow" : "glass border-line"
   }`;
   const body = <RowBody row={row} position={position} tags={tags} final={final} />;
   if (!details) return <li className={`flex min-h-tap items-center gap-3 px-3 py-2 ${frame}`}>{body}</li>;

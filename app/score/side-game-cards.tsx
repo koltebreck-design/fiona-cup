@@ -35,7 +35,7 @@ function ChipPicker({ players, selected, onToggle }: { players: Person[]; select
             aria-pressed={on}
             onClick={() => onToggle(p.id)}
             className={`flex min-h-tap items-center gap-2 rounded-tag border px-3 body font-bold ${
-              on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface-raised text-ink"
+              on ? "border-accent bg-accent text-on-accent" : "border-line-strong glass text-ink"
             }`}
           >
             <span aria-hidden>{on ? "✓" : "+"}</span>

@@ -56,7 +56,7 @@ export function FriendButton({ personId, isFriend, compact = false }: { personId
           type="button"
           onClick={() => toggle(true)}
           disabled={pending}
-          className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong bg-surface-raised px-6 label text-ink disabled:opacity-50"
+          className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 label text-ink disabled:opacity-50"
         >
           <span aria-hidden>+</span> Add friend
         </button>

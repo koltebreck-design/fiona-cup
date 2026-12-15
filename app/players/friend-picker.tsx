@@ -69,7 +69,7 @@ export function FriendPicker({ eventId, friends, hasFriends }: { eventId: string
         type="button"
         onClick={add}
         disabled={pending || picked.length === 0}
-        className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong bg-surface-raised px-6 label text-ink disabled:opacity-50"
+        className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 label text-ink disabled:opacity-50"
       >
         {pending ? "Adding…" : picked.length === 0 ? "Tick friends to add" : `Add ${picked.length} friend${picked.length === 1 ? "" : "s"}`}
       </button>
