@@ -54,21 +54,14 @@ export default function Home() {
 
 /**
  * The top of Home: the flamingo on the app background, then the thin wordmark.
- * FIONA in big thin capitals. A line under it only when there is no round to show.
+ * FIONA in big thin capitals. Nothing else under it: GOLF comes next.
  */
-function Hero({
-  detail,
-  action,
-}: {
-  detail?: string;
-  action?: ReactNode;
-}) {
+function Hero({ action }: { action?: ReactNode }) {
   return (
     <>
       <section className="flex flex-col items-center gap-4 text-center">
         <LogoMark size={176} className="float-logo" />
         <h1 className="wordmark-xl float-text">Fiona</h1>
-        {detail && <p className="body text-ink-muted">{detail}</p>}
       </section>
       {action}
     </>
@@ -80,10 +73,7 @@ async function RoundHero() {
   const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
   if (loaded.state !== "ready") {
     return (
-      <Hero
-        detail={loaded.state === "empty" ? "No round set up yet." : loaded.reason}
-        action={loaded.state === "empty" ? <HeroAction href="/setup" plus>Golf</HeroAction> : undefined}
-      />
+      <Hero action={loaded.state === "empty" ? <HeroAction href="/setup" plus>Golf</HeroAction> : undefined} />
     );
   }
   const { event } = loaded.data;
