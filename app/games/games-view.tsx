@@ -13,6 +13,9 @@ import type { BeerPuttRow } from "@/lib/data/beer-putts";
 import type { Hole } from "@/lib/scoring";
 import { matchStatus, nassau, skins, snake, type GamePlayer } from "@/lib/side-games";
 import type { BoardScore } from "@/lib/standings";
+import { Avatar } from "../components/avatar";
+import { PERSONAS, personaStatus } from "@/lib/personas";
+import type { RoundPersona } from "@/lib/data/personas";
 
 export type GamesViewProps = {
   eventId: string;
@@ -23,6 +26,8 @@ export type GamesViewProps = {
   /** Hole number → who is closest (par 3s only). */
   closest: Array<{ hole: number; playerId: string | null; distance: string | null }>;
   on: { skins: boolean; closest: boolean; snake: boolean; nassau: boolean; beer: boolean };
+  /** Players in this round with a persona on their profile. */
+  personas: RoundPersona[];
 };
 
 const rowClass = "flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2";
@@ -50,12 +55,16 @@ export function GamesView(props: GamesViewProps) {
     props.on.nassau && { id: "nassau", label: "Nassau", content: <NassauPanel {...props} scores={scores} /> },
   ].filter((t) => t !== false);
 
+  const personas = props.personas.length > 0 && <PersonasPanel {...props} scores={scores} />;
   if (tabs.length === 0) {
     return (
-      <Card>
-        <CardTitle>No side games this round</CardTitle>
-        <p className="caption text-ink-muted">Anyone can switch them on in Settings, under Side games.</p>
-      </Card>
+      <>
+        {personas}
+        <Card>
+          <CardTitle>No side games this round</CardTitle>
+          <p className="caption text-ink-muted">Anyone can switch them on in Settings, under Side games.</p>
+        </Card>
+      </>
     );
   }
   return (
@@ -64,6 +73,7 @@ export function GamesView(props: GamesViewProps) {
         <LiveBadge state={state} />
       </div>
       <Tabs tabs={tabs} />
+      {personas}
     </>
   );
 }
@@ -284,5 +294,43 @@ function NassauPanel({ holes, players, scores }: GamesViewProps & { scores: Para
         </Card>
       ))}
     </div>
+  );
+}
+
+/** "In today's round": each player's persona challenge, with how it stands where the scores can tell. */
+function PersonasPanel({ eventId, holes, players, scores, personas }: GamesViewProps) {
+  const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
+  const playerIds = players.map((p) => p.id);
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionLabel>Persona challenges</SectionLabel>
+      <ul className="flex flex-col gap-2">
+        {personas.map((p) => {
+          const persona = PERSONAS[p.persona];
+          const status = personaStatus(p.persona, { eventId, playerId: p.playerId, holes, scores, playerIds, names });
+          return (
+            <li key={p.playerId} className="flex gap-3 rounded-control border border-line bg-surface-raised px-4 py-3">
+              <Avatar name={p.displayName} photoUrl={p.photoUrl} color={p.color} size={48} decorative />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex flex-wrap items-center gap-x-2">
+                  <span className="body font-bold">{names[p.playerId] ?? p.displayName}</span>
+                  <span className="caption font-bold text-accent-ink">
+                    <span aria-hidden>{persona.icon}</span> {persona.name}
+                  </span>
+                </span>
+                <span className="caption text-ink">{persona.rule}</span>
+                {status && (
+                  <span
+                    className={`caption whitespace-pre-line ${status.tone === "go" ? "text-go" : status.tone === "danger" ? "text-danger" : "text-ink-muted"}`}
+                  >
+                    {status.text}
+                  </span>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

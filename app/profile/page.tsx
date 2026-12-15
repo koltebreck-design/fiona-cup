@@ -11,8 +11,10 @@ import { roundTitle } from "@/lib/data/event";
 import { formatDay, type HistoryRound } from "@/lib/history";
 import { currentProfile, type Profile } from "@/lib/profile-session";
 import { COLOR_NAMES, formatIndex } from "@/lib/profile-rules";
+import { PERSONAS } from "@/lib/personas";
 import { formatToPar } from "@/lib/scoring";
 import { ClaimPlayer } from "./claim-player";
+import { PersonaPicker } from "./persona-picker";
 import { PhotoPicker } from "./photo-picker";
 import { ProfileForm } from "./profile-form";
 import { SignInForm } from "./sign-in-form";
@@ -79,6 +81,15 @@ async function ProfileBody() {
       )}
 
       <Card>
+        <CardTitle>Your persona</CardTitle>
+        <p className="caption mb-4 text-ink-muted">
+          Who are you on the course? Your persona brings its own mini-challenge to every round you join, and the whole
+          group sees it on the Games screen.
+        </p>
+        <PersonaPicker current={p.persona} />
+      </Card>
+
+      <Card>
         <CardTitle>Photo</CardTitle>
         <PhotoPicker hasPhoto={p.photoUrl !== null} />
       </Card>
@@ -140,6 +151,11 @@ function ProfileHeader({ profile: p, rounds }: { profile: Profile; rounds: numbe
       <div className="flex min-w-0 flex-col gap-1">
         <h1 className="title break-words">{p.displayName}</h1>
         {p.nickname && <p className="body text-ink-muted">“{p.nickname}”</p>}
+        {p.persona && (
+          <p className="caption font-bold text-accent-ink">
+            <span aria-hidden>{PERSONAS[p.persona].icon}</span> {PERSONAS[p.persona].name}
+          </p>
+        )}
         <dl className="flex flex-wrap gap-x-4 gap-y-1 caption text-ink-muted">
           <div className="flex gap-1">
             <dt>Index</dt>

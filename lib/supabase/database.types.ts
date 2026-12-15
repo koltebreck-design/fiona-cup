@@ -26,6 +26,8 @@ export type Database = {
           color: string;
           photo_path: string | null;
           player_id: string | null;
+          /** A key from lib/personas.ts, or null. */
+          persona: string | null;
           created_at: string;
           updated_at: string;
         },
