@@ -7,6 +7,8 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Choice, Field, FormMessage } from "../components/ui/field";
 import { Switch } from "../components/ui/switch";
 import { checkStrokeIndexes } from "@/lib/setup-rules";
+import type { CourseHit } from "@/lib/course-data";
+import { CoursePicker } from "./course-picker";
 import { saveEvent, type ActionState } from "./actions";
 
 export type EventFormValues = {
@@ -33,7 +35,18 @@ const SIDE_GAME_KEYS = ["skinsOn", "closestToPinOn", "snakeOn", "nassauOn", "bee
 /** The last round's players, offered when starting a new round. */
 export type CopyFrom = { eventId: string; count: number; label: string };
 
-export function EventForm({ initial, copyFrom }: { initial: EventFormValues; copyFrom: CopyFrom | null }) {
+/** The course picker: whether search is switched on, and the courses picked before. */
+export type CourseSearch = { ready: boolean; recent: CourseHit[] };
+
+export function EventForm({
+  initial,
+  copyFrom,
+  courseSearch,
+}: {
+  initial: EventFormValues;
+  copyFrom: CopyFrom | null;
+  courseSearch: CourseSearch;
+}) {
   const router = useRouter();
   const isNew = initial.eventId === null;
   const [v, setV] = useState(initial);
@@ -105,6 +118,7 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
 
       <Card>
         <CardTitle>Course</CardTitle>
+        <CoursePicker ready={courseSearch.ready} recent={courseSearch.recent} onFill={(fill) => setV((s) => ({ ...s, ...fill }))} />
         <div className="grid grid-cols-2 gap-3">
           <Field className="col-span-2" label="Course" name="courseName" value={v.courseName} onChange={(e) => set("courseName", e.target.value)} error={err.courseName} />
           <Field label="Tees" name="tees" value={v.tees} onChange={(e) => set("tees", e.target.value)} error={err.tees} placeholder="White" />
@@ -116,7 +130,7 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
           <Field label="Course rating" name="courseRating" inputMode="decimal" value={v.courseRating} onChange={(e) => set("courseRating", e.target.value)} error={err.courseRating} placeholder="70.4" />
           <Field label="Slope" name="slope" inputMode="numeric" value={v.slope} onChange={(e) => set("slope", e.target.value)} error={err.slope} placeholder="125" />
         </div>
-        <p className="caption mt-3 text-ink-muted">Rating and slope are printed on the scorecard, next to the tees.</p>
+        <p className="caption mt-3 text-ink-muted">Rating and slope are printed on the scorecard, next to the tees. You can change anything the search filled in.</p>
       </Card>
 
       <Card>

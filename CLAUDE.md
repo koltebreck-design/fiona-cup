@@ -77,6 +77,14 @@ The owner is the designer and a beginner. Claude writes all the code.
   the round"). Mid-round, the Settings button opens `app/settings/` (course, players, side games,
   round code, finish the round, start the next one, admin tools); the same three screens open
   from there without `?new=1`.
+- Course search on "Round and course" (`CoursePicker` in `app/setup/course-picker.tsx`, server
+  actions in `app/setup/course-actions.ts`): type a name, pick the course, then the tees, and the
+  course, tees, rating, slope and all 18 holes fill in (still editable). Data from GolfCourseAPI
+  (`lib/course-api.ts`; key in the `GOLF_COURSE_API_KEY` setting on Vercel, server only; free plan
+  35 lookups a day). Every picked course is kept in the `courses` table (server only, no read
+  policy, because GolfCourseAPI's terms don't let us offer the data to others) and listed under
+  "Played before". `lib/course-data.ts` turns their data into form values (tested in
+  `tests/course-data.test.ts`). Without the key the card says search isn't on and you type it in.
 - `app/setup/actions.ts`: the server actions that save Setup and Players (`saveSideGames` for the side-game step). Anyone with the app
   can set up a round, add players and finish or reopen a round, so the group runs it without
   the organizer. Only `clearScores` (wipe every score) starts with `requireAdmin()`.
@@ -177,7 +185,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   `event_secrets` (the round code). Every write goes through the server
   with `supabaseServer()` from `lib/supabase/server.ts`, after checking the code.
   New tables must enable row level security, add a read policy, and revoke
-  insert/update/delete from `anon` and `authenticated`.
+  insert/update/delete from `anon` and `authenticated`. The one exception is `courses`, which phones
+  can't read at all (see its migration).
 - `supabaseBrowser()` (`lib/supabase/browser.ts`) is read-only, for live updates.
 - New migrations reach the real database automatically: every production deploy
   on Vercel runs `scripts/vercel-build.sh`, which applies them before building. So a
