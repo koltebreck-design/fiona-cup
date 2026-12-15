@@ -100,7 +100,7 @@ async function SettingsBody() {
         <SettingsRow
           href="/setup?new=1"
           title="Start a new round"
-          detail={event.status === "live" ? "Finish this one first: a new round moves everyone over." : "Starts from this course. This round stays saved."}
+          detail={event.status === "live" ? "A separate round. This one stays on for everyone in it." : "Starts from this course. This round stays saved."}
         />
       </section>
       {mayDelete && (

@@ -2,10 +2,10 @@
 
 import { refresh } from "next/cache";
 import { isAdmin, requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
-import { boardData, loadCurrentEvent } from "@/lib/data/event";
+import { boardData, loadEventById } from "@/lib/data/event";
 import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
-import { saveJoinedPlayer } from "@/lib/player-session";
+import { forgetJoinedPlayer, saveJoinedPlayer } from "@/lib/player-session";
 import { linkSignedInPlayer, signedInUserId } from "@/lib/profile-session";
 import { canDeleteRound } from "@/lib/starter-pass";
 import { rememberStartedHere, roundsStartedHere } from "@/lib/starter-session";
@@ -83,7 +83,12 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     return fail(`Couldn't save the round (${saved.error?.message ?? "no reply"}).`);
   }
 
-  if (!eventId) await rememberStartedHere(event.id); // this phone may delete the round later
+  if (!eventId) {
+    // The new round becomes this phone's current round (and this phone may delete it later).
+    // Leaving any round it had joined; "Which one is you?" signs it into the new one.
+    await rememberStartedHere(event.id);
+    await forgetJoinedPlayer();
+  }
   const secrets = await db.from("event_secrets").upsert({ event_id: event.id, join_code: v.joinCode });
   if (secrets.error) return fail(`Couldn't save the round code (${secrets.error.message}).`);
 
@@ -309,8 +314,8 @@ export async function deleteRound(eventId: string): Promise<ActionState> {
 
 /** Locks the scores and puts up the results. In a Fiona Cup, the winner joins the Hall of Fame and Fiona's carrier the Hall of Shame. */
 export async function finishRound(eventId: string): Promise<ActionState> {
-  const loaded = await loadCurrentEvent();
-  if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("Only the current round can be finished. Reload Setup.");
+  const loaded = await loadEventById(eventId);
+  if (loaded.state !== "ready") return fail("Couldn't find this round. Reload Settings.");
   const { event } = loaded.data;
   if (event.status === "final") return done("This round is already finished.");
   const data = boardData(loaded.data);
@@ -382,8 +387,8 @@ export async function saveSideGames(eventId: string, games: SideGameFlags): Prom
 export async function startRound(eventId: string, games: SideGameFlags, playerId: string | null): Promise<ActionState> {
   const saved = await saveSideGames(eventId, games);
   if (!saved.ok || !playerId) return saved;
-  const loaded = await loadCurrentEvent();
-  if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("This isn't the current round any more.");
+  const loaded = await loadEventById(eventId);
+  if (loaded.state !== "ready" || loaded.data.event.status === "final") return fail("This round can't be started any more.");
   if (!loaded.data.roster.some((p) => p.playerId === playerId)) return fail("Pick your name from the list.");
   if (!(await saveJoinedPlayer({ eventId, playerId }))) return fail("Saved, but couldn't sign this phone in. Join with the round code instead.");
   await linkSignedInPlayer(playerId);

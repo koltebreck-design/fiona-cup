@@ -10,6 +10,7 @@ export function JoinForm() {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [players, setPlayers] = useState<JoinPlayer[] | null>(null);
+  const [title, setTitle] = useState<string | null>(null);
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [checking, startCheck] = useTransition();
@@ -24,7 +25,10 @@ export function JoinForm() {
     if (next.length === 4) {
       startCheck(async () => {
         const result = await enterCode(next);
-        if (result.ok) setPlayers(result.players);
+        if (result.ok) {
+          setPlayers(result.players);
+          setTitle(result.title);
+        }
         else setProblem(result.message);
       });
     }
@@ -65,9 +69,9 @@ export function JoinForm() {
           ) : problem ? (
             <span className="text-danger">✕ {problem}</span>
           ) : players ? (
-            <span className="text-go">✓ Code accepted</span>
+            <span className="text-go">✓ Code accepted: {title}</span>
           ) : (
-            "The organizer shares this 4-digit code."
+            "Whoever started the round shares this 4-digit code."
           )}
         </span>
       </label>

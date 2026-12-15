@@ -61,8 +61,11 @@ The owner is the designer and a beginner. Claude writes all the code.
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
   Both are covered by `npm test` (tests in `tests/`). Change the math only with a
   test that shows the new behaviour.
-- `lib/data/event.ts`: reads the current round (the one set up most recently) from the
-  database. A round is either the Fiona Cup (`kind = 'cup'`, one per year) or a regular
+- `lib/data/event.ts`: reads this phone's current round from the database. Each phone has its own
+  (`pickCurrentRound` in `lib/current-round.ts`, tested in `tests/current-round.test.ts`): the round
+  it joined while that's on, else the newest unfinished round it started (starter pass) or, signed
+  in, played in, else the newest of those; a phone with none sees the newest round. Join finds a
+  round by its code (`findRoundByCode`), and starting a new round moves only that phone to it. A round is either the Fiona Cup (`kind = 'cup'`, one per year) or a regular
   round (`'regular'`). Use `roundTitle()` for its name. Any number of foursomes, 4 players each.
 - `lib/score-rules.ts`: checks for saving scores (tested in `tests/score-rules.test.ts`).
 - `lib/player-pass.ts` and `lib/player-session.ts`: the signed "player pass" cookie a
