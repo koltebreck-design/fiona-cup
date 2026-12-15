@@ -3,7 +3,6 @@ import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LogoMark } from "./components/logo-badge";
 import { ThemeToggle } from "./components/theme-toggle";
-import { GrassTexture } from "./components/grass-texture";
 import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
 import { loadCurrentEvent } from "@/lib/data/event";
@@ -18,7 +17,6 @@ const MORE = [
 export default function Home() {
   return (
     <Page>
-      <GrassTexture />
       <div className="-mb-6 flex items-center justify-between">
         <Suspense fallback={<span />}>
           <ProfileChip />

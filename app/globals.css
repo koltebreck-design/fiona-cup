@@ -264,9 +264,9 @@ summary::-webkit-details-marker {
 .float-logo {
   filter: drop-shadow(var(--float-logo));
 }
-/* The grass behind Home (app/components/grass-texture.tsx): light, the same everywhere. */
+/* The grass behind every screen (app/components/grass-texture.tsx): light, the same everywhere. */
 .home-grass {
-  opacity: 0.1;
+  opacity: 0.14;
 }
 html[data-splash="seen"] .splash {
   display: none;
