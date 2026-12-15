@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   description: "Golf scoring for friends: the yearly Fiona Cup on December 27, and every round in between.",
   appleWebApp: {
     capable: true,
-    title: "Fiona Golf",
+    title: "FIONA", // the name under the icon on an iPhone home screen
     statusBarStyle: "black",
     // iPhone launch screens (public/splash/): the flamingo on the app background, so opening
     // the app from the home screen never flashes white. One image per iPhone screen size.
@@ -63,7 +63,9 @@ export const viewport: Viewport = {
 // Runs before the page paints: if this phone picked light mode last time,
 // switch to it right away so the screen never flashes dark first. Also shows the
 // splash screen only once per visit (sessionStorage is cleared when the app is closed).
-const rememberTheme = `try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}try{if(sessionStorage.getItem("fiona-splash")){document.documentElement.dataset.splash="seen"}else{sessionStorage.setItem("fiona-splash","1")}}catch(e){}`;
+// And keeps Android Chrome's install offer for the Install page's button (/install), which may
+// arrive before that page is ready; this also stops Chrome's own install bar popping up elsewhere.
+const rememberTheme = `window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__fionaInstall=e});try{if(localStorage.getItem("fiona-theme")==="light"){document.documentElement.dataset.theme="light"}}catch(e){}try{if(sessionStorage.getItem("fiona-splash")){document.documentElement.dataset.splash="seen"}else{sessionStorage.setItem("fiona-splash","1")}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   const profile = (

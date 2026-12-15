@@ -142,8 +142,15 @@ The owner is the designer and a beginner. Claude writes all the code.
   reduce motion. Keep new animations behind the same setting.
 - `lib/scorecard.ts`: one player's card hole by hole (Out, In, strokes, net). Tested in
   `tests/scorecard.test.ts`.
-- `app/share/` and `lib/qr.ts`: the Share screen, a QR code of the app's address
+- `app/share/` and `lib/qr.ts`: the Share screen, a QR code of the Install page's address
   (always dark on white so every camera reads it) plus Share and Copy link buttons.
+- `app/install/`: the Install page (`/install`), the link to text a friend. The phone decides what
+  shows (`installView()` in `lib/install.ts`, tested in `tests/install.test.ts`): Android gets one
+  "Install Fiona Golf" button (Chrome's own offer, caught early by the script in `app/layout.tsx`),
+  an iPhone gets today's four Safari steps (☰ by the address bar, Share, scroll to Add to Home
+  Screen, Add) one at a time with a small drawing of what to tap (Apple lets no website add itself), a link opened inside another app (Instagram, ...) says "Open this
+  in Safari first" with Copy link, a computer points to Share, and a phone that already has the
+  app goes straight to Home.
 - `lib/side-game-tags.ts`: which leaderboard tags each player gets (`rowTags()`): CUP, FIONA,
   BAR TAB, SKIN DEALER, SNIPER, SNAKEBIT, HUSTLER. Tested in `tests/side-game-tags.test.ts`.
 - `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
@@ -251,7 +258,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   Home, `home-float`). Keep solid `bg-surface-raised` only for: the Fiona-glow tiles, the selected
   tab, the QR card on Share, the scorecard grid (its frozen name column must hide what scrolls
   under it) and the wrap-up. Write `backdrop-filter` without the `-webkit-` copy: the build adds it.
-- **No pill shapes. No drop shadows.** Exceptions: the header's flamingo button (`.logo-button`);
+- **No pill shapes. No drop shadows.** Exceptions: the phone icon's soft shadow under the flamingo;
+  the header's flamingo button (`.logo-button`);
   on Home, the menu's float;
   the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
@@ -275,6 +283,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Color never carries meaning alone.** Always pair it with a shape or a word.
 - **The logo** is the thin neon flamingo (`public/fiona-logo.svg`, drawn by `LogoMark` in
   `app/components/logo-badge.tsx`). It sits straight on the app background: no badge, no
-  circle behind it. The app icons (`app/icon.png`, `app/apple-icon.png`) fill the whole
-  square with `#111111` (no white edges) and keep the flamingo inside the safe middle area.
-  `app/manifest.ts` lets phones add the app to the home screen.
+  circle behind it. The app icons (`app/icon.png` 512px, `public/icon-192.png`,
+  `app/apple-icon.png` 180px) fill the whole square with `#111111` (no white edges) under an even
+  green grass speckle (`go`), with a soft shadow under the flamingo's line, and keep the flamingo
+  inside the safe middle area.
+  `app/manifest.ts` lets phones add the app to the home screen. The name under the icon is FIONA
+  (`short_name` there and `appleWebApp.title` in `app/layout.tsx`).

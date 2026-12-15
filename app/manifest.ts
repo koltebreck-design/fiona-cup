@@ -6,15 +6,17 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Fiona Golf",
-    short_name: "Fiona Golf",
+    short_name: "FIONA", // the name under the icon on the home screen
     description: "Golf scoring for friends: the yearly Fiona Cup on December 27, and every round in between.",
     start_url: "/",
     display: "standalone",
     background_color: "#111111",
     theme_color: "#111111",
-    // A full square of the logo's near-black with the flamingo centered: no white edges.
-    // The flamingo sits inside Android's safe zone, so the same picture works when trimmed to a circle.
+    // A full square of the logo's near-black with the green grass speckle and the flamingo centered
+    // (a soft shadow under its line): no white edges. The flamingo sits inside Android's safe zone,
+    // so the same picture works when trimmed to a circle. Android's Install button wants a 192 too.
     icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
       { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "any" },
       { src: "/icon.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
