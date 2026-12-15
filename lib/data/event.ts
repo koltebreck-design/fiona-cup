@@ -37,7 +37,16 @@ export type LoadResult =
   | { state: "empty" } // database works, no round set up yet
   | { state: "offline"; reason: string };
 
-export async function loadCurrentEvent(): Promise<LoadResult> {
+export function loadCurrentEvent(): Promise<LoadResult> {
+  return loadEvent(null);
+}
+
+/** One round by its id (Results for an older round). "empty" when there is no such round. */
+export function loadEventById(id: string): Promise<LoadResult> {
+  return loadEvent(id);
+}
+
+async function loadEvent(id: string | null): Promise<LoadResult> {
   let db;
   try {
     db = supabaseServer();
@@ -45,12 +54,9 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
     return { state: "offline", reason: "Supabase isn't connected to this site yet." };
   }
 
-  const { data: event, error } = await db
-    .from("events")
-    .select("*")
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
+  const { data: event, error } = id
+    ? await db.from("events").select("*").eq("id", id).maybeSingle()
+    : await db.from("events").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) return { state: "offline", reason: `Couldn't reach the database (${error.message}).` };
   if (!event) return { state: "empty" };
 
@@ -94,6 +100,25 @@ export async function loadCurrentEvent(): Promise<LoadResult> {
       closestToPin: closest.data ?? [],
     },
   };
+}
+
+export type RoundSummary = Pick<EventRow, "id" | "kind" | "year" | "play_date" | "course_name" | "status">;
+
+/** Every round, newest first, for the Results list. */
+export async function loadRoundList(): Promise<{ ok: true; rounds: RoundSummary[] } | { ok: false; reason: string }> {
+  let db;
+  try {
+    db = supabaseServer();
+  } catch {
+    return { ok: false, reason: "Supabase isn't connected to this site yet." };
+  }
+  const { data, error } = await db
+    .from("events")
+    .select("id, kind, year, play_date, course_name, status")
+    .order("play_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) return { ok: false, reason: `Couldn't reach the database (${error.message}).` };
+  return { ok: true, rounds: data ?? [] };
 }
 
 export async function loadJoinCode(eventId: string): Promise<string | null> {

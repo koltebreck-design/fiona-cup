@@ -7,8 +7,9 @@ import { PageTitle, SectionLabel } from "../components/ui/page-title";
 import { loadCurrentEvent } from "@/lib/data/event";
 import { NEW_PLAYER, PlayerEditor } from "./player-editor";
 import { PlayerRow } from "./player-row";
+import { RoundSteps } from "../setup/round-steps";
 
-export default function PlayersPage() {
+export default function PlayersPage({ searchParams }: PageProps<"/players">) {
   return (
     <Page>
       <Suspense
@@ -19,14 +20,16 @@ export default function PlayersPage() {
           </>
         }
       >
-        <PlayersBody />
+        <PlayersBody searchParams={searchParams} />
       </Suspense>
     </Page>
   );
 }
 
-async function PlayersBody() {
+async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players">["searchParams"] }) {
   await cookies(); // read on every visit
+  // ?new=1: step 2 of starting a round. Otherwise opened from Settings mid-round.
+  const isNew = (await searchParams).new === "1";
   const loaded = await loadCurrentEvent();
 
   if (loaded.state !== "ready") {
@@ -38,7 +41,7 @@ async function PlayersBody() {
           <p className="caption mb-4 text-ink-muted">
             {loaded.state === "empty" ? "Set up the round first, then add the players." : loaded.reason}
           </p>
-          <ButtonLink href="/setup" variant="primary">Go to Setup</ButtonLink>
+          <ButtonLink href="/setup" variant="primary">Start a round</ButtonLink>
         </Card>
       </>
     );
@@ -52,9 +55,11 @@ async function PlayersBody() {
   return (
     <>
       <PageTitle
-        title="Players"
+        title={isNew ? "New round" : "Players"}
         caption={`${event.course_name}, ${event.tees} tees · Rating ${event.course_rating} · Slope ${event.slope} · Par ${event.par}`}
+        aside={isNew ? undefined : <ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
       />
+      {isNew && <RoundSteps current={2} />}
 
       <Card>
         <p className="caption text-ink-muted">
@@ -104,8 +109,20 @@ async function PlayersBody() {
 
       <Card>
         <CardTitle>Add a player</CardTitle>
-        <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} roster={places} />
+        <PlayerEditor
+          eventId={event.id}
+          course={course}
+          nassauOn={event.nassau_on}
+          initial={NEW_PLAYER}
+          roster={places}
+          addIsPrimary={!isNew || roster.length === 0}
+        />
       </Card>
+      {isNew && (
+        <ButtonLink href="/setup/games?new=1" variant={roster.length > 0 ? "primary" : "secondary"}>
+          Next: side games
+        </ButtonLink>
+      )}
     </>
   );
 }

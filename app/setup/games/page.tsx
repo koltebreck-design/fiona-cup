@@ -1,0 +1,66 @@
+import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { ButtonLink } from "../../components/ui/button";
+import { Card, CardTitle } from "../../components/ui/card";
+import { Page } from "../../components/ui/page-shell";
+import { PageTitle } from "../../components/ui/page-title";
+import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { RoundSteps } from "../round-steps";
+import { SideGamesForm } from "./side-games-form";
+
+// Side games: step 3 of a new round (?new=1), or changed mid-round from Settings.
+export default function SideGamesPage({ searchParams }: PageProps<"/setup/games">) {
+  return (
+    <Page>
+      <Suspense fallback={<Card><p className="caption text-ink-muted">Loading side games…</p></Card>}>
+        <SideGamesBody searchParams={searchParams} />
+      </Suspense>
+    </Page>
+  );
+}
+
+async function SideGamesBody({ searchParams }: { searchParams: PageProps<"/setup/games">["searchParams"] }) {
+  await cookies(); // read on every visit
+  const isNew = (await searchParams).new === "1";
+  const loaded = await loadCurrentEvent();
+  if (loaded.state !== "ready") {
+    return (
+      <>
+        <PageTitle title="Side games" />
+        <Card>
+          <CardTitle>{loaded.state === "empty" ? "No round yet" : "Can't load the round"}</CardTitle>
+          <p className="caption mb-4 text-ink-muted">{loaded.state === "empty" ? "Start a round first." : loaded.reason}</p>
+          <ButtonLink href="/setup" variant="primary">Start a round</ButtonLink>
+        </Card>
+      </>
+    );
+  }
+  const { event } = loaded.data;
+  return (
+    <>
+      {isNew ? (
+        <>
+          <PageTitle title="New round" caption="Last step. You can change these any time in Settings." />
+          <RoundSteps current={3} />
+        </>
+      ) : (
+        <PageTitle
+          title="Side games"
+          caption={`${roundTitle(event)} · ${event.course_name}. Changes show on everyone's phone.`}
+          aside={<ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
+        />
+      )}
+      <SideGamesForm
+        eventId={event.id}
+        startRound={isNew}
+        initial={{
+          skinsOn: event.skins_on,
+          closestToPinOn: event.closest_to_pin_on,
+          snakeOn: event.snake_on,
+          nassauOn: event.nassau_on,
+          beerPuttOn: event.beer_putt_on,
+        }}
+      />
+    </>
+  );
+}

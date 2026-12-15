@@ -52,7 +52,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
 - `app/components/`: the header (hidden on Home, which has its own big logo and theme switch),
-  bottom tab bar (`tab-bar.tsx`, a floating round-ended tile), the grass behind Home
+  bottom tab bar (`tab-bar.tsx`, a floating round-ended tile with Home, Score, Board and Games,
+  plus the round Settings button to its right: a gear around a golf ball, a teal ring, solid
+  teal on the Settings pages), the grass behind Home
   (`grass-texture.tsx`, `go` green at 10%, whole screen), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
@@ -67,7 +69,12 @@ The owner is the designer and a beginner. Claude writes all the code.
   phone gets on the Join screen (round + player, 2 days, cancelled by changing the round code).
 - `app/join/actions.ts` and `app/score/actions.ts`: Join and score saving. `saveHole`
   checks the player pass and only saves scores for the player's own foursome.
-- `app/setup/actions.ts`: the server actions that save Setup and Players. Anyone with the app
+- Starting a round is three steps (`RoundSteps` in `app/setup/round-steps.tsx`): Round and
+  course (`/setup?new=1`), Players (`/players?new=1`), Side games (`/setup/games?new=1`, "Start
+  the round"). Mid-round, the Settings button opens `app/settings/` (course, players, side games,
+  round code, finish the round, start the next one, admin tools); the same three screens open
+  from there without `?new=1`.
+- `app/setup/actions.ts`: the server actions that save Setup and Players (`saveSideGames` for the side-game step). Anyone with the app
   can set up a round, add players and finish or reopen a round, so the group runs it without
   the organizer. Only `clearScores` (wipe every score) starts with `requireAdmin()`.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
@@ -113,7 +120,11 @@ The owner is the designer and a beginner. Claude writes all the code.
   BAR TAB, SKIN DEALER, SNIPER, SNAKEBIT, HUSTLER. Tested in `tests/side-game-tags.test.ts`.
 - `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
   sets the round to `final`, which locks scores, and in a Cup writes the winner(s) to
-  `cup_winners` and the Fiona carrier to `fiona_carriers`. "Reopen round" undoes both. Results (`app/results/`) shows only a final round.
+  `cup_winners` and the Fiona carrier to `fiona_carriers`. "Reopen round" undoes both. Results
+  (`app/results/`) lists every round (`loadRoundList()`); `/results?round=<id>` shows one round
+  (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
+- Home shows only Results, Hall of Fame & Shame and Share under the GOLF action; the board,
+  side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
   Shown as trophy shelves: the newest year on a shelf of its own (the Cup champ, or whoever has
