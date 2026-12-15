@@ -54,7 +54,7 @@ export function GamesView(props: GamesViewProps) {
     return (
       <Card>
         <CardTitle>No side games this round</CardTitle>
-        <p className="caption text-ink-muted">The organizer can switch them on in Setup.</p>
+        <p className="caption text-ink-muted">Anyone can switch them on in Settings, under Side games.</p>
       </Card>
     );
   }

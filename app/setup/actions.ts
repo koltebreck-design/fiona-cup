@@ -300,3 +300,24 @@ export async function reopenRound(eventId: string): Promise<ActionState> {
   refresh();
   return done("Round reopened. Scores can be changed again.");
 }
+
+// ---------- Side games (their own step and screen) ----------
+
+export type SideGameFlags = { skinsOn: boolean; closestToPinOn: boolean; snakeOn: boolean; nassauOn: boolean; beerPuttOn: boolean };
+
+export async function saveSideGames(eventId: string, games: SideGameFlags): Promise<ActionState> {
+  if (!/^[0-9a-f-]{36}$/i.test(eventId)) return fail("That round isn't in the app.");
+  const { error } = await supabaseServer()
+    .from("events")
+    .update({
+      skins_on: games.skinsOn === true,
+      closest_to_pin_on: games.closestToPinOn === true,
+      snake_on: games.snakeOn === true,
+      nassau_on: games.nassauOn === true,
+      beer_putt_on: games.beerPuttOn === true,
+    })
+    .eq("id", eventId);
+  if (error) return fail(`Couldn't save the side games (${error.message}).`);
+  refresh();
+  return done("Side games saved.");
+}

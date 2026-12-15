@@ -67,7 +67,7 @@ async function ScoreBody() {
     return (
       <Card>
         <CardTitle>Holes not set up</CardTitle>
-        <p className="caption text-ink-muted">The organizer needs to finish the holes in Setup.</p>
+        <p className="caption text-ink-muted">Anyone can finish the holes in Settings, under Round and course.</p>
       </Card>
     );
   }

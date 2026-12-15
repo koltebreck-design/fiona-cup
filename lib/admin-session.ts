@@ -29,7 +29,7 @@ export async function isAdmin(): Promise<boolean> {
 
 /** Use at the top of every admin Server Action. */
 export async function requireAdmin(): Promise<void> {
-  if (!(await isAdmin())) throw new Error("Admin access needed. Unlock Setup with the admin code first.");
+  if (!(await isAdmin())) throw new Error("Admin access needed. Unlock the admin tools in Settings first.");
 }
 
 /** Checks the code and, if right, saves the admin pass on this phone. */

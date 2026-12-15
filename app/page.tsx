@@ -9,13 +9,9 @@ import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
 const MORE = [
-  { href: "/leaderboard", label: "Live leaderboard", detail: "Net scores, updated as you play" },
-  { href: "/games", label: "Side games", detail: "Skins, pins, snake, Nassau and the Beer Bank" },
-  { href: "/results", label: "Results", detail: "Winners, Fiona and every side game" },
+  { href: "/results", label: "Results", detail: "Every round played, with its winners and side games" },
   { href: "/hall", label: "Hall of Fame & Shame", detail: "Every Cup winner and Fiona carrier, by year" },
   { href: "/share", label: "Share the app", detail: "A QR code friends can scan to open Fiona Golf" },
-  { href: "/players", label: "Players and handicaps", detail: "Course handicaps for today" },
-  { href: "/setup", label: "Setup", detail: "New rounds, course, code and side games" },
 ];
 
 export default function Home() {

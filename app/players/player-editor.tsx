@@ -33,7 +33,10 @@ export function PlayerEditor({
   initial,
   roster,
   onDone,
+  addIsPrimary = true,
 }: {
+  /** The add button is the screen's one primary button, unless the screen has its own (the new-round Next). */
+  addIsPrimary?: boolean;
   eventId: string;
   /** Everyone in this round, to know which foursomes have room. */
   roster: Array<{ playerId: string; foursome: number }>;
@@ -155,7 +158,7 @@ export function PlayerEditor({
       <FormMessage state={state.message ? state : removeState.message ? removeState : null} />
 
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant={isNew ? "primary" : "secondary"} className="grow" disabled={pending}>
+        <Button type="submit" variant={isNew && addIsPrimary ? "primary" : "secondary"} className="grow" disabled={pending}>
           {pending ? "Saving…" : isNew ? "Add player" : "Save"}
         </Button>
         {!isNew && (

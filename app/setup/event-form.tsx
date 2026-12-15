@@ -28,13 +28,7 @@ export type EventFormValues = {
   beerPuttOn: boolean;
 };
 
-const SIDE_GAMES = [
-  { key: "skinsOn", name: "Skins", detail: "Lowest unique net score wins the hole. Ties carry over." },
-  { key: "closestToPinOn", name: "Closest to the Pin", detail: "On every par 3." },
-  { key: "snakeOn", name: "Snake", detail: "Last player to three-putt holds it." },
-  { key: "nassauOn", name: "Best Ball Nassau", detail: "2-man teams inside each foursome." },
-  { key: "beerPuttOn", name: "Beer Putt", detail: "Call it before the first putt. Hole out in 2 or fewer." },
-] as const;
+const SIDE_GAME_KEYS = ["skinsOn", "closestToPinOn", "snakeOn", "nassauOn", "beerPuttOn"] as const;
 
 /** The last round's players, offered when starting a new round. */
 export type CopyFrom = { eventId: string; count: number; label: string };
@@ -47,7 +41,7 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
   const [state, action] = useActionState<ActionState, FormData>(async (prev, data) => {
     const result = await saveEvent(prev, data);
     // A new round is saved: next step is its players.
-    if (result.ok && isNew) router.push("/players");
+    if (result.ok && isNew) router.push("/players?new=1");
     return result;
   }, { ok: false });
   const [pending, startTransition] = useTransition();
@@ -186,17 +180,8 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
         ))}
       </Card>
 
-      <Card>
-        <CardTitle>Side games</CardTitle>
-        <div className="flex flex-col divide-y divide-line">
-          {SIDE_GAMES.map((g) => (
-            <div key={g.key}>
-              {v[g.key] && <input type="hidden" name={g.key} value="on" />}
-              <Switch label={g.name} detail={g.detail} on={v[g.key]} onChange={(on) => set(g.key, on)} />
-            </div>
-          ))}
-        </div>
-      </Card>
+      {/* Side games have their own step (and screen in Settings); keep today's choices when saving here. */}
+      {SIDE_GAME_KEYS.map((k) => v[k] && <input key={k} type="hidden" name={k} value="on" />)}
 
       {isNew && copyFrom && (
         <Card>
@@ -212,7 +197,7 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
 
       <FormMessage state={state.message ? state : null} />
       <Button type="submit" variant="primary" disabled={pending}>
-        {pending ? "Saving…" : isNew ? "Create the round" : "Save setup"}
+        {pending ? "Saving…" : isNew ? "Next: players" : "Save round and course"}
       </Button>
     </form>
   );
