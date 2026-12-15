@@ -10,13 +10,13 @@ import { formatDay } from "@/lib/history";
 import { supabaseServer } from "@/lib/supabase/server";
 import { RoundResults } from "./round-results";
 
-// Results: every round the group has played, newest first. Tap one for its winners,
+// Scorecards (the /results page): every round the group has played, newest first. Tap one for its winners,
 // side games and the wrap-up.
 
 export default function ResultsPage({ searchParams }: PageProps<"/results">) {
   return (
     <Page>
-      <Suspense fallback={<Card><p className="caption text-ink-muted">Loading results…</p></Card>}>
+      <Suspense fallback={<Card><p className="caption text-ink-muted">Loading scorecards…</p></Card>}>
         <ResultsBody searchParams={searchParams} />
       </Suspense>
     </Page>
@@ -29,7 +29,7 @@ async function ResultsBody({ searchParams }: { searchParams: PageProps<"/results
   if (typeof round === "string" && round) return <RoundResults id={round} />;
   return (
     <>
-      <PageTitle title="Results" caption="Every round played in the app. Tap one for its winners and side games." />
+      <PageTitle title="Scorecards" caption="Every round played in the app. Tap one for its winners and side games." />
       <RoundList />
     </>
   );

@@ -8,10 +8,12 @@ import { Page } from "./components/ui/page-shell";
 import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
+// The row under GOLF: three line icons with a short word, no boxes. `aria` is the full name
+// a screen reader says. Icons are 24-unit line drawings in the teal accent.
 const MORE = [
-  { href: "/results", label: "Results", detail: "Every round played, with its winners and side games" },
-  { href: "/hall", label: "Hall of Fame & Shame", detail: "Every Cup winner and Fiona carrier, by year" },
-  { href: "/share", label: "Share the app", detail: "A QR code friends can scan to open Fiona Golf" },
+  { href: "/results", label: "Scorecards", aria: "Scorecards: every round played", icon: "M4 3h16v18H4zM10 16V7l5 2.5-5 2.5M7 17h10" },
+  { href: "/hall", label: "Hall", aria: "Hall of Fame and Shame", icon: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" },
+  { href: "/share", label: "Share", aria: "Share the app", icon: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2M18 14h2v2M14 18h2v2M18 18h2v2" },
 ];
 
 export default function Home() {
@@ -27,21 +29,24 @@ export default function Home() {
         <RoundHero />
       </Suspense>
 
-      <nav aria-label="More" className="flex flex-col gap-2">
-        {MORE.map((m) => (
-          <Link
-            key={m.href}
-            href={m.href}
-            className="float-card flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2"
-          >
-            <span className="flex flex-col">
-              <span className="body font-bold">{m.label}</span>
-              <span className="caption text-ink-muted">{m.detail}</span>
-            </span>
-            <Chevron />
-          </Link>
-        ))}
-      </nav>
+      {/* Centered in the space between GOLF and the menu. */}
+      <div className="flex flex-1 flex-col justify-center">
+        <nav aria-label="More" className="flex justify-around">
+          {MORE.map((m) => (
+            <Link
+              key={m.href}
+              href={m.href}
+              aria-label={m.aria}
+              className="float-text flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control px-2 py-2"
+            >
+              <svg aria-hidden viewBox="0 0 24 24" className="h-12 w-12 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d={m.icon} />
+              </svg>
+              <span className="label whitespace-nowrap text-ink-muted">{m.label}</span>
+            </Link>
+          ))}
+        </nav>
+      </div>
 
     </Page>
   );
@@ -109,11 +114,11 @@ async function RoundHero() {
 /**
  * Home's main action, drawn like the wordmark: thin spaced capitals over a short pink line
  * that fades out at both ends, and no box. To start a round it reads GOLF with a small
- * plus in a circle beside it.
+ * plus in a circle under it.
  */
 function HeroAction({ href, children, plus = false, label }: { href: string; children: ReactNode; plus?: boolean; label?: string }) {
   return (
-    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap items-center justify-center gap-3 px-6 text-ink">
+    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap flex-col items-center justify-center gap-3 px-6 text-ink">
       <span className="flex flex-col items-center gap-2">
         <span className="wordmark float-text">{children}</span>
         <span aria-hidden className="hero-line" />
@@ -129,10 +134,3 @@ function HeroAction({ href, children, plus = false, label }: { href: string; chi
   );
 }
 
-function Chevron() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="m9 6 6 6-6 6" />
-    </svg>
-  );
-}

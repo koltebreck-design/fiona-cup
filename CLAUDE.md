@@ -55,7 +55,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile with Home, Score, Board and Games,
   plus the round Settings button to its right: a gear around a golf ball, a teal ring, solid
   teal on the Settings pages), the grass behind every screen
-  (`grass-texture.tsx`, `go` green at 14%, whole screen, drawn once in `app/layout.tsx`), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
+  (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: grass in `go` green at 14% in dark mode, a gray paper grain in `ink` at 22% in light mode), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
@@ -131,7 +131,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   `cup_winners` and the Fiona carrier to `fiona_carriers`. "Reopen round" undoes both. Results
   (`app/results/`) lists every round (`loadRoundList()`); `/results?round=<id>` shows one round
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
-- Home shows only Results, Hall of Fame & Shame and Share under the GOLF action; the board,
+- Results is called "Scorecards" on screen (its address stays `/results`).
+- Home shows a row of three line icons (Scorecards, Hall, Share), centered between the GOLF action
+  (with its plus under it) and the menu; the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.

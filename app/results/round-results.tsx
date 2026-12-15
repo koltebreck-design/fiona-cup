@@ -25,9 +25,9 @@ export async function RoundResults({ id }: { id: string }) {
   if (loaded.state !== "ready") {
     return (
       <>
-        <PageTitle title="Results" />
+        <PageTitle title="Scorecards" />
         <Card>
-          <CardTitle>{loaded.state === "empty" ? "Round not found" : "Can't load results"}</CardTitle>
+          <CardTitle>{loaded.state === "empty" ? "Round not found" : "Can't load scorecards"}</CardTitle>
           <p className="caption mb-4 text-ink-muted">{loaded.state === "empty" ? "This round isn't in the app." : loaded.reason}</p>
           <ButtonLink href="/results">Every round</ButtonLink>
         </Card>
@@ -36,7 +36,7 @@ export async function RoundResults({ id }: { id: string }) {
   }
   const { event } = loaded.data;
   const isCup = event.kind === "cup";
-  const title = `Results · ${roundTitle(event)}`;
+  const title = `Scorecards · ${roundTitle(event)}`;
 
   if (event.status !== "final") {
     return (
