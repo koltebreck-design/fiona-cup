@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBoard, type BoardPlayer, type BoardScore } from "@/lib/standings";
-import { carrierRecord, fionaCarriers, parseCarrierForm, unfinished, winners } from "@/lib/results";
+import { carrierRecord, fionaCarriers, parseCarrierForm, unfinished, winnerRecord, winners } from "@/lib/results";
 
 const HOLES = Array.from({ length: 18 }, (_, i) => ({ number: i + 1, par: 4, strokeIndex: i + 1 }));
 const p = (id: string): BoardPlayer => ({ id, name: id, courseHcp: 0, foursome: 1 });
@@ -48,6 +48,23 @@ describe("results", () => {
   it("shares the win when tied for first", () => {
     const board = buildBoard(HOLES, [p("Ann"), p("Bob"), p("Cat")], [...round("Ann"), ...round("Bob"), ...round("Cat", { 1: 1 })], true);
     expect(winners(board).map((r) => r.player.id).sort()).toEqual(["Ann", "Bob"]);
+    expect(winnerRecord(2026, winners(board), "Langdon Farms")).toMatchObject({
+      player_id: null,
+      player_name: "Ann & Bob",
+      net_to_par: 0,
+      note: "Shared the Cup · Langdon Farms",
+    });
+  });
+
+  it("writes the Hall of Fame line for the winner", () => {
+    const board = buildBoard(HOLES, [p("Ann"), p("Bob")], [...round("Ann", { 3: -1 }), ...round("Bob")], true);
+    expect(winnerRecord(2026, winners(board), "Langdon Farms")).toEqual({
+      year: 2026,
+      player_id: "Ann",
+      player_name: "Ann",
+      net_to_par: -1,
+      note: "Langdon Farms",
+    });
   });
 
   it("lists who hasn't finished", () => {

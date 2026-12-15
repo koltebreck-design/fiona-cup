@@ -89,8 +89,8 @@ export function EventForm({ initial, copyFrom }: { initial: EventFormValues; cop
           />
           <p className="caption mt-2 text-ink-muted">
             {v.kind === "cup"
-              ? "The yearly Cup: highest net score carries Fiona, and it goes in the Hall of Shame. One per year."
-              : "Any other round. Same scoring and side games, no Fiona and no Hall of Shame."}
+              ? "The yearly Cup: the winner goes in the Hall of Fame, the highest net score carries Fiona into the Hall of Shame. One per year."
+              : "Any other round. Same scoring and side games, no Fiona and no Hall of Fame or Shame."}
           </p>
         </div>
         <div className="grid grid-cols-2 gap-3">

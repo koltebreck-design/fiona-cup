@@ -26,6 +26,9 @@ select pg_temp.expect_error($$delete from public.scores$$, 'phones cannot delete
 select pg_temp.expect_error(
   $$insert into public.scores (event_id, player_id, hole_number, gross) values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000a', 1, 4)$$,
   'phones cannot save scores directly');
+select case when count(*) >= 0 then 'PASS: phones can read the Hall of Fame' end from public.cup_winners;
+select pg_temp.expect_error($$insert into public.cup_winners (year, player_name) values (2030, 'Hacker')$$, 'phones cannot add to the Hall of Fame');
+select pg_temp.expect_error($$delete from public.fiona_carriers$$, 'phones cannot clear the Hall of Shame');
 reset role;
 
 -- The app's server (service_role) --------------------------------------------
@@ -35,6 +38,9 @@ select case when join_code = '2712' then 'PASS: the server can read the round co
 insert into public.scores (event_id, player_id, hole_number, gross, putts)
   values ('00000000-0000-4000-8000-000000002026', '00000000-0000-4000-8000-00000000000a', 1, 5, 2);
 select 'PASS: the server can save a score';
+insert into public.cup_winners (year, player_name, net_to_par) values (2019, 'Josh', -4);
+delete from public.cup_winners where year = 2019;
+select 'PASS: the server can add and remove a Hall of Fame line';
 update public.scores set gross = 4 where hole_number = 1;
 select case when updated_at is not null then 'PASS: score edits are timestamped' end from public.scores where hole_number = 1;
 

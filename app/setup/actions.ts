@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
 import { boardData, loadCurrentEvent } from "@/lib/data/event";
-import { carrierRecord, fionaCarriers } from "@/lib/results";
+import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
@@ -245,7 +245,10 @@ export async function clearScores(eventId: string): Promise<ActionState> {
   }
   // A finished Cup that is wiped no longer has a Fiona carrier.
   const event = await db.from("events").select("kind, year, status").eq("id", eventId).maybeSingle();
-  if (event.data?.kind === "cup" && event.data.status === "final") await db.from("fiona_carriers").delete().eq("year", event.data.year);
+  if (event.data?.kind === "cup" && event.data.status === "final") {
+    await db.from("fiona_carriers").delete().eq("year", event.data.year);
+    await db.from("cup_winners").delete().eq("year", event.data.year);
+  }
   const reset = await db.from("events").update({ status: "setup" }).eq("id", eventId);
   if (reset.error) return fail(`Scores cleared, but couldn't reset the round (${reset.error.message}).`);
   refresh();
@@ -254,7 +257,7 @@ export async function clearScores(eventId: string): Promise<ActionState> {
 
 // ---------- Finishing the round ----------
 
-/** Locks the scores and puts up the results. In a Fiona Cup, Fiona's carrier joins the Hall of Shame. */
+/** Locks the scores and puts up the results. In a Fiona Cup, the winner joins the Hall of Fame and Fiona's carrier the Hall of Shame. */
 export async function finishRound(eventId: string): Promise<ActionState> {
   await requireAdmin();
   const loaded = await loadCurrentEvent();
@@ -271,6 +274,11 @@ export async function finishRound(eventId: string): Promise<ActionState> {
     if (!record) return fail("Fiona needs at least two players with scores.");
     const saved = await db.from("fiona_carriers").upsert(record, { onConflict: "year" });
     if (saved.error) return fail(`Couldn't add Fiona's carrier to the Hall of Shame (${saved.error.message}).`);
+    const champ = winnerRecord(event.year, winners(board), event.course_name);
+    if (champ) {
+      const fame = await db.from("cup_winners").upsert(champ, { onConflict: "year" });
+      if (fame.error) return fail(`Couldn't add the winner to the Hall of Fame (${fame.error.message}).`);
+    }
   }
   const final = await db.from("events").update({ status: "final" }).eq("id", eventId);
   if (final.error) return fail(`Couldn't finish the round (${final.error.message}).`);
@@ -278,7 +286,7 @@ export async function finishRound(eventId: string): Promise<ActionState> {
   return done("Round finished. Scores are locked and the results are up.");
 }
 
-/** Undo "finish": scores can be changed again, and a Cup's Hall of Shame line comes down until it's finished again. */
+/** Undo "finish": scores can be changed again, and a Cup's Hall of Fame and Shame lines come down until it's finished again. */
 export async function reopenRound(eventId: string): Promise<ActionState> {
   await requireAdmin();
   const db = supabaseServer();
@@ -286,8 +294,10 @@ export async function reopenRound(eventId: string): Promise<ActionState> {
   if (!event.data) return fail("Couldn't find this round. Reload Setup.");
   if (event.data.status !== "final") return done("This round isn't finished.");
   if (event.data.kind === "cup") {
-    const del = await db.from("fiona_carriers").delete().eq("year", event.data.year);
-    if (del.error) return fail(`Couldn't update the Hall of Shame (${del.error.message}).`);
+    for (const table of ["fiona_carriers", "cup_winners"] as const) {
+      const del = await db.from(table).delete().eq("year", event.data.year);
+      if (del.error) return fail(`Couldn't update the Hall of Fame and Shame (${del.error.message}).`);
+    }
   }
   const open = await db.from("events").update({ status: "live" }).eq("id", eventId);
   if (open.error) return fail(`Couldn't reopen the round (${open.error.message}).`);

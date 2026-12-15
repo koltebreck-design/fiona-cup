@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 
-// Segmented tabs. The selected tab is pink (an active state) and also gets a thick underline and bold text.
+// Segmented tabs. The selected tab uses the main color (an active state) and also gets a thick underline and bold text.
 export function Tabs({ tabs }: { tabs: Array<{ id: string; label: string; content: ReactNode }> }) {
   const [active, setActive] = useState(tabs[0].id);
   return (
@@ -20,7 +20,7 @@ export function Tabs({ tabs }: { tabs: Array<{ id: string; label: string; conten
               aria-controls={`panel-${t.id}`}
               onClick={() => setActive(t.id)}
               className={`min-h-tap grow rounded-tag border-b-accent-line px-2 caption font-bold ${
-                selected ? "border-neon bg-surface-raised text-neon-ink" : "border-transparent text-ink-muted"
+                selected ? "border-primary bg-surface-raised text-primary-ink" : "border-transparent text-ink-muted"
               }`}
             >
               {t.label}

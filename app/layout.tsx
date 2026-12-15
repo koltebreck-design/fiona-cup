@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Manrope } from "next/font/google";
+import { DM_Sans, Jost, Manrope } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
 import { SiteHeader } from "./components/site-header";
@@ -10,6 +10,13 @@ const manrope = Manrope({
   subsets: ["latin"],
   weight: ["700", "800"],
   variable: "--font-manrope",
+});
+
+// The thin wordmark: FIONA in all caps on Home and in the header, to match the logo's thin line
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["200", "300"],
+  variable: "--font-jost",
 });
 
 // Body text, buttons, labels and every number
@@ -27,7 +34,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Same value as the --surface token (dark), so the phone's top bar matches the app.
-  themeColor: "#1A1D23",
+  themeColor: "#111111",
 };
 
 // Runs before the page paints: if this phone picked light mode last time,
@@ -40,7 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${manrope.variable} ${dmSans.variable} h-full antialiased`}
+      className={`${manrope.variable} ${dmSans.variable} ${jost.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: rememberTheme }} />

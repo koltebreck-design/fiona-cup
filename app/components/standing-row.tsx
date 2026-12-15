@@ -1,5 +1,6 @@
 import { formatToPar } from "@/lib/scoring";
-import { BarTabTag, CupTag, FionaTag } from "./ui/tag";
+import type { RowTag } from "@/lib/side-game-tags";
+import { RowTags } from "./ui/tag";
 
 export type RowData = {
   player: { name: string; courseHcp: number };
@@ -9,24 +10,21 @@ export type RowData = {
   netToPar: number;
 };
 
-// One leaderboard row. The Fiona spot gets the pink glow and a FIONA tag; the Cup leader
-// gets a CUP tag; whoever owes the most Beer Putt beers gets a BAR TAB tag.
+// One leaderboard row with every tag the player has earned (lib/side-game-tags.ts).
+// The Fiona spot also gets the pink glow.
 export function StandingRow({
   row,
   position,
-  isFiona,
-  isLeader,
-  isBarTab = false,
+  tags,
   final = false,
 }: {
-  isBarTab?: boolean;
   row: RowData;
   position: string | number;
-  isFiona: boolean;
-  isLeader: boolean;
+  tags: RowTag[];
   final?: boolean;
 }) {
   const started = row.thru > 0;
+  const isFiona = tags.includes("fiona");
   return (
     <li
       className={`flex min-h-tap items-center gap-3 rounded-control border px-3 py-2 ${
@@ -37,9 +35,7 @@ export function StandingRow({
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="flex flex-wrap items-center gap-2">
           <span className="heading">{row.player.name}</span>
-          {isLeader && <CupTag />}
-          {isFiona && <FionaTag />}
-          {isBarTab && <BarTabTag />}
+          <RowTags tags={tags} />
         </span>
         <span className="caption text-ink-muted">
           {!started

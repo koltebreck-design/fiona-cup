@@ -1,13 +1,14 @@
 import { Suspense } from "react";
 import { cookies } from "next/headers";
-import { LogoBadge } from "../components/logo-badge";
+import { LogoMark } from "../components/logo-badge";
 import { StandingRow } from "../components/standing-row";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
 import { CupTag, FionaTag, Tag } from "../components/ui/tag";
-import { barTabIds, beerBank, resolveBeerPutts } from "@/lib/beer-bank";
+import { beerBank, resolveBeerPutts } from "@/lib/beer-bank";
+import { rowTags } from "@/lib/side-game-tags";
 import { isAdmin } from "@/lib/admin-session";
 import { boardData, loadCurrentEvent, roundTitle, type CurrentEvent } from "@/lib/data/event";
 import { fionaCarriers, winners } from "@/lib/results";
@@ -73,19 +74,18 @@ async function Results() {
 }
 
 function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
-  const { event, closestToPin, roster } = data;
+  const { event, closestToPin } = data;
   const isCup = event.kind === "cup";
   const b = boardData(data);
   const board = buildBoard(b.holes, b.players, b.scores, isCup);
   const top = winners(board);
   const fiona = fionaCarriers(board, isCup);
-  const fionaIds = new Set(fiona.map((r) => r.player.id));
   const scores = b.scores.map((s) => ({ ...s, putts: s.putts ?? null }));
   const beers = b.beerPutts ? beerBank(resolveBeerPutts(b.beerPutts, scores), b.players.map((p) => p.id)) : null;
-  const barTab = new Set(beers ? barTabIds(beers.balances) : []);
+  // Same tags as the live board; a shared Fiona tags everyone carrying her.
+  const tags = rowTags(board, { ...b, fionaIds: fiona.map((r) => r.player.id) });
   const name = (id: string | null) => b.players.find((p) => p.id === id)?.name ?? "?";
-  const teams = new Map(roster.map((p) => [p.playerId, p.nassauTeam]));
-  const gamePlayers = b.players.map((p) => ({ ...p, nassauTeam: teams.get(p.id) ?? null }));
+  const gamePlayers = b.players;
 
   const lines: Array<{ label: string; value: string }> = [];
   if (event.skins_on) {
@@ -156,7 +156,7 @@ function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
           <div className="flex flex-col gap-2 rounded-card border border-transparent bg-surface-raised p-4 shadow-glow">
             <div className="flex items-center justify-between">
               <FionaTag />
-              <LogoBadge size={40} />
+              <LogoMark size={40} decorative />
             </div>
             <span className="title">{fiona.map((r) => r.player.name).join(" & ")}</span>
             <span className="caption text-ink-muted">
@@ -170,15 +170,7 @@ function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
         <SectionLabel>Final standings</SectionLabel>
         <ol className="flex flex-col gap-2">
           {board.rows.map((r) => (
-            <StandingRow
-              key={r.player.id}
-              row={r}
-              position={r.position}
-              isLeader={isCup && top.some((t) => t.player.id === r.player.id)}
-              isFiona={fionaIds.has(r.player.id)}
-              isBarTab={barTab.has(r.player.id)}
-              final
-            />
+            <StandingRow key={r.player.id} row={r} position={r.position} tags={tags.get(r.player.id) ?? []} final />
           ))}
         </ol>
       </section>
@@ -198,7 +190,7 @@ function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
       )}
 
       {isCup ? (
-        <ButtonLink href="/hall-of-shame" variant="primary">See the Hall of Shame</ButtonLink>
+        <ButtonLink href="/hall" variant="primary">Hall of Fame &amp; Shame</ButtonLink>
       ) : (
         <ButtonLink href="/leaderboard" variant="primary">Full leaderboard</ButtonLink>
       )}

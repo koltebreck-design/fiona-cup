@@ -1,20 +1,20 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
-import { LogoBadge } from "./components/logo-badge";
+import { LogoMark } from "./components/logo-badge";
 import { LiveSummary } from "./components/live-board";
 import { ButtonLink } from "./components/ui/button";
 import { Card } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
 import { Tag } from "./components/ui/tag";
-import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
 const MORE = [
   { href: "/leaderboard", label: "Live leaderboard", detail: "Net scores, updated as you play" },
   { href: "/games", label: "Side games", detail: "Skins, pins, snake, Nassau and the Beer Bank" },
   { href: "/results", label: "Results", detail: "Winners, Fiona and every side game" },
-  { href: "/hall-of-shame", label: "Hall of Shame", detail: "Every Fiona carrier, by year" },
+  { href: "/hall", label: "Hall of Fame & Shame", detail: "Every Cup winner and Fiona carrier, by year" },
   { href: "/players", label: "Players and handicaps", detail: "Course handicaps for today" },
   { href: "/setup", label: "Setup", detail: "Admin only: new rounds, course, code and side games" },
 ];
@@ -22,7 +22,7 @@ const MORE = [
 export default function Home() {
   return (
     <Page>
-      <Suspense fallback={<Hero title="Fiona Golf" detail="Loading the round…" />}>
+      <Suspense fallback={<Hero subtitle="Golf" detail="Loading the round…" />}>
         <RoundHero />
       </Suspense>
 
@@ -52,14 +52,18 @@ const STATUS = {
   final: { text: "✓ Final", tone: "neutral" },
 } as const;
 
+/**
+ * The top of Home: the flamingo on the app background, then the thin wordmark.
+ * FIONA is in big thin capitals; the line under it says CUP · 2026 or GOLF.
+ */
 function Hero({
-  title,
+  subtitle,
   detail,
   tag,
   action,
   after,
 }: {
-  title: string;
+  subtitle: string;
   detail: string;
   tag?: ReactNode;
   action?: ReactNode;
@@ -68,8 +72,11 @@ function Hero({
   return (
     <>
       <section className="flex flex-col items-center gap-4 pt-4 text-center">
-        <LogoBadge size={160} priority />
-        <h1 className="display-xl">{title}</h1>
+        <LogoMark size={176} />
+        <h1 className="flex flex-col items-center gap-1">
+          <span className="wordmark-xl">Fiona</span>
+          <span className="wordmark text-ink-muted">{subtitle}</span>
+        </h1>
         <p className="body text-ink-muted">{detail}</p>
         {tag}
       </section>
@@ -85,7 +92,7 @@ async function RoundHero() {
   if (loaded.state !== "ready") {
     return (
       <Hero
-        title="Fiona Golf"
+        subtitle="Golf"
         detail={loaded.state === "empty" ? "No round set up yet. The organizer starts one in Setup." : loaded.reason}
       />
     );
@@ -101,7 +108,7 @@ async function RoundHero() {
   const status = STATUS[event.status];
   return (
     <Hero
-      title={roundTitle(event)}
+      subtitle={event.kind === "cup" ? `Cup · ${event.year}` : "Golf"}
       detail={`${date} · ${event.course_name}`}
       tag={
         <span className="flex flex-wrap justify-center gap-2">
