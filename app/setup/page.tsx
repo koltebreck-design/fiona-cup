@@ -113,6 +113,8 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
       ) : (
         current && (
           <>
+            {/* First thing on Setup once play has started: the end-of-day button. */}
+            {current.event.status !== "setup" && <Finish current={current} />}
             <Card className="flex items-center justify-between gap-3">
               <span className="flex flex-col">
                 <span className="body font-bold">Players and handicaps</span>
@@ -131,7 +133,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
         )
       )}
       <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
-      {!startNew && current && <Finish current={current} />}
+      {!startNew && current && current.event.status === "setup" && <Finish current={current} />}
       {!startNew && current && <ClearScores eventId={current.event.id} holesSaved={current.scores.length} />}
       <LockButton />
     </>

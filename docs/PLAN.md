@@ -36,6 +36,6 @@ Home, Join (4-digit code and pick your name), Setup (admin), Players and Handica
 5. Live leaderboard with Supabase Realtime.
 6. Side games and Beer Putt with tests.
 7. Results and Hall of Shame. The organizer finishes the round in Setup: scores lock, Results go up, and in a Cup the Fiona carrier joins the Hall of Shame (reopen to fix a mistake). Past years can be added on the Hall of Shame.
-8. Polish on a phone in dark and light mode.
+8. Polish on a phone in dark and light mode. Every screen is checked in both modes at 360px and 320px wide: 56px tap targets, nothing wider than the screen, no errors. A web app manifest lets phones add Fiona Golf to the home screen.
 
 Schedule: test round Dec 23, freeze Dec 25, open the app Dec 26 so Supabase wakes up.

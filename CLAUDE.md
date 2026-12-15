@@ -142,4 +142,5 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Color never carries meaning alone.** Always pair it with a shape or a word.
 - **The logo** (`public/fiona-logo.jpg`) always sits inside a round black badge
   (`app/components/logo-badge.tsx`), in the header and as the app icon
-  (`app/icon.png`, `app/apple-icon.png`).
+  (`app/icon.png`, `app/apple-icon.png`). `app/manifest.ts` lets phones add the app to
+  the home screen.

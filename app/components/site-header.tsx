@@ -11,7 +11,7 @@ export function SiteHeader() {
         aria-label="Fiona Golf home"
       >
         <LogoBadge size={48} />
-        <span className="heading">Fiona Golf</span>
+        <span className="heading whitespace-nowrap">Fiona Golf</span>
       </Link>
       <ThemeToggle />
     </header>

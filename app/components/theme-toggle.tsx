@@ -38,12 +38,13 @@ export function ThemeToggle() {
     <button
       type="button"
       role="switch"
+      aria-label="Light mode"
       aria-checked={isLight}
       onClick={toggle}
-      className="flex min-h-tap items-center gap-3 rounded-control px-3 label text-ink"
+      className="flex min-h-tap shrink-0 items-center gap-2 rounded-control px-2 label whitespace-nowrap text-ink"
     >
       <SwitchTrack on={isLight} />
-      Light mode
+      Light
     </button>
   );
 }

@@ -8,6 +8,7 @@ import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
 import { CupTag, FionaTag, Tag } from "../components/ui/tag";
 import { barTabIds, beerBank, resolveBeerPutts } from "@/lib/beer-bank";
+import { isAdmin } from "@/lib/admin-session";
 import { boardData, loadCurrentEvent, roundTitle, type CurrentEvent } from "@/lib/data/event";
 import { fionaCarriers, winners } from "@/lib/results";
 import { formatToPar } from "@/lib/scoring";
@@ -50,6 +51,7 @@ async function Results() {
   const title = `Results · ${roundTitle(event)}`;
 
   if (event.status !== "final") {
+    const admin = await isAdmin();
     return (
       <>
         <PageTitle title={title} caption={event.course_name} />
@@ -62,6 +64,7 @@ async function Results() {
             {isCup ? " That's when Fiona finds her new home." : ""}
           </p>
           <ButtonLink href="/leaderboard" variant="primary">See the live board</ButtonLink>
+          {admin && <ButtonLink href="/setup">✓ Finish the round in Setup</ButtonLink>}
         </Card>
       </>
     );
