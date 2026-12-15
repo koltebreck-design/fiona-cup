@@ -34,7 +34,7 @@ export default function Home() {
           <Link
             key={m.href}
             href={m.href}
-            className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2"
+            className="float-card flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2"
           >
             <span className="flex flex-col">
               <span className="body font-bold">{m.label}</span>
@@ -63,8 +63,8 @@ function Hero({
   return (
     <>
       <section className="flex flex-col items-center gap-4 text-center">
-        <LogoMark size={176} />
-        <h1 className="wordmark-xl">Fiona</h1>
+        <LogoMark size={176} className="float-logo" />
+        <h1 className="wordmark-xl float-text">Fiona</h1>
         {detail && <p className="body text-ink-muted">{detail}</p>}
       </section>
       {action}
@@ -109,11 +109,11 @@ function HeroAction({ href, children, plus = false, label }: { href: string; chi
   return (
     <Link href={href} aria-label={label} className="mx-auto flex min-h-tap items-center justify-center gap-3 px-6 text-ink">
       <span className="flex flex-col items-center gap-2">
-        <span className="wordmark">{children}</span>
+        <span className="wordmark float-text">{children}</span>
         <span aria-hidden className="hero-line" />
       </span>
       {plus && (
-        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-full border border-ink">
+        <span aria-hidden className="float-shape flex h-8 w-8 items-center justify-center rounded-full border border-ink">
           <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
             <path d="M6 1v10M1 6h10" />
           </svg>

@@ -12,12 +12,17 @@ const TABS = [
 
 // Bottom navigation: one tile with round ends that floats above the bottom of the screen.
 // The page you're on gets a white circle behind its icon (dark icon inside) and a bold
-// white label; the others stay grey. Shape and word, not just color.
+// white label; the others stay grey. Shape and word, not just color. On Home it floats
+// over the grass like everything else there.
 export function TabBar() {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="sticky bottom-0 z-10 px-4 pb-4">
-      <ul className="mx-auto flex max-w-xl gap-1 rounded-full border border-line bg-surface-raised px-3 py-2">
+      <ul
+        className={`mx-auto flex max-w-xl gap-1 rounded-full border border-line bg-surface-raised px-3 py-2 ${
+          pathname === "/" ? "float-card" : ""
+        }`}
+      >
         {TABS.map((t) => {
           const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
           return (

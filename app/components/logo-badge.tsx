@@ -9,7 +9,17 @@ import { useId } from "react";
 // logo's own units, so at small sizes it would be as wide as the line and wash it out.
 const GLOW_FROM = 120;
 
-export function LogoMark({ size, decorative = false, draw = false }: { size: number; decorative?: boolean; draw?: boolean }) {
+export function LogoMark({
+  size,
+  decorative = false,
+  draw = false,
+  className = "",
+}: {
+  size: number;
+  decorative?: boolean;
+  draw?: boolean;
+  className?: string;
+}) {
   const glow = useId();
   const crisp = size < GLOW_FROM;
   const line = draw ? { pathLength: 1, className: "logo-draw" } : {};
@@ -18,7 +28,7 @@ export function LogoMark({ size, decorative = false, draw = false }: { size: num
       width={size}
       height={size}
       viewBox="0.6 0 150 150"
-      className="shrink-0 overflow-visible"
+      className={`shrink-0 overflow-visible ${className}`}
       role={decorative ? undefined : "img"}
       aria-label={decorative ? undefined : "Fiona Golf flamingo logo"}
       aria-hidden={decorative || undefined}
