@@ -6,11 +6,13 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
 import { CupTag, FionaTag, Tag } from "../components/ui/tag";
+import type { Database } from "@/lib/supabase/database.types";
 import { isAdmin } from "@/lib/admin-session";
 import { formatToPar } from "@/lib/scoring";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Hall } from "./actions";
 import { AddCarrier, RemoveCarrier } from "./admin-tools";
+import { Shelf, Trophy } from "./trophies";
 
 const COPY = {
   fame: { title: "Hall of Fame", caption: "Every Fiona Cup winner, by year.", empty: "The first name goes up when a Fiona Cup is finished. The Cup is waiting." },
@@ -78,39 +80,73 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
           <p className="caption text-ink-muted">{copy.empty}</p>
         </Card>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {rows.map((h, i) => {
-            const keeper = hall === "shame" && i === 0; // whoever has Fiona now: the Fiona spot
-            return (
-              <li
-                key={h.year}
-                className={`flex min-h-tap items-center gap-4 rounded-control border px-4 py-3 ${
-                  keeper ? "border-transparent bg-surface-raised shadow-glow" : "border-line bg-surface-raised"
-                }`}
-              >
-                <span className="score text-ink-muted">{h.year}</span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="heading">{h.player_name}</span>
-                    {keeper && <FionaTag />}
-                    {hall === "fame" && i === 0 && <CupTag />}
-                    {(counts.get(h.player_name) ?? 0) > 1 && <Tag tone="neutral">×{counts.get(h.player_name)}</Tag>}
-                  </span>
-                  {h.note && <span className="caption text-ink-muted">{h.note}</span>}
-                </span>
-                {h.net_to_par !== null && (
-                  <span className="flex flex-col items-end">
-                    <span className="score">{formatToPar(h.net_to_par)}</span>
-                    <span className="caption text-ink-muted">net</span>
-                  </span>
-                )}
-                {admin && <RemoveCarrier hall={hall} year={h.year} name={h.player_name} />}
-              </li>
-            );
-          })}
-        </ol>
+        <>
+          <Keeper hall={hall} row={rows[0]} count={counts.get(rows[0].player_name) ?? 1} admin={admin} />
+          {rows.length > 1 && (
+            <section aria-label={hall === "fame" ? "Past winners" : "Past carriers"} className="flex flex-col gap-4">
+              {shelves(rows.slice(1)).map((shelf) => (
+                <div key={shelf[0].year} className="flex flex-col gap-2">
+                  <ol className="grid grid-cols-4 items-start gap-2 px-1">
+                    {shelf.map((h) => (
+                      <li key={h.year} className="flex min-w-0 flex-col items-center gap-1 text-center">
+                        <Trophy hall={hall} width={hall === "fame" ? 40 : 34} />
+                        <span className="caption font-bold text-ink-muted">{h.year}</span>
+                        <span className="w-full break-words font-display font-bold">{h.player_name}</span>
+                        {(counts.get(h.player_name) ?? 0) > 1 && <Tag tone="neutral">×{counts.get(h.player_name)}</Tag>}
+                        {h.net_to_par !== null && <span className="caption text-ink-muted">{formatToPar(h.net_to_par)} net</span>}
+                        {h.note && <span className="w-full break-words caption text-ink-muted line-clamp-3">{h.note}</span>}
+                        {admin && <RemoveCarrier hall={hall} year={h.year} name={h.player_name} />}
+                      </li>
+                    ))}
+                  </ol>
+                  <Shelf />
+                </div>
+              ))}
+            </section>
+          )}
+        </>
       )}
       {admin && <AddCarrier key={hall} hall={hall} />}
     </>
+  );
+}
+
+type Row = Database["public"]["Tables"]["cup_winners"]["Row"];
+
+/** Past years, four trophies to a shelf, newest first. */
+function shelves(rows: Row[]): Row[][] {
+  const out: Row[][] = [];
+  for (let i = 0; i < rows.length; i += 4) out.push(rows.slice(i, i + 4));
+  return out;
+}
+
+/** The newest year on a shelf of its own: the Cup champ, or whoever has Fiona now (the Fiona spot). */
+function Keeper({ hall, row, count, admin }: { hall: Hall; row: Row; count: number; admin: boolean }) {
+  const shame = hall === "shame";
+  return (
+    <section aria-label={shame ? "Has Fiona now" : "The champ"} className="flex flex-col items-center gap-3 text-center">
+      <h2 className="label text-ink-muted">{shame ? "Has Fiona now" : "The champ"}</h2>
+      <Trophy hall={hall} width={shame ? 84 : 96} />
+      <div
+        className={`flex max-w-full flex-col items-center gap-1 rounded-control border bg-surface-raised px-6 py-2 ${
+          shame ? "border-transparent shadow-glow" : "border-amber"
+        }`}
+      >
+        <span className="flex flex-wrap items-center justify-center gap-2">
+          <span className="heading break-words">{row.player_name}</span>
+          {shame ? <FionaTag /> : <CupTag />}
+          {count > 1 && <Tag tone="neutral">×{count}</Tag>}
+        </span>
+        <span className="caption text-ink-muted">
+          {row.year}
+          {row.net_to_par !== null && ` · ${formatToPar(row.net_to_par)} net`}
+        </span>
+        {row.note && <span className="caption text-ink-muted">{row.note}</span>}
+        {admin && <RemoveCarrier hall={hall} year={row.year} name={row.player_name} />}
+      </div>
+      <div className="w-full">
+        <Shelf />
+      </div>
+    </section>
   );
 }

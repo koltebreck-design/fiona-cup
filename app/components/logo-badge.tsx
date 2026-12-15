@@ -8,6 +8,8 @@ import { useId } from "react";
 // empty Hall, the splash finale) are a crisp thin line with no glow: the blur is drawn in the
 // logo's own units, so at small sizes it would be as wide as the line and wash it out.
 const GLOW_FROM = 120;
+const RING = "M72 124.2 A49.3 49.3 0 1 1 86.7 123";
+const BIRD = "M72 124.2 L72 60 C61 68 52 82 49.7 94.7 L72 85.3 C80 82 87 79 90 75 C93 70 92 65 89.5 60 C87 55 85.5 50 87.5 46.5 C90 42 97 41 100.5 44.5 C103.5 47.5 103.5 55 102.5 62.5 L96.7 55.3";
 
 export function LogoMark({
   size,
@@ -55,8 +57,22 @@ export function LogoMark({
         strokeLinejoin="round"
         filter={crisp ? undefined : `url(#${glow})`}
       >
-        <path {...line} d="M72 124.2 A49.3 49.3 0 1 1 86.7 123" />
-        <path {...line} d="M72 124.2 L72 60 C61 68 52 82 49.7 94.7 L72 85.3 C80 82 87 79 90 75 C93 70 92 65 89.5 60 C87 55 85.5 50 87.5 46.5 C90 42 97 41 100.5 44.5 C103.5 47.5 103.5 55 102.5 62.5 L96.7 55.3" />
+        <path {...line} d={RING} />
+        <path {...line} d={BIRD} />
+      </g>
+    </svg>
+  );
+}
+
+/** The Hall of Shame trophy: the logo standing on a small plinth. Always crisp (no glow). */
+export function FionaTrophy({ width }: { width: number }) {
+  return (
+    <svg width={width} height={width * 1.25} viewBox="26 24 106 132" className="shrink-0" aria-hidden="true">
+      <g fill="none" stroke="#F46BAA" strokeWidth={(1.5 * 106) / width} strokeLinecap="round" strokeLinejoin="round">
+        <path d={RING} />
+        <path d={BIRD} />
+        <path d="M54 140h50v10H54z" />
+        <path d="M48 150h62" />
       </g>
     </svg>
   );
