@@ -6,7 +6,10 @@ import type { Hole } from "@/lib/scoring";
 import { rowTags, type TagGames } from "@/lib/side-game-tags";
 import type { GamePlayer } from "@/lib/side-games";
 import { buildBoard, groupProgress, type BoardScore } from "@/lib/standings";
+import { scorecard } from "@/lib/scorecard";
+import { GroupCard, PlayerCard } from "./scorecard-views";
 import { StandingRow } from "./standing-row";
+import { Tabs } from "./ui/tabs";
 import { Tag } from "./ui/tag";
 import { useLiveScores, type ClosestMark, type LiveState } from "./use-live-scores";
 
@@ -28,7 +31,7 @@ function useLiveBoard(props: LiveBoardProps) {
   const { scores, beerPutts, closest, state } = useLiveScores(props.eventId, props.scores, props.beerPutts, props.closest);
   const board = buildBoard(props.holes, props.players, scores, props.isCup);
   const tags = rowTags(board, { ...props, scores, beerPutts, closest });
-  return { board, tags, state };
+  return { board, tags, state, scores };
 }
 
 /** Live / reconnecting badge: a dot shape plus a word, never color alone. */
@@ -38,9 +41,19 @@ export function LiveBadge({ state }: { state: LiveState }) {
   return <Tag tone="amber">○ Checking every 30s</Tag>;
 }
 
-/** The full leaderboard, updating as scores are saved. */
+/**
+ * The full leaderboard, updating as scores are saved.
+ * Standings: tap a player to open their scorecard. Scorecard: everyone on one card.
+ */
 export function LiveBoard(props: LiveBoardProps) {
-  const { board, tags, state } = useLiveBoard(props);
+  const { board, tags, state, scores } = useLiveBoard(props);
+  const cards = board.rows.map((r) => ({
+    id: r.player.id,
+    name: r.player.name,
+    netToPar: r.netToPar,
+    started: r.thru > 0,
+    card: scorecard(props.holes, r.player.id, r.player.courseHcp, scores),
+  }));
   return (
     <>
       <div className="flex items-center justify-between gap-3">
@@ -52,11 +65,31 @@ export function LiveBoard(props: LiveBoardProps) {
           No players in this round yet.
         </p>
       ) : (
-        <ol className="flex flex-col gap-2">
-          {board.rows.map((r) => (
-            <StandingRow key={r.player.id} row={r} position={r.position} tags={tags.get(r.player.id) ?? []} />
-          ))}
-        </ol>
+        <Tabs
+          tabs={[
+            {
+              id: "standings",
+              label: "Standings",
+              content: (
+                <div className="flex flex-col gap-2">
+                  <p className="caption text-ink-muted">Tap a player to see their card.</p>
+                  <ol className="flex flex-col gap-2">
+                    {board.rows.map((r, i) => (
+                      <StandingRow
+                        key={r.player.id}
+                        row={r}
+                        position={r.position}
+                        tags={tags.get(r.player.id) ?? []}
+                        details={<PlayerCard card={cards[i].card} netToPar={r.netToPar} />}
+                      />
+                    ))}
+                  </ol>
+                </div>
+              ),
+            },
+            { id: "card", label: "Scorecard", content: <GroupCard rows={cards} /> },
+          ]}
+        />
       )}
     </>
   );

@@ -51,7 +51,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
-- `app/components/`: the header, bottom tab bar, logo (`LogoMark` in `logo-badge.tsx`) and leaderboard row.
+- `app/components/`: the header (hidden on Home, which has its own big logo and theme switch),
+  bottom tab bar, logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
+  (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
   Both are covered by `npm test` (tests in `tests/`). Change the math only with a
@@ -82,6 +84,10 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
   check. Tested in `tests/results.test.ts`.
+- `lib/scorecard.ts`: one player's card hole by hole (Out, In, strokes, net). Tested in
+  `tests/scorecard.test.ts`.
+- `app/share/` and `lib/qr.ts`: the Share screen, a QR code of the app's address
+  (always dark on white so every camera reads it) plus Share and Copy link buttons.
 - `lib/side-game-tags.ts`: which leaderboard tags each player gets (`rowTags()`): CUP, FIONA,
   BAR TAB, SKIN DEALER, SNIPER, SNAKEBIT, HUSTLER. Tested in `tests/side-game-tags.test.ts`.
 - `app/setup/finish-round.tsx`: "Finish the round" (`finishRound` in `app/setup/actions.ts`)
