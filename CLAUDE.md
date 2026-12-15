@@ -153,7 +153,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
 - Home: the logo, FIONA with GOLF under it (words, not a button), "Join a round" only while a round
-  is on that this phone hasn't joined, and a row of four line icons on round glass tiles (`glass-tile`: Scorecards, Hall, People, Share); the board,
+  is on that this phone hasn't joined, and a row of four line icons on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -253,7 +253,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   tab, the QR card on Share, the scorecard grid (its frozen name column must hide what scrolls
   under it) and the wrap-up. Write `backdrop-filter` without the `-webkit-` copy: the build adds it.
 - **No pill shapes. No drop shadows.** Exceptions: the header's flamingo button (`.logo-button`);
-  on Home, the round glass tiles (`glass-tile`, shadow `--glass-shadow`) and the menu's float;
+  on Home, the menu's float;
   the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
   button in the middle; and on Home only,

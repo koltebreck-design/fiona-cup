@@ -32,6 +32,15 @@ export default function Home() {
       {/* Centered in the space between GOLF and the menu. */}
       <div className="flex flex-1 flex-col justify-center">
         <nav aria-label="More" className="flex justify-around">
+          {/* The icons' aqua gradient (mint to sky), drawn once and shared by all four. */}
+          <svg aria-hidden width="0" height="0" className="absolute">
+            <defs>
+              <linearGradient id="home-icon-aqua" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" className="aqua-from" />
+                <stop offset="1" className="aqua-to" />
+              </linearGradient>
+            </defs>
+          </svg>
           {MORE.map((m) => (
             <Link
               key={m.href}
@@ -39,9 +48,10 @@ export default function Home() {
               aria-label={m.aria}
               className="flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control px-2 py-2"
             >
-              {/* A round glass tile, like an iPhone's, with the line icon inside. */}
-              <span className="glass-tile grid h-tap-big w-tap-big place-items-center rounded-full">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8 text-accent-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              {/* A round tile of the app's clear glass with a soft shine across the top, and the
+                  line icon in the aqua gradient. */}
+              <span className="glass glass-shine grid h-tap-big w-tap-big place-items-center rounded-full border border-line">
+                <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="url(#home-icon-aqua)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d={m.icon} />
                 </svg>
               </span>
