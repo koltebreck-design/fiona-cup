@@ -6,7 +6,6 @@ import { LiveSummary } from "./components/live-board";
 import { ThemeToggle } from "./components/theme-toggle";
 import { Card } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
-import { Tag } from "./components/ui/tag";
 import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
@@ -17,7 +16,7 @@ const MORE = [
   { href: "/hall", label: "Hall of Fame & Shame", detail: "Every Cup winner and Fiona carrier, by year" },
   { href: "/share", label: "Share the app", detail: "A QR code friends can scan to open Fiona Golf" },
   { href: "/players", label: "Players and handicaps", detail: "Course handicaps for today" },
-  { href: "/setup", label: "Setup", detail: "Admin only: new rounds, course, code and side games" },
+  { href: "/setup", label: "Setup", detail: "New rounds, course, code and side games" },
 ];
 
 export default function Home() {
@@ -26,7 +25,7 @@ export default function Home() {
       <div className="-mb-6 flex justify-end">
         <ThemeToggle />
       </div>
-      <Suspense fallback={<Hero subtitle="Golf" detail="Loading the round…" />}>
+      <Suspense fallback={<Hero />}>
         <RoundHero />
       </Suspense>
 
@@ -50,26 +49,16 @@ export default function Home() {
   );
 }
 
-const STATUS = {
-  setup: { text: "Getting ready", tone: "neutral" },
-  live: { text: "Round in progress", tone: "go" },
-  final: { text: "✓ Final", tone: "neutral" },
-} as const;
-
 /**
  * The top of Home: the flamingo on the app background, then the thin wordmark.
- * FIONA is in big thin capitals; the line under it says CUP · 2026 or GOLF.
+ * FIONA in big thin capitals. A line under it only when there is no round to show.
  */
 function Hero({
-  subtitle,
   detail,
-  tag,
   action,
   after,
 }: {
-  subtitle: string;
-  detail: string;
-  tag?: ReactNode;
+  detail?: string;
   action?: ReactNode;
   after?: ReactNode;
 }) {
@@ -77,12 +66,8 @@ function Hero({
     <>
       <section className="flex flex-col items-center gap-4 text-center">
         <LogoMark size={176} />
-        <h1 className="flex flex-col items-center gap-1">
-          <span className="wordmark-xl">Fiona</span>
-          <span className="wordmark text-ink-muted">{subtitle}</span>
-        </h1>
-        <p className="body text-ink-muted">{detail}</p>
-        {tag}
+        <h1 className="wordmark-xl">Fiona</h1>
+        {detail && <p className="body text-ink-muted">{detail}</p>}
       </section>
       {action}
       {after}
@@ -96,33 +81,20 @@ async function RoundHero() {
   if (loaded.state !== "ready") {
     return (
       <Hero
-        subtitle="Golf"
-        detail={loaded.state === "empty" ? "No round set up yet. The organizer starts one in Setup." : loaded.reason}
+        detail={loaded.state === "empty" ? "No round set up yet." : loaded.reason}
+        action={loaded.state === "empty" ? <HeroAction href="/setup">New round</HeroAction> : undefined}
       />
     );
   }
   const { event } = loaded.data;
-  const date = new Date(`${event.play_date}T12:00:00Z`).toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
   const joined = me?.eventId === event.id;
-  const status = STATUS[event.status];
   return (
     <Hero
-      subtitle={event.kind === "cup" ? `Cup · ${event.year}` : "Golf"}
-      detail={`${date} · ${event.course_name}`}
-      tag={
-        <span className="flex flex-wrap justify-center gap-2">
-          <Tag tone={event.kind === "cup" ? "accent" : "neutral"}>{event.kind === "cup" ? "Fiona Cup" : "Regular round"}</Tag>
-          <Tag tone={status.tone}>{status.text}</Tag>
-        </span>
-      }
       action={
+        // Once a round is finished, Home starts the next one (anyone can). While one is on,
+        // it takes you to your card instead, so nobody replaces a live round by accident.
         event.status === "final" ? (
-          <HeroAction href="/results">See the results</HeroAction>
+          <HeroAction href="/setup?new=1">New round</HeroAction>
         ) : (
           <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join the round"}</HeroAction>
         )
@@ -137,19 +109,14 @@ async function RoundHero() {
 }
 
 /**
- * Home's main action, drawn like the wordmark: thin spaced capitals in a thin outline,
- * with an arrow. Quieter than a filled button, so it belongs with the flamingo above it.
+ * Home's main action, drawn like the wordmark: thin spaced capitals with a short line
+ * under them, and no box. It belongs with the flamingo and FIONA above it.
  */
 function HeroAction({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <Link
-      href={href}
-      className="flex min-h-tap w-full items-center justify-center gap-3 rounded-control border border-ink px-6 text-ink"
-    >
-      <span className="wordmark-sm font-normal">{children}</span>
-      <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <path d="M4 12h16m-6-6 6 6-6 6" />
-      </svg>
+    <Link href={href} className="mx-auto flex min-h-tap flex-col items-center justify-center gap-2 px-6 text-ink">
+      <span className="wordmark">{children}</span>
+      <span aria-hidden className="w-12 border-t border-ink" />
     </Link>
   );
 }

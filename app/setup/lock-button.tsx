@@ -8,7 +8,7 @@ export function LockButton() {
   const [pending, start] = useTransition();
   return (
     <Button variant="quiet" disabled={pending} onClick={() => start(() => lockSetup())}>
-      Lock setup on this phone
+      Lock admin tools on this phone
     </Button>
   );
 }

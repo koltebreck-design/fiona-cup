@@ -66,8 +66,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   phone gets on the Join screen (round + player, 2 days, cancelled by changing the round code).
 - `app/join/actions.ts` and `app/score/actions.ts`: Join and score saving. `saveHole`
   checks the player pass and only saves scores for the player's own foursome.
-- `app/setup/actions.ts`: the server actions that save Setup and Players. Each one
-  starts with `requireAdmin()`.
+- `app/setup/actions.ts`: the server actions that save Setup and Players. Anyone with the app
+  can set up a round, add players and finish or reopen a round, so the group runs it without
+  the organizer. Only `clearScores` (wipe every score) starts with `requireAdmin()`.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
   Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
 - `lib/side-games.ts`: Skins, Snake and Nassau math (tested in `tests/side-games.test.ts`).
@@ -85,7 +86,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
   check. Tested in `tests/results.test.ts`.
 - `app/components/splash.tsx`: the launch screen (the flamingo draws in, FIONA rises, then one
-  headline per game morphs into the next, then it fades; "Skip" ends it). Pure CSS timing in
+  headline per game morphs into the next at a slow-reader pace (`STEP`); as each one ends its
+  icon docks into a ring of seven, and the finale turns the ring around the flamingo before it
+  melts away; "Skip" ends it). Pure CSS timing in
   `app/globals.css`, once per visit (the script in `app/layout.tsx`). Always dark. iPhone launch
   images are in `public/splash/`, listed in `app/layout.tsx` metadata.
 - `app/score/tee-order.tsx`: "Spin the tee" on the Score screen. The server picks a fair order
@@ -125,7 +128,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   by hand in the Supabase dashboard: add a new migration file instead, and update
   `lib/supabase/database.types.ts` in the same pull request.
 - Admin access: the admin code is the `ADMIN_CODE` environment variable on Vercel
-  (production only). Typing it on Setup saves a signed 30-day pass cookie
+  (production only). It unlocks only the admin tools: clearing every score (Setup) and adding
+  past years to the Hall of Fame and Shame. Typing it saves a signed 30-day pass cookie
   (`lib/admin-session.ts`). Changing the code cancels every pass.
 - Security model: phones (the `anon` role) can only READ, and can't read
   `event_secrets` (the round code). Every write goes through the server

@@ -5,7 +5,6 @@ import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { Tag } from "../components/ui/tag";
 import { adminCodeIsSet, isAdmin } from "@/lib/admin-session";
 import { loadCurrentEvent, loadJoinCode, roundTitle } from "@/lib/data/event";
 import { AdminUnlock } from "./admin-unlock";
@@ -21,7 +20,7 @@ import { LockButton } from "./lock-button";
 export default function SetupPage({ searchParams }: PageProps<"/setup">) {
   return (
     <Page>
-      <PageTitle title="Setup" caption="Round type, course, round code, holes and side games." aside={<Tag tone="amber">Admin</Tag>} />
+      <PageTitle title="Setup" caption="Round type, course, round code, holes and side games. Anyone in the group can set up a round." />
       <Suspense fallback={<DbStatusLoading />}>
         <DbStatus />
       </Suspense>
@@ -34,17 +33,7 @@ export default function SetupPage({ searchParams }: PageProps<"/setup">) {
 
 async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["searchParams"] }) {
   await cookies(); // read on every visit
-  if (!adminCodeIsSet()) {
-    return (
-      <Card>
-        <CardTitle>Admin code not set</CardTitle>
-        <p className="caption text-ink-muted">
-          Add an ADMIN_CODE setting to this project in Vercel (Settings → Environment Variables), then redeploy.
-        </p>
-      </Card>
-    );
-  }
-  if (!(await isAdmin())) return <AdminUnlock />;
+  const admin = await isAdmin();
 
   const loaded = await loadCurrentEvent();
   if (loaded.state === "offline") {
@@ -105,7 +94,11 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
           <Card className="flex items-center justify-between gap-3">
             <span className="flex flex-col">
               <span className="body font-bold">New round</span>
-              <span className="caption text-ink-muted">Starts from the last round&apos;s course. Change what you need.</span>
+              <span className="caption text-ink-muted">
+                {current.event.status === "live"
+                  ? "A round is in progress. Saving a new one moves everyone over to it, so finish this one first."
+                  : "Starts from the last round's course. Change what you need."}
+              </span>
             </span>
             <ButtonLink href="/setup" variant="quiet">Cancel</ButtonLink>
           </Card>
@@ -134,8 +127,15 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
       )}
       <EventForm key={initial.eventId ?? "new"} initial={initial} copyFrom={copyFrom} />
       {!startNew && current && current.event.status === "setup" && <Finish current={current} />}
-      {!startNew && current && <ClearScores eventId={current.event.id} holesSaved={current.scores.length} />}
-      <LockButton />
+      {/* Wiping every score is the one thing that still needs the admin code. */}
+      {!startNew && current && (admin ? (
+        <>
+          <ClearScores eventId={current.event.id} holesSaved={current.scores.length} />
+          <LockButton />
+        </>
+      ) : (
+        adminCodeIsSet() && <AdminUnlock />
+      ))}
     </>
   );
 }
