@@ -4,7 +4,6 @@ import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
-import { isAdmin } from "@/lib/admin-session";
 import { loadCurrentEvent } from "@/lib/data/event";
 import { NEW_PLAYER, PlayerEditor } from "./player-editor";
 import { PlayerRow } from "./player-row";
@@ -28,7 +27,7 @@ export default function PlayersPage() {
 
 async function PlayersBody() {
   await cookies(); // read on every visit
-  const [loaded, admin] = await Promise.all([loadCurrentEvent(), isAdmin()]);
+  const loaded = await loadCurrentEvent();
 
   if (loaded.state !== "ready") {
     return (
@@ -91,7 +90,7 @@ async function PlayersBody() {
                     courseHandicap: p.courseHandicap,
                     nassauTeam: p.nassauTeam,
                   }}
-                  admin={admin}
+                  admin
                   eventId={event.id}
                   course={course}
                   nassauOn={event.nassau_on}
@@ -103,14 +102,10 @@ async function PlayersBody() {
         );
       })}
 
-      {admin ? (
-        <Card>
-          <CardTitle>Add a player</CardTitle>
-          <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} roster={places} />
-        </Card>
-      ) : (
-        <p className="caption text-center text-ink-muted">To add or change players, unlock Setup with the admin code.</p>
-      )}
+      <Card>
+        <CardTitle>Add a player</CardTitle>
+        <PlayerEditor eventId={event.id} course={course} nassauOn={event.nassau_on} initial={NEW_PLAYER} roster={places} />
+      </Card>
     </>
   );
 }

@@ -10,10 +10,10 @@ export function AdminUnlock() {
   const [state, action, pending] = useActionState<ActionState, FormData>(unlockSetup, { ok: false });
   return (
     <Card>
-      <CardTitle>Admin only</CardTitle>
+      <CardTitle>Admin tools</CardTitle>
       <form action={action} className="flex flex-col gap-4">
         <p className="caption text-ink-muted">
-          Enter the admin code to change the round and players. This phone stays unlocked for 30 days.
+          Clearing every score in a round needs the admin code. This phone stays unlocked for 30 days.
         </p>
         <Field
           label="Admin code"
@@ -24,8 +24,8 @@ export function AdminUnlock() {
           required
         />
         <FormMessage state={state.ok ? null : state} />
-        <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Checking…" : "Unlock setup"}
+        <Button type="submit" disabled={pending}>
+          {pending ? "Checking…" : "Unlock admin tools"}
         </Button>
       </form>
     </Card>

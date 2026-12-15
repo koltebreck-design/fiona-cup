@@ -16,8 +16,9 @@ import {
   type FieldErrors,
 } from "@/lib/setup-rules";
 
-// Everything in this file runs on the server. Every action that changes data
-// checks for the admin pass first, because anyone could call these directly.
+// Everything in this file runs on the server. Anyone with the app can set up rounds,
+// players and finish a round, so the group can run it without the organizer.
+// Wiping every score (clearScores) still needs the admin pass.
 
 export type ActionState = { ok: boolean; message?: string; errors?: FieldErrors; at?: number };
 
@@ -41,7 +42,6 @@ export async function lockSetup(): Promise<void> {
 // ---------- The round, course and holes ----------
 
 export async function saveEvent(_prev: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
   const parsed = parseEventForm(form);
   if (!parsed.ok) return fail("Some details need fixing (marked below).", parsed.errors);
   const v = parsed.value;
@@ -169,7 +169,6 @@ function playerError(message: string): ActionState {
 }
 
 export async function savePlayer(_prev: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
   const eventId = String(form.get("eventId") ?? "");
   const playerId = String(form.get("playerId") ?? "") || null; // empty = adding a new player
   const parsed = parsePlayerForm(form);
@@ -217,7 +216,6 @@ export async function savePlayer(_prev: ActionState, form: FormData): Promise<Ac
 }
 
 export async function removePlayer(_prev: ActionState, form: FormData): Promise<ActionState> {
-  await requireAdmin();
   const eventId = String(form.get("eventId") ?? "");
   const playerId = String(form.get("playerId") ?? "");
   const db = supabaseServer();
@@ -259,7 +257,6 @@ export async function clearScores(eventId: string): Promise<ActionState> {
 
 /** Locks the scores and puts up the results. In a Fiona Cup, the winner joins the Hall of Fame and Fiona's carrier the Hall of Shame. */
 export async function finishRound(eventId: string): Promise<ActionState> {
-  await requireAdmin();
   const loaded = await loadCurrentEvent();
   if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("Only the current round can be finished. Reload Setup.");
   const { event } = loaded.data;
@@ -288,7 +285,6 @@ export async function finishRound(eventId: string): Promise<ActionState> {
 
 /** Undo "finish": scores can be changed again, and a Cup's Hall of Fame and Shame lines come down until it's finished again. */
 export async function reopenRound(eventId: string): Promise<ActionState> {
-  await requireAdmin();
   const db = supabaseServer();
   const event = await db.from("events").select("kind, year, status").eq("id", eventId).maybeSingle();
   if (!event.data) return fail("Couldn't find this round. Reload Setup.");
