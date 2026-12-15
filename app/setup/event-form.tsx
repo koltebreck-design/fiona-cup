@@ -23,6 +23,7 @@ export type EventFormValues = {
   slope: string;
   pars: string[]; // 18
   strokeIndexes: string[]; // 18
+  yards: string[]; // 18, blank when not known
   skinsOn: boolean;
   closestToPinOn: boolean;
   snakeOn: boolean;
@@ -63,7 +64,7 @@ export function EventForm({
   const err = state.ok ? {} : (state.errors ?? {});
 
   const set = <K extends keyof EventFormValues>(key: K, value: EventFormValues[K]) => setV((s) => ({ ...s, [key]: value }));
-  const setHole = (key: "pars" | "strokeIndexes", i: number, value: string) =>
+  const setHole = (key: "pars" | "strokeIndexes" | "yards", i: number, value: string) =>
     setV((s) => ({ ...s, [key]: s[key].map((x, j) => (j === i ? value : x)) }));
 
   const parTotal = (from: number, to: number) => v.pars.slice(from, to).reduce((sum, p) => sum + (Number(p) || 0), 0);
@@ -72,7 +73,7 @@ export function EventForm({
     ? checkStrokeIndexes(v.strokeIndexes.map((s, i) => ({ number: i + 1, par: Number(v.pars[i]), strokeIndex: Number(s) })))
     : null;
   const siMissing = v.strokeIndexes.filter((x) => x === "").length;
-  const holeErrors = Object.keys(err).some((k) => k === "holes" || k.startsWith("par-") || k.startsWith("si-"));
+  const holeErrors = Object.keys(err).some((k) => k === "holes" || k.startsWith("par-") || k.startsWith("si-") || k.startsWith("yards-"));
   // Something to fix in the holes opens them by itself.
   const showHoles = holesOpen || holeErrors || !!siProblem;
 
@@ -151,7 +152,7 @@ export function EventForm({
             <span className="heading">Holes</span>
             <span className="caption text-ink-muted">
               Out {parTotal(0, 9)} · In {parTotal(9, 18)} · Par {parTotal(0, 18)} ·{" "}
-              {siMissing === 0 ? "stroke index set" : `${siMissing} stroke index${siMissing === 1 ? "" : "es"} missing`}
+              {siMissing === 0 ? "HCP set" : `${siMissing} HCP missing`}
             </span>
           </span>
           <span className="flex items-center gap-2 caption font-bold text-accent-ink">
@@ -164,8 +165,8 @@ export function EventForm({
         {/* Folded holes are only hidden, so their values are still sent when you save. */}
         <div id="holes-list" className={showHoles ? "mt-3" : "hidden"}>
         <p className="caption mb-3 text-ink-muted">
-          Stroke index (SI) ranks the holes from 1 (hardest) to 18 (easiest). It&apos;s on the scorecard, often as
-          &quot;HCP&quot;.
+          The hole handicap (HCP, also called stroke index) ranks the holes from 1 (hardest) to 18 (easiest). It&apos;s on
+          the scorecard. Yards are optional.
         </p>
         {(err.holes || siProblem) && <p className="caption mb-3 text-danger">✕ {err.holes ?? siProblem}</p>}
         {[
@@ -173,17 +174,18 @@ export function EventForm({
           { title: "In", from: 9 },
         ].map((nine) => (
           <div key={nine.title} className="mb-4 flex flex-col gap-2">
-            <div className="grid grid-cols-3 gap-2 px-1 caption text-ink-muted" aria-hidden>
+            <div className="grid grid-cols-4 gap-2 px-1 caption text-ink-muted" aria-hidden>
               <span>Hole</span>
               <span>Par</span>
-              <span>SI</span>
+              <span>HCP</span>
+              <span>Yards</span>
             </div>
             {v.pars.slice(nine.from, nine.from + 9).map((par, k) => {
               const i = nine.from + k;
               const n = i + 1;
-              const holeErr = err[`par-${n}`] ?? err[`si-${n}`];
+              const holeErr = err[`par-${n}`] ?? err[`si-${n}`] ?? err[`yards-${n}`];
               return (
-                <div key={n} className="grid grid-cols-3 items-center gap-2">
+                <div key={n} className="grid grid-cols-4 items-center gap-2">
                   <span className="body font-bold">Hole {n}</span>
                   <select
                     name={`par-${n}`}
@@ -210,7 +212,19 @@ export function EventForm({
                       holeErr ? "border-accent-line border-danger" : "border-line-strong"
                     }`}
                   />
-                  {holeErr && <span className="caption col-span-3 text-danger">✕ {holeErr}</span>}
+                  <input
+                    name={`yards-${n}`}
+                    aria-label={`Hole ${n} yards`}
+                    aria-invalid={err[`yards-${n}`] ? true : undefined}
+                    inputMode="numeric"
+                    maxLength={3}
+                    value={v.yards[i]}
+                    onChange={(e) => setHole("yards", i, e.target.value.replace(/\D/g, "").slice(0, 3))}
+                    className={`min-h-tap w-full rounded-control border bg-surface-sunken px-3 body ${
+                      err[`yards-${n}`] ? "border-accent-line border-danger" : "border-line-strong"
+                    }`}
+                  />
+                  {holeErr && <span className="caption col-span-4 text-danger">✕ {holeErr}</span>}
                 </div>
               );
             })}

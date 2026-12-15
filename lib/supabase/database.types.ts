@@ -60,7 +60,7 @@ export type Database = {
       >;
       event_secrets: Table<{ event_id: string; join_code: string }, "event_id" | "join_code">;
       holes: Table<
-        { event_id: string; number: number; par: number; stroke_index: number },
+        { event_id: string; number: number; par: number; stroke_index: number; /** Length in yards; null when not known. */ yards: number | null },
         "event_id" | "number" | "par" | "stroke_index"
       >;
       event_players: Table<

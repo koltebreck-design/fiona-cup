@@ -92,6 +92,15 @@ describe("Setup form", () => {
     expect(!r.ok && r.errors["par-4"]).toBeTruthy();
   });
 
+  it("keeps hole yards, which may be blank, and rejects impossible ones", () => {
+    const ok = parseEventForm(eventForm({ "yards-1": "412", "yards-2": "" }));
+    expect(ok.ok && ok.value.holes[0].yards).toBe(412);
+    expect(ok.ok && ok.value.holes[1].yards).toBe(null);
+    const bad = parseEventForm(eventForm({ "yards-3": "0", "yards-4": "1500" }));
+    expect(!bad.ok && bad.errors["yards-3"]).toBeTruthy();
+    expect(!bad.ok && bad.errors["yards-4"]).toBeTruthy();
+  });
+
   it("allows an empty first tee time", () => {
     const r = parseEventForm(eventForm({ firstTee: "" }));
     expect(r.ok && r.value.firstTee).toBeNull();
