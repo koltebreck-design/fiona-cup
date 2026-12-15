@@ -116,6 +116,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   `cup_winners` and the Fiona carrier to `fiona_carriers`. "Reopen round" undoes both. Results (`app/results/`) shows only a final round.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
+  Shown as trophy shelves: the newest year on a shelf of its own (the Cup champ, or whoever has
+  Fiona now, with the Fiona-spot glow), past years four to a shelf below. Trophies are in
+  `app/hall/trophies.tsx`: a gold cup (`amber-ink`) for Fame, the logo on a plinth (`FionaTrophy`
+  in `logo-badge.tsx`, the logo's own pink, never glowing) for Shame.
 - Never name a file `page.tsx` inside `app/components/`: Next.js treats it as a page.
 - With Cache Components on, call `await io()` (from `next/cache`) before reading the
   time (`Date.now()`, `new Date()`) in a Server Component, inside a `<Suspense>`.
