@@ -55,7 +55,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile with Home, Score, Board and Games,
   plus the round Settings button to its right: a gear around a golf ball, a teal ring, solid
   teal on the Settings pages), the grass behind every screen
-  (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: grass in `go` green at 14% in dark mode, a gray paper grain in `ink` at 22% in light mode), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
+  (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: a tight green (fine even speckle) in `go` green at 30% in dark mode, a gray paper grain in `ink` at 22% in light mode), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
 - `lib/scoring.ts`: golf math (course handicap, strokes per hole, net double
   bogey, countback). `lib/setup-rules.ts`: checks for the Setup and Players forms.
