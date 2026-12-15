@@ -52,7 +52,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
 - `app/components/`: the header (hidden on Home, which has its own big logo; docked at the top with
-  a solid `bg-surface` so nothing scrolls behind it; its flamingo sits on a round 3D button,
+  a solid `bg-surface` so nothing scrolls behind it (`fixed`, not `sticky`, so pulling the page
+  down on an iPhone never drags it; a 72px spacer under it); its flamingo sits on a round 3D button,
   `.logo-button` in `app/globals.css`, shadow `--logo-button-shadow`; the logo is the way
   home, your picture is top right on every screen, Home included),
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile: Score, Board, Play, Games, Settings.
@@ -152,7 +153,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
 - Home: the logo, FIONA with GOLF under it (words, not a button), "Join a round" only while a round
-  is on that this phone hasn't joined, and a row of three line icons (Scorecards, Hall, Share); the board,
+  is on that this phone hasn't joined, and a row of three line icons on round glass tiles (`glass-tile`: Scorecards, Hall, Share); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -234,6 +235,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots, score circles, profile pictures and the menu's Play button.
 - **No pill shapes. No drop shadows.** Exceptions: the header's flamingo button (`.logo-button`);
+  on Home, the glass tiles (`glass-tile`, shadow `--glass-shadow`) and the clear-glass menu tile
+  (`glass-bar`; on other screens the menu stays solid `bg-surface-raised`);
   the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
   button in the middle; and on Home only,

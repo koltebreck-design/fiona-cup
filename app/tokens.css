@@ -38,6 +38,8 @@
   --float-logo: 0 16px 4px rgba(0, 0, 0, 1);
   /* The header's flamingo button (thin rim, soft shine): its shadow underneath. */
   --logo-button-shadow: 0 4px 3px rgba(0, 0, 0, 0.9);
+  /* Home's glass tiles (Scorecards, Hall, Share): their soft shadow. */
+  --glass-shadow: 0 6px 12px rgba(0, 0, 0, 0.35);
 }
 [data-theme="light"] {
   --surface: #F4F4F5;
@@ -74,6 +76,7 @@
   --float-text: 0 8px 6px rgba(0, 0, 0, 0.18);
   --float-logo: 0 16px 4px rgba(0, 0, 0, 0.22);
   --logo-button-shadow: 0 4px 3px rgba(0, 0, 0, 0.22);
+  --glass-shadow: 0 6px 12px rgba(0, 0, 0, 0.12);
 }
 :root {
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px;  --space-4: 16px;
