@@ -152,8 +152,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`app/results/`) lists every round (`loadRoundList()`); `/results?round=<id>` shows one round
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
-- Home: the logo, FIONA with GOLF under it (words, not a button), "Join a round" only while a round
-  is on that this phone hasn't joined, and a row of four line icons on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
+- Home: the logo, FIONA with GOLF under it (words, not a button), and a row of four line icons on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -263,6 +262,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   line with no glow, so they stay sharp.
 - **Tap targets are at least 56px** (`min-h-tap`). The Score screen's player tiles use the compact
   `Stepper` (56px buttons, strokes and putts side by side) so a whole foursome fits on a phone.
+- **No new text on Home, ever, unless the owner explicitly asks for it.** Home is only the logo,
+  FIONA, GOLF, the four icon tiles with their one-word labels, and the profile picture. No
+  headlines, prompts, buttons or links (no "Join a round"): joining lives on Score and Board.
 - **No redundant buttons on Home.** Never repeat there what the menu already does (Play starts a
   round or opens your card).
 - **Leaderboard tags each have their own color**, so a glance tells them apart:
