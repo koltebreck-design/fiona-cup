@@ -100,7 +100,7 @@ export function Feed(props: FeedProps) {
       {error && <p className="caption text-danger" role="alert">✕ {error}</p>}
       <ol className="flex flex-col gap-3">
         {list.map((m) => (
-          <li key={m.key} className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-4">
+          <li key={m.key} className="flex flex-col gap-3 rounded-card border border-line glass p-4">
             <div className="flex flex-col gap-1">
               <span className="flex items-center gap-2">
                 <Tag tone={KIND[m.kind].tone}>{KIND[m.kind].label}</Tag>

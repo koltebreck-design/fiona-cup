@@ -128,7 +128,7 @@ function Keeper({ hall, row, count, admin }: { hall: Hall; row: Row; count: numb
       <h2 className="label text-ink-muted">{shame ? "Has Fiona now" : "The champ"}</h2>
       <Trophy hall={hall} width={shame ? 84 : 96} />
       <div
-        className={`flex max-w-full flex-col items-center gap-1 rounded-control border bg-surface-raised px-6 py-2 ${
+        className={`flex max-w-full flex-col items-center gap-1 rounded-control border glass px-6 py-2 ${
           shame ? "border-transparent shadow-glow" : "border-amber"
         }`}
       >

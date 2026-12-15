@@ -56,7 +56,7 @@ export function PublicProfile({
       </section>
 
       {friend === "me" ? (
-        <Link href="/profile" className="inline-flex min-h-tap items-center justify-center rounded-control border border-line-strong bg-surface-raised px-6 label text-ink">
+        <Link href="/profile" className="inline-flex min-h-tap items-center justify-center rounded-control border border-line-strong glass px-6 label text-ink">
           Edit your profile
         </Link>
       ) : friend !== null ? (
@@ -69,7 +69,7 @@ export function PublicProfile({
 
       <dl className="grid grid-cols-4 gap-2">
         {numbers.map((n) => (
-          <div key={n.label} className="flex flex-col items-center gap-1 rounded-control border border-line bg-surface-raised px-2 py-3">
+          <div key={n.label} className="flex flex-col items-center gap-1 rounded-control border border-line glass px-2 py-3">
             <dt className="caption text-ink-muted">{n.label}</dt>
             <dd className="score">{n.value}</dd>
           </div>

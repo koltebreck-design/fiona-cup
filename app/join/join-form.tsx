@@ -93,7 +93,7 @@ export function JoinForm() {
                       <label
                         key={p.id}
                         className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-control border px-3 ${
-                          selected ? "border-accent-line border-accent bg-surface-raised" : "border-line bg-surface-raised"
+                          selected ? "border-accent-line border-accent glass" : "border-line glass"
                         }`}
                       >
                         <input type="radio" name="player" value={p.id} checked={selected} onChange={() => setPlayerId(p.id)} className="sr-only" />

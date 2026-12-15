@@ -9,7 +9,7 @@ const base =
 
 const variants: Record<Variant, string> = {
   primary: "bg-primary text-on-primary",
-  secondary: "border border-line-strong bg-surface-raised text-ink",
+  secondary: "border border-line-strong glass text-ink",
   quiet: "text-accent-ink",
 };
 

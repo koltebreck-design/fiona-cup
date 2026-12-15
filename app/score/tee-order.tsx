@@ -90,7 +90,7 @@ export function TeeOrder({
           type="button"
           aria-expanded={false}
           onClick={() => setOpen(true)}
-          className="flex min-h-tap w-full items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2 text-left"
+          className="flex min-h-tap w-full items-center justify-between gap-3 rounded-control border border-line glass px-4 py-2 text-left"
         >
           <span className="flex min-w-0 items-center gap-3">
             <TeeIcon id="tee-small" className="h-8 w-auto shrink-0" />
@@ -193,7 +193,7 @@ function Spinner({ players, order, onDone }: { players: Player[]; order: string[
             <span
               key={p.id}
               className={`absolute flex min-h-tap -translate-x-1/2 -translate-y-1/2 items-center rounded-control border px-3 font-display font-bold transition-colors ${
-                hit ? "border-amber bg-amber text-on-amber" : "border-line bg-surface-raised text-ink"
+                hit ? "border-amber bg-amber text-on-amber" : "border-line glass text-ink"
               }`}
               style={{ left: `${50 + 40 * Math.sin(a)}%`, top: `${50 - 40 * Math.cos(a)}%` }}
             >
@@ -211,7 +211,7 @@ function Spinner({ players, order, onDone }: { players: Player[]; order: string[
       </div>
       <ol className="flex w-full max-w-xs flex-col gap-2" aria-live="polite">
         {picked.map((id, i) => (
-          <li key={id} className="flex min-h-tap items-center gap-3 rounded-control border border-line bg-surface-raised px-3">
+          <li key={id} className="flex min-h-tap items-center gap-3 rounded-control border border-line glass px-3">
             <span className="score w-8 text-ink-muted">{i + 1}</span>
             <span className="heading">{name(id)}</span>
             {i === 0 && <span className="caption text-ink-muted">tees off first</span>}

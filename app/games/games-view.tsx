@@ -30,7 +30,7 @@ export type GamesViewProps = {
   personas: RoundPersona[];
 };
 
-const rowClass = "flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2";
+const rowClass = "flex min-h-tap items-center justify-between gap-3 rounded-control border border-line glass px-4 py-2";
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
 
 export function GamesView(props: GamesViewProps) {
@@ -309,7 +309,7 @@ function PersonasPanel({ eventId, holes, players, scores, personas }: GamesViewP
           const persona = PERSONAS[p.persona];
           const status = personaStatus(p.persona, { eventId, playerId: p.playerId, holes, scores, playerIds, names });
           return (
-            <li key={p.playerId} className="flex gap-3 rounded-control border border-line bg-surface-raised px-4 py-3">
+            <li key={p.playerId} className="flex gap-3 rounded-control border border-line glass px-4 py-3">
               <Avatar name={p.displayName} photoUrl={p.photoUrl} color={p.color} size={48} decorative />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <span className="flex flex-wrap items-center gap-x-2">

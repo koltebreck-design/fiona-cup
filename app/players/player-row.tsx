@@ -48,7 +48,7 @@ export function PlayerRow({
       nassauTeam: player.nassauTeam ?? "",
     };
     return (
-      <li className="rounded-card border-accent-line border-accent bg-surface-raised p-4">
+      <li className="rounded-card border-accent-line border-accent glass p-4">
         <PlayerEditor eventId={eventId} course={course} nassauOn={nassauOn} initial={initial} roster={roster} onDone={() => setEditing(false)} />
       </li>
     );
@@ -81,7 +81,7 @@ export function PlayerRow({
   );
 
   const rowClass =
-    "flex min-h-tap w-full items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-2 text-left";
+    "flex min-h-tap w-full items-center justify-between gap-3 rounded-control border border-line glass px-4 py-2 text-left";
 
   return (
     <li>

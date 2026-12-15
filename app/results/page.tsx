@@ -74,7 +74,7 @@ function RoundRow({ round, champs }: { round: RoundSummary; champs?: string[] })
   return (
     <Link
       href={`/results?round=${round.id}`}
-      className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line bg-surface-raised px-4 py-3"
+      className="flex min-h-tap items-center justify-between gap-3 rounded-control border border-line glass px-4 py-3"
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">

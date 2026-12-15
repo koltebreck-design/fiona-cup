@@ -10,7 +10,7 @@ import { FriendButton } from "./friend-button";
 // "me" on your own row.
 export function PersonRow({ person: p, friend }: { person: Person; friend: boolean | null | "me" }) {
   return (
-    <li className="flex items-center gap-2 rounded-control border border-line bg-surface-raised pr-2">
+    <li className="flex items-center gap-2 rounded-control border border-line glass pr-2">
       <Link href={`/people/${p.id}`} className="flex min-h-tap min-w-0 flex-1 items-center gap-3 px-3 py-2">
         <Avatar name={p.displayName} photoUrl={p.photoUrl} color={p.color} size={48} decorative />
         <span className="flex min-w-0 flex-col">
