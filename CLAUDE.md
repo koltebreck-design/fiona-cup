@@ -84,8 +84,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `lib/results.ts`: the winner(s), the Fiona carrier (Cup only, ties after countback share
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
   check. Tested in `tests/results.test.ts`.
-- `app/components/splash.tsx`: the launch screen (the flamingo draws in, FIONA rises, it fades).
-  Pure CSS in `app/globals.css`, once per visit (the script in `app/layout.tsx`). iPhone launch
+- `app/components/splash.tsx`: the launch screen (the flamingo draws in, FIONA rises, then one
+  headline per game morphs into the next, then it fades; "Skip" ends it). Pure CSS timing in
+  `app/globals.css`, once per visit (the script in `app/layout.tsx`). Always dark. iPhone launch
   images are in `public/splash/`, listed in `app/layout.tsx` metadata.
 - `app/score/tee-order.tsx`: "Spin the tee" on the Score screen. The server picks a fair order
   (`spinTeeOrder` in `app/score/actions.ts`, `lib/tee-order.ts`), saves it in `tee_orders` for
@@ -95,7 +96,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   `toggleReaction` in `app/leaderboard/actions.ts`; joined players only). Tested in
   `tests/moments.test.ts` and `tests/reactions.test.ts`.
 - `lib/wrap-up.ts` and `app/results/wrap-up.tsx`: the end-of-round story on Results (plays once
-  by itself per phone, then from "Play the wrap-up"). Tested in `tests/wrap-up.test.ts`.
+  by itself per phone, then from "Play the wrap-up"; slides morph into each other). Always dark.
+  Tested in `tests/wrap-up.test.ts`.
+- `app/components/glow-icons.tsx`: glowing neon line icons (`GlowIcon`), one per game, in that
+  game's tag color. For the splash and the wrap-up only.
 - Motion: `animate-pop` and `animate-rise` (in `app/globals.css`) are off when the phone asks to
   reduce motion. Keep new animations behind the same setting.
 - `lib/scorecard.ts`: one player's card hole by hole (Out, In, strokes, net). Tested in
@@ -152,6 +156,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   state, such as the selected tab.
 - **Pink (neon) is used in only two places:** the logo, and the Fiona spot (Fiona's keeper
   and whoever is in Fiona position). Only the Fiona spot gets the glow (`shadow-glow`).
+  The one other glow: the neon `GlowIcon`s in the splash and the wrap-up, which glow in
+  their own tag color.
 - **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
 - **Deep teal (accent) is the everyday accent:** links, chips, stroke dots,
   toggles and charts. Use `accent-ink` for teal text.
