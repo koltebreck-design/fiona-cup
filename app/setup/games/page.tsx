@@ -53,6 +53,7 @@ async function SideGamesBody({ searchParams }: { searchParams: PageProps<"/setup
       <SideGamesForm
         eventId={event.id}
         startRound={isNew}
+        players={loaded.data.roster.map((p) => ({ id: p.playerId, name: p.name }))}
         initial={{
           skinsOn: event.skins_on,
           closestToPinOn: event.closest_to_pin_on,

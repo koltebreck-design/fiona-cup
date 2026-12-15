@@ -5,6 +5,7 @@ import { requireAdmin, signInAdmin, signOutAdmin } from "@/lib/admin-session";
 import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { carrierRecord, fionaCarriers, winnerRecord, winners } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
+import { saveJoinedPlayer } from "@/lib/player-session";
 import { supabaseServer } from "@/lib/supabase/server";
 import {
   coursePar,
@@ -320,4 +321,19 @@ export async function saveSideGames(eventId: string, games: SideGameFlags): Prom
   if (error) return fail(`Couldn't save the side games (${error.message}).`);
   refresh();
   return done("Side games saved.");
+}
+
+/**
+ * The last step of a new round: save the side games and, if the person starting it is
+ * playing, sign this phone in as them (the same pass Join gives), so they go straight to
+ * scoring without typing the round code. Anyone can see the code in Settings anyway.
+ */
+export async function startRound(eventId: string, games: SideGameFlags, playerId: string | null): Promise<ActionState> {
+  const saved = await saveSideGames(eventId, games);
+  if (!saved.ok || !playerId) return saved;
+  const loaded = await loadCurrentEvent();
+  if (loaded.state !== "ready" || loaded.data.event.id !== eventId) return fail("This isn't the current round any more.");
+  if (!loaded.data.roster.some((p) => p.playerId === playerId)) return fail("Pick your name from the list.");
+  if (!(await saveJoinedPlayer({ eventId, playerId }))) return fail("Saved, but couldn't sign this phone in. Join with the round code instead.");
+  return done("Round started.");
 }
