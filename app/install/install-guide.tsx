@@ -66,34 +66,61 @@ export function InstallGuide() {
   return <OnAComputer />;
 }
 
-// --- iPhone: one step at a time ---------------------------------------------------------
+// --- iPhone: the steps play by themselves, then Replay -----------------------------------
 
 function IphoneSteps() {
   const [step, setStep] = useState(0);
+  const [done, setDone] = useState(false);
+  const [run, setRun] = useState(0); // bumps on Replay so the bars start over
   const s = IPHONE_STEPS[step];
   const last = step === IPHONE_STEPS.length - 1;
+
+  // Move on after each step's time; the last one stays up and Replay appears.
+  useEffect(() => {
+    if (done) return;
+    const t = setTimeout(() => (last ? setDone(true) : setStep(step + 1)), s.ms);
+    return () => clearTimeout(t);
+  }, [step, done, last, s.ms, run]);
+
+  function replay() {
+    setStep(0);
+    setDone(false);
+    setRun(run + 1);
+  }
+
   return (
     <>
       <Hero title="Put Fiona Golf on your phone" caption={`Step ${step + 1} of ${IPHONE_STEPS.length}`} />
+      {/* Progress: one bar per step; the current one fills up as it plays. */}
+      <div className="flex gap-1" aria-hidden>
+        {IPHONE_STEPS.map((x, i) => (
+          <span key={x.title} className="h-1 flex-1 overflow-hidden rounded-tag bg-line">
+            <span
+              key={i === step ? `on-${run}-${step}-${done}` : "off"}
+              className={`block h-full bg-ink ${i === step && !done ? "step-fill" : ""}`}
+              style={
+                i < step || done
+                  ? { width: "100%" }
+                  : i === step
+                    ? { width: "0%", animation: `grow ${x.ms}ms linear forwards` }
+                    : { width: "0%" }
+              }
+            />
+          </span>
+        ))}
+      </div>
       <Card className="flex flex-col items-center gap-4 text-center">
-        <div key={step} className="w-full animate-pop">
+        <div key={`${run}-${step}`} className="w-full animate-pop">
           <StepPicture step={step} />
         </div>
         <p className="heading" aria-live="polite">{s.title}</p>
         <p className="caption text-ink-muted">{s.detail}</p>
       </Card>
-      <div className="flex justify-center gap-2" aria-hidden>
-        {IPHONE_STEPS.map((_, i) => (
-          <span key={i} className={i === step ? "h-2 w-6 rounded-tag bg-primary" : "h-2 w-2 rounded-full bg-line-strong"} />
-        ))}
-      </div>
-      {/* Back and the next step side by side, so they never slip behind the menu. */}
-      <div className="flex gap-3">
-        {step > 0 && <Button className="flex-1" onClick={() => setStep(step - 1)}>Back</Button>}
-        <Button variant="primary" className="flex-[2]" onClick={() => setStep(last ? 0 : step + 1)}>
-          {last ? "Start over" : "Next step"}
+      {done && (
+        <Button variant="primary" className="animate-rise" onClick={replay}>
+          Replay
         </Button>
-      </div>
+      )}
     </>
   );
 }
