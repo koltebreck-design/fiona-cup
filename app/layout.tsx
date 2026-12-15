@@ -3,6 +3,7 @@ import { DM_Sans, Jost, Manrope } from "next/font/google";
 import "./tokens.css";
 import "./globals.css";
 import { Suspense } from "react";
+import { GrassTexture } from "./components/grass-texture";
 import { ProfileChip } from "./components/profile-chip";
 import { SiteHeader } from "./components/site-header";
 import { Splash } from "./components/splash";
@@ -75,6 +76,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: rememberTheme }} />
       </head>
       <body className="min-h-full flex flex-col">
+        <GrassTexture />
         <Splash />
         <SiteHeader
           profile={
