@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LogoMark } from "./components/logo-badge";
-import { ThemeToggle } from "./components/theme-toggle";
 import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
 import { loadCurrentEvent } from "@/lib/data/event";
@@ -19,11 +18,11 @@ const MORE = [
 export default function Home() {
   return (
     <Page>
-      <div className="-mb-6 flex items-center justify-between">
-        <Suspense fallback={<span />}>
+      {/* Your picture sits top right, the same spot as on every other screen. */}
+      <div className="-mb-6 flex min-h-tap items-center justify-end">
+        <Suspense fallback={null}>
           <ProfileChip />
         </Suspense>
-        <ThemeToggle />
       </div>
       <Suspense fallback={<Hero />}>
         <RoundHero />
@@ -73,7 +72,7 @@ async function RoundHero() {
   const [loaded, me] = await Promise.all([loadCurrentEvent(), joinedPlayer()]);
   if (loaded.state !== "ready") {
     return (
-      <Hero action={loaded.state === "empty" ? <HeroAction href="/setup" plus>Golf</HeroAction> : undefined} />
+      <Hero action={loaded.state === "empty" ? <HeroAction href="/setup">Golf</HeroAction> : undefined} />
     );
   }
   const { event } = loaded.data;
@@ -84,7 +83,7 @@ async function RoundHero() {
         // Once a round is finished, Home starts the next one (anyone can). While one is on,
         // it takes you to your card instead (or to Join, with a link to start your own round).
         event.status === "final" ? (
-          <HeroAction href="/setup?new=1" plus label="Golf: start a new round">Golf</HeroAction>
+          <HeroAction href="/setup?new=1" label="Golf: start a new round">Golf</HeroAction>
         ) : (
           <>
             <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join a round"}</HeroAction>
@@ -101,26 +100,11 @@ async function RoundHero() {
   );
 }
 
-/**
- * Home's main action, drawn like the wordmark: thin spaced capitals over a short pink line
- * that fades out at both ends, and no box. To start a round it reads GOLF with a small
- * plus in a circle under it.
- */
-function HeroAction({ href, children, plus = false, label }: { href: string; children: ReactNode; plus?: boolean; label?: string }) {
+/** Home's main action, drawn like the wordmark: thin spaced capitals, no box and no line. */
+function HeroAction({ href, children, label }: { href: string; children: ReactNode; label?: string }) {
   return (
-    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap flex-col items-center justify-center gap-3 px-6 text-ink">
-      <span className="flex flex-col items-center gap-2">
-        <span className="wordmark float-text">{children}</span>
-        <span aria-hidden className="hero-line" />
-      </span>
-      {plus && (
-        <span aria-hidden className="float-shape flex h-8 w-8 items-center justify-center rounded-full border border-ink">
-          <svg viewBox="0 0 12 12" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
-            <path d="M6 1v10M1 6h10" />
-          </svg>
-        </span>
-      )}
+    <Link href={href} aria-label={label} className="mx-auto flex min-h-tap flex-col items-center justify-center px-6 text-ink">
+      <span className="wordmark float-text">{children}</span>
     </Link>
   );
 }
-

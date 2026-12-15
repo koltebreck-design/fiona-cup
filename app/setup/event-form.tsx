@@ -51,6 +51,8 @@ export function EventForm({
   const isNew = initial.eventId === null;
   const [v, setV] = useState(initial);
   const [copyPlayers, setCopyPlayers] = useState(true);
+  // The 18 holes stay folded away: the course search fills them in, and few people change them.
+  const [holesOpen, setHolesOpen] = useState(false);
   const [state, action] = useActionState<ActionState, FormData>(async (prev, data) => {
     const result = await saveEvent(prev, data);
     // A new round is saved: next step is its players.
@@ -69,6 +71,10 @@ export function EventForm({
   const siProblem = v.strokeIndexes.every((s) => s !== "")
     ? checkStrokeIndexes(v.strokeIndexes.map((s, i) => ({ number: i + 1, par: Number(v.pars[i]), strokeIndex: Number(s) })))
     : null;
+  const siMissing = v.strokeIndexes.filter((x) => x === "").length;
+  const holeErrors = Object.keys(err).some((k) => k === "holes" || k.startsWith("par-") || k.startsWith("si-"));
+  // Something to fix in the holes opens them by itself.
+  const showHoles = holesOpen || holeErrors || !!siProblem;
 
   function submit(e: FormEvent<HTMLFormElement>) {
     // Send the form without letting the browser clear it, so nothing is lost if a field needs fixing.
@@ -134,7 +140,29 @@ export function EventForm({
       </Card>
 
       <Card>
-        <CardTitle>Holes</CardTitle>
+        <button
+          type="button"
+          aria-expanded={showHoles}
+          aria-controls="holes-list"
+          onClick={() => setHolesOpen(!showHoles)}
+          className="flex min-h-tap w-full items-center justify-between gap-3 rounded-control text-left"
+        >
+          <span className="flex flex-col">
+            <span className="heading">Holes</span>
+            <span className="caption text-ink-muted">
+              Out {parTotal(0, 9)} · In {parTotal(9, 18)} · Par {parTotal(0, 18)} ·{" "}
+              {siMissing === 0 ? "stroke index set" : `${siMissing} stroke index${siMissing === 1 ? "" : "es"} missing`}
+            </span>
+          </span>
+          <span className="flex items-center gap-2 caption font-bold text-accent-ink">
+            {showHoles ? "Hide" : "Show"}
+            <svg aria-hidden viewBox="0 0 24 24" className={`h-6 w-6 ${showHoles ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
+        </button>
+        {/* Folded holes are only hidden, so their values are still sent when you save. */}
+        <div id="holes-list" className={showHoles ? "mt-3" : "hidden"}>
         <p className="caption mb-3 text-ink-muted">
           Stroke index (SI) ranks the holes from 1 (hardest) to 18 (easiest). It&apos;s on the scorecard, often as
           &quot;HCP&quot;.
@@ -192,6 +220,7 @@ export function EventForm({
             </div>
           </div>
         ))}
+        </div>
       </Card>
 
       {/* Side games have their own step (and screen in Settings); keep today's choices when saving here. */}

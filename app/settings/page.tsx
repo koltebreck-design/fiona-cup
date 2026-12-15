@@ -17,6 +17,7 @@ import { canDeleteRound } from "@/lib/starter-pass";
 import { roundsStartedHere } from "@/lib/starter-session";
 import { DbStatus, DbStatusLoading } from "../setup/db-status";
 import { FinishRound } from "../setup/finish-round";
+import { ThemeToggle } from "../components/theme-toggle";
 import { LockButton } from "../setup/lock-button";
 
 // Settings (the round button beside the menu): everything about the current round in one
@@ -35,6 +36,12 @@ export default function SettingsPage() {
       >
         <SettingsBody />
       </Suspense>
+      <section className="flex flex-col gap-2">
+        <SectionLabel>Appearance</SectionLabel>
+        <Card>
+          <ThemeToggle />
+        </Card>
+      </section>
       <Suspense fallback={<DbStatusLoading />}>
         <DbStatus />
       </Suspense>
