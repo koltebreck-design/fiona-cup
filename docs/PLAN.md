@@ -33,7 +33,7 @@ Each tag has its own color and icon so players are easy to spot. A side game's t
 - HUSTLER (silver): the team that is up overall in each Nassau match
 
 ## Screens (version 1)
-Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard, Side Games with the Beer Bank, Results, Hall of Fame and Shame (Cup winners and Fiona carriers by year, with a Fame/Shame toggle).
+Home, Join (4-digit code and pick your name), Setup (admin), Players and Handicaps, Score Entry (one hole at a time, + and - buttons, stroke dots, putts, side game inputs), Live Leaderboard (tap a player for their scorecard, or switch to one scorecard with everyone), Side Games with the Beer Bank, Results, Hall of Fame and Shame (Cup winners and Fiona carriers by year, with a Fame/Shame toggle), Share (a QR code friends scan to open the app).
 
 ## Build stages
 1. Every screen with fake data and shared components.

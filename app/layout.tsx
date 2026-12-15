@@ -15,7 +15,7 @@ const manrope = Manrope({
 // The thin wordmark: FIONA in all caps on Home and in the header, to match the logo's thin line
 const jost = Jost({
   subsets: ["latin"],
-  weight: ["200", "300"],
+  weight: ["200", "300", "400"],
   variable: "--font-jost",
 });
 

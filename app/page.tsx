@@ -3,7 +3,7 @@ import { Suspense, type ReactNode } from "react";
 import { cookies } from "next/headers";
 import { LogoMark } from "./components/logo-badge";
 import { LiveSummary } from "./components/live-board";
-import { ButtonLink } from "./components/ui/button";
+import { ThemeToggle } from "./components/theme-toggle";
 import { Card } from "./components/ui/card";
 import { Page } from "./components/ui/page-shell";
 import { Tag } from "./components/ui/tag";
@@ -15,6 +15,7 @@ const MORE = [
   { href: "/games", label: "Side games", detail: "Skins, pins, snake, Nassau and the Beer Bank" },
   { href: "/results", label: "Results", detail: "Winners, Fiona and every side game" },
   { href: "/hall", label: "Hall of Fame & Shame", detail: "Every Cup winner and Fiona carrier, by year" },
+  { href: "/share", label: "Share the app", detail: "A QR code friends can scan to open Fiona Golf" },
   { href: "/players", label: "Players and handicaps", detail: "Course handicaps for today" },
   { href: "/setup", label: "Setup", detail: "Admin only: new rounds, course, code and side games" },
 ];
@@ -22,6 +23,9 @@ const MORE = [
 export default function Home() {
   return (
     <Page>
+      <div className="-mb-6 flex justify-end">
+        <ThemeToggle />
+      </div>
       <Suspense fallback={<Hero subtitle="Golf" detail="Loading the round…" />}>
         <RoundHero />
       </Suspense>
@@ -71,7 +75,7 @@ function Hero({
 }) {
   return (
     <>
-      <section className="flex flex-col items-center gap-4 pt-4 text-center">
+      <section className="flex flex-col items-center gap-4 text-center">
         <LogoMark size={176} />
         <h1 className="flex flex-col items-center gap-1">
           <span className="wordmark-xl">Fiona</span>
@@ -118,13 +122,9 @@ async function RoundHero() {
       }
       action={
         event.status === "final" ? (
-          <ButtonLink href="/results" variant="primary" className="w-full">
-            See the results
-          </ButtonLink>
+          <HeroAction href="/results">See the results</HeroAction>
         ) : (
-          <ButtonLink href={joined ? "/score" : "/join"} variant="primary" className="w-full">
-            {joined ? "Keep score" : "Join the round"}
-          </ButtonLink>
+          <HeroAction href={joined ? "/score" : "/join"}>{joined ? "Keep score" : "Join the round"}</HeroAction>
         )
       }
       after={
@@ -133,6 +133,24 @@ async function RoundHero() {
         </Card>
       }
     />
+  );
+}
+
+/**
+ * Home's main action, drawn like the wordmark: thin spaced capitals in a thin outline,
+ * with an arrow. Quieter than a filled button, so it belongs with the flamingo above it.
+ */
+function HeroAction({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-tap w-full items-center justify-center gap-3 rounded-control border border-ink px-6 text-ink"
+    >
+      <span className="wordmark-sm font-normal">{children}</span>
+      <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5">
+        <path d="M4 12h16m-6-6 6 6-6 6" />
+      </svg>
+    </Link>
   );
 }
 

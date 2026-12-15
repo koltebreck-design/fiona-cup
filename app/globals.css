@@ -128,3 +128,8 @@ body {
   outline: var(--accent-line) solid var(--accent-ink);
   outline-offset: var(--accent-line);
 }
+
+/* Safari still draws the little triangle on <summary>; the rows draw their own arrow. */
+summary::-webkit-details-marker {
+  display: none;
+}

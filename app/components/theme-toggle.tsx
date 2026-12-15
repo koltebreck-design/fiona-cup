@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { SwitchTrack } from "./ui/switch";
 
 type Theme = "dark" | "light";
 const STORAGE_KEY = "fiona-theme";
@@ -20,7 +19,8 @@ function readTheme(): Theme {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-export function ThemeToggle() {
+// The light/dark switch: a thin outline track, a small knob and the word, all in the muted ink.
+export function ThemeToggle({ className = "" }: { className?: string }) {
   const theme = useSyncExternalStore<Theme>(subscribe, readTheme, () => "dark");
   const isLight = theme === "light";
 
@@ -41,10 +41,18 @@ export function ThemeToggle() {
       aria-label="Light mode"
       aria-checked={isLight}
       onClick={toggle}
-      className="flex min-h-tap shrink-0 items-center gap-2 rounded-control px-2 label whitespace-nowrap text-ink"
+      className={`flex min-h-tap shrink-0 items-center gap-2 rounded-control px-2 caption whitespace-nowrap text-ink-muted ${className}`}
     >
-      <SwitchTrack on={isLight} />
-      Light
+      {/* A thin outline with a small knob: quiet on purpose, so it never competes with the page. */}
+      <span
+        aria-hidden
+        className={`flex h-4 w-8 items-center rounded-tag border border-line-strong px-1 ${
+          isLight ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span className="h-2 w-2 rounded-tag bg-ink-muted" />
+      </span>
+      <span className="wordmark-sm text-ink-muted">Light</span>
     </button>
   );
 }
