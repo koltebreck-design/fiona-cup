@@ -51,7 +51,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
   `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`.
-- `app/components/`: the header (hidden on Home, which has its own big logo; the logo is the way
+- `app/components/`: the header (hidden on Home, which has its own big logo; docked at the top with
+  a solid `bg-surface` so nothing scrolls behind it; its flamingo sits on a round 3D button,
+  `.logo-button` in `app/globals.css`, shadow `--logo-button-shadow`; the logo is the way
   home, your picture is top right on every screen, Home included),
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile: Score, Board, Play, Games, Settings.
   No Home tab. Play is the big teal circle in the middle that rises above the tile; it goes to
@@ -231,7 +233,8 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Corners are rounded but firm:** 8px on buttons, rows and steppers; 12px on
   cards and panels; 6px on tags and chips. Full circles only for the logo,
   stroke dots, score circles, profile pictures and the menu's Play button.
-- **No pill shapes. No drop shadows.** Exceptions: the bottom menu tile has round ends
+- **No pill shapes. No drop shadows.** Exceptions: the header's flamingo button (`.logo-button`);
+  the bottom menu tile has round ends
   (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
   button in the middle; and on Home only,
   things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`

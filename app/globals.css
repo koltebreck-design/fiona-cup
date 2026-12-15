@@ -261,6 +261,15 @@ summary::-webkit-details-marker {
 .float-shape {
   filter: drop-shadow(var(--float-text));
 }
+/* The header's flamingo as a round 3D button: a thin metal-look rim, a sunken face and a
+   soft shine near the top, built from the color tokens. */
+.logo-button {
+  background:
+    radial-gradient(ellipse 60% 34% at 50% 30%, color-mix(in srgb, var(--ink) 16%, transparent), transparent 100%),
+    radial-gradient(circle, var(--surface-sunken) 0 72%, transparent 74%),
+    linear-gradient(160deg, var(--line-strong), var(--line) 55%, var(--surface-sunken));
+  box-shadow: var(--logo-button-shadow), inset 0 1px 0 color-mix(in srgb, var(--ink) 26%, transparent);
+}
 .float-logo {
   filter: drop-shadow(var(--float-logo));
 }
