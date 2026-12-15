@@ -15,11 +15,12 @@ import { SplashSkip } from "./splash-skip";
 // "Skip" gets you straight in. Pure CSS timing (app/globals.css), so it starts from the
 // very first paint. Phones set to reduce motion get a short, still version.
 
-/** When the headlines start and how long each one stays (ms). STEP is the reading pace. */
-const START = 2000;
-const STEP = 3800;
+/** When the headlines start and how long each one stays (ms). STEP is the reading pace.
+ * Every time here and in app/globals.css is 25% quicker than the first version. */
+const START = 1500;
+const STEP = 2850;
 /** How far into its headline an icon leaves for the ring (ms). */
-const DOCK_AT = STEP - 350;
+const DOCK_AT = STEP - 260;
 /** The ring's radius when docked (px). */
 const RING = 80;
 
@@ -34,8 +35,8 @@ const HEADLINES: Array<{ icon: GlowIconName; kicker: string; title: string; line
 ];
 
 /** The ring is full and the finale starts. */
-const FINALE = START + HEADLINES.length * STEP + 600;
-export const SPLASH_END = FINALE + 4400;
+const FINALE = START + HEADLINES.length * STEP + 450;
+export const SPLASH_END = FINALE + 3300;
 
 /** Where icon i sits on the ring: seven seats evenly around, the first at the top. */
 function seat(i: number) {
@@ -50,7 +51,7 @@ export function Splash() {
   return (
     // Always dark (like the phone's launch picture), so the neon glows in either theme.
     <div data-theme="dark" className="splash fixed inset-0 z-50 overflow-hidden bg-surface text-ink" style={{ ...delay(SPLASH_END), "--step": `${STEP}ms` } as CSSProperties}>
-      <div aria-hidden className="splash-intro absolute inset-0 flex flex-col items-center justify-center gap-6" style={delay(START - 250)}>
+      <div aria-hidden className="splash-intro absolute inset-0 flex flex-col items-center justify-center gap-6" style={delay(START - 190)}>
         <LogoMark size={176} decorative draw />
         <div className="flex flex-col items-center gap-1">
           <span className="splash-rise wordmark-xl text-ink">Fiona</span>
@@ -81,7 +82,7 @@ export function Splash() {
           </div>
         ))}
       </div>
-      <div aria-hidden className="splash-finale absolute inset-0 flex items-center justify-center" style={delay(FINALE + 900)}>
+      <div aria-hidden className="splash-finale absolute inset-0 flex items-center justify-center" style={delay(FINALE + 675)}>
         <LogoMark size={104} decorative draw />
       </div>
       <SplashSkip />
