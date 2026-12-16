@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeProfilePass, readProfilePass } from "@/lib/profile-pass";
-import { checkProfile, cleanCode, cleanEmail, formatIndex, initials, joinIndexText, splitIndexText } from "@/lib/profile-rules";
+import { COLOR_GROUPS, COLOR_NAMES, PROFILE_COLORS, checkProfile, cleanCode, cleanEmail, formatIndex, initials, joinIndexText, splitIndexText } from "@/lib/profile-rules";
 
 const KEY = "test-key";
 const NOW = 1_800_000_000_000;
@@ -42,12 +42,21 @@ describe("profile form", () => {
     expect(r.ok && r.value.handicapIndex).toBe(-2.1);
   });
   it("explains each problem", () => {
-    const r = checkProfile({ displayName: " ", nickname: "x".repeat(25), handicapIndex: "60", color: "pink" });
+    const r = checkProfile({ displayName: " ", nickname: "x".repeat(25), handicapIndex: "60", color: "plaid" });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["color", "displayName", "handicapIndex", "nickname"]);
   });
-  it("never offers pink", () => {
+  it("takes the bold, metallic and gradient colors, and nothing made up", () => {
+    for (const color of ["pink", "chartreuse", "red", "chrome", "gold-leaf", "bronze", "aqua", "sunset", "aurora"]) {
+      expect(checkProfile({ displayName: "Sam", color }).ok).toBe(true);
+    }
     expect(checkProfile({ displayName: "Sam", color: "neon" }).ok).toBe(false);
+  });
+  it("lists every color once, in its picker group", () => {
+    expect(PROFILE_COLORS).toHaveLength(17);
+    expect(new Set(PROFILE_COLORS).size).toBe(PROFILE_COLORS.length);
+    expect(COLOR_GROUPS.map((g) => g.name)).toEqual(["Classic", "Bold", "Metallic", "Gradient"]);
+    for (const c of PROFILE_COLORS) expect(COLOR_NAMES[c]).toBeTruthy();
   });
 });
 

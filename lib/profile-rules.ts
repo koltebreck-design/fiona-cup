@@ -2,8 +2,16 @@
 // screens so they can be tested.
 
 /** The colors a player can pick for their ring. No pink: that belongs to Fiona. */
-export const PROFILE_COLORS = ["teal", "green", "mint", "sky", "violet", "orange", "gold", "silver"] as const;
-export type ProfileColor = (typeof PROFILE_COLORS)[number];
+/** Ring colors, in the groups the Profile picker shows them in. The first eight are the
+ * originals; bold, metallic and gradient ones came later. */
+export const COLOR_GROUPS = [
+  { name: "Classic", colors: ["teal", "green", "mint", "sky", "violet", "orange", "gold", "silver"] },
+  { name: "Bold", colors: ["pink", "chartreuse", "red"] },
+  { name: "Metallic", colors: ["chrome", "gold-leaf", "bronze"] },
+  { name: "Gradient", colors: ["aqua", "sunset", "aurora"] },
+] as const;
+export const PROFILE_COLORS = COLOR_GROUPS.flatMap((g) => g.colors);
+export type ProfileColor = (typeof COLOR_GROUPS)[number]["colors"][number];
 
 export const COLOR_NAMES: Record<ProfileColor, string> = {
   teal: "Teal",
@@ -14,6 +22,15 @@ export const COLOR_NAMES: Record<ProfileColor, string> = {
   orange: "Orange",
   gold: "Gold",
   silver: "Silver",
+  pink: "Pink",
+  chartreuse: "Chartreuse",
+  red: "Red",
+  chrome: "Chrome",
+  "gold-leaf": "Gold leaf",
+  bronze: "Bronze",
+  aqua: "Aqua",
+  sunset: "Sunset",
+  aurora: "Aurora",
 };
 
 export function isProfileColor(v: unknown): v is ProfileColor {

@@ -312,6 +312,18 @@ html[data-theme="light"] .glass-shine {
 html[data-theme="light"] .aqua-from {
   stop-color: var(--accent-ink);
 }
+/* Profile's color pop-up (app/profile/color-picker.tsx): centred, scrolls if the phone is short,
+   with the page dimmed behind it. */
+.color-dialog {
+  width: min(100% - var(--space-8), 420px);
+  max-height: calc(100dvh - var(--space-12));
+  margin: auto;
+  overflow-y: auto;
+}
+.color-dialog::backdrop {
+  background: color-mix(in srgb, var(--surface-sunken) 80%, transparent);
+}
+
 /* Home's champions ribbon: wide engraved letter spacing, and both edges fading out. */
 .engraved { letter-spacing: 0.2em; margin-right: -0.2em; }
 .ribbon-fade { mask-image: linear-gradient(90deg, transparent, black 22%, black 78%, transparent); }

@@ -115,6 +115,8 @@ export type Database = {
         {
           year: number;
           player_id: string | null;
+          /** The admin's link to the person's profile (Hall). */
+          profile_id: string | null;
           player_name: string;
           net_to_par: number | null;
           note: string | null;
@@ -125,6 +127,8 @@ export type Database = {
         {
           year: number;
           player_id: string | null;
+          /** The admin's link to the person's profile (Hall). */
+          profile_id: string | null;
           player_name: string;
           net_to_par: number | null;
           note: string | null;

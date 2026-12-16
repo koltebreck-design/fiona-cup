@@ -31,6 +31,15 @@
   --snake: #FF9F5A;
   --hustler: #E5E7EB;
   --on-tag: #111111;
+  /* Profile ring colors (Profile, "Your color"): bold solids and the metallic sheens. */
+  --chartreuse: #C8F03C;
+  --red: #FF4D4D;
+  --chrome-hi: #FAFAFA;
+  --chrome-lo: #7C7C84;
+  --gold-leaf-hi: #FFE7A3;
+  --gold-leaf-lo: #A8761C;
+  --bronze-hi: #F4C9A2;
+  --bronze-lo: #8A5530;
   --glow: 0 0 0 1.5px #FF8FC4, 0 0 16px rgba(255, 143, 196, 0.45);
   /* Home only: things float a little above the grass. */
   --float-card: 0 4px 10px rgba(0, 0, 0, 0.35);
@@ -69,6 +78,15 @@
   --snake: #FF9F5A;
   --hustler: #D4D6DB;
   --on-tag: #111111;
+  /* Profile ring colors (Profile, "Your color"): bold solids and the metallic sheens. */
+  --chartreuse: #C8F03C;
+  --red: #FF4D4D;
+  --chrome-hi: #FAFAFA;
+  --chrome-lo: #7C7C84;
+  --gold-leaf-hi: #FFE7A3;
+  --gold-leaf-lo: #A8761C;
+  --bronze-hi: #F4C9A2;
+  --bronze-lo: #8A5530;
   --glow: 0 0 0 2px #A8336C, 0 0 10px rgba(255, 143, 196, 0.5);
   --float-card: 0 4px 10px rgba(0, 0, 0, 0.08);
   --float-text: 0 8px 6px rgba(0, 0, 0, 0.18);
