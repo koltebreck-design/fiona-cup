@@ -78,13 +78,14 @@ function RoundRow({ round, champs }: { round: RoundSummary; champs?: string[] })
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="heading">{round.kind === "cup" ? roundTitle(round) : "Round"}</span>
+          {/* A regular round goes by its course, so a list of them reads at a glance. */}
+          <span className="heading">{round.kind === "cup" ? roundTitle(round) : round.course_name}</span>
           {round.kind === "cup" && <CupTag />}
           {round.status === "live" && <Tag tone="go">● In progress</Tag>}
           {round.status === "setup" && <Tag tone="neutral">Getting ready</Tag>}
         </span>
         <span className="caption text-ink-muted">
-          {formatDay(round.play_date)} · {round.course_name}
+          {round.kind === "cup" ? `${formatDay(round.play_date)} · ${round.course_name}` : formatDay(round.play_date)}
         </span>
         {champs && champs.length > 0 && <span className="caption text-ink-muted">Won by {champs.join(" and ")}</span>}
       </span>
