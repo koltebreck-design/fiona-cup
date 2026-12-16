@@ -6,6 +6,7 @@ import { RowTags } from "./ui/tag";
 export type RowData = {
   player: { name: string; courseHcp: number };
   thru: number;
+  finished: boolean;
   gross: number;
   net: number;
   netToPar: number;
@@ -87,7 +88,7 @@ function RowBody({
             ? "Not started"
             : final
               ? `Gross ${row.gross} · Net ${row.net}`
-              : `${row.thru === 18 ? "Finished" : `Thru ${row.thru}`} · Gross ${row.gross}`}{" "}
+              : `${row.finished ? "Finished" : `Thru ${row.thru}`} · Gross ${row.gross}`}{" "}
           · HCP {row.player.courseHcp}
         </span>
       </span>

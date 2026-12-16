@@ -1,5 +1,6 @@
 "use server";
 
+import { playedNumbers } from "@/lib/round-holes";
 import { madeFromPutts } from "@/lib/beer-bank";
 import { joinedPlayer } from "@/lib/player-session";
 import { randomInt } from "node:crypto";
@@ -18,7 +19,7 @@ const NO_SIGNAL = "Not saved. Check your signal and tap Save again.";
 type Scorer = {
   eventId: string;
   foursome: number;
-  event: { status: string; closest_to_pin_on: boolean; beer_putt_on: boolean };
+  event: { status: string; closest_to_pin_on: boolean; beer_putt_on: boolean; holes_played: "all" | "front" | "back" };
   players: Array<{ playerId: string; foursome: number; name?: string }>;
 };
 
@@ -29,7 +30,7 @@ async function scorer(eventId: unknown): Promise<Scorer | string> {
   if (eventId !== me.eventId) return "This is a different round from the one you joined. Join again.";
   const db = supabaseServer();
   const [event, roster, names] = await Promise.all([
-    db.from("events").select("status, closest_to_pin_on, beer_putt_on").eq("id", me.eventId).maybeSingle(),
+    db.from("events").select("status, closest_to_pin_on, beer_putt_on, holes_played").eq("id", me.eventId).maybeSingle(),
     db.from("event_players").select("player_id, foursome").eq("event_id", me.eventId),
     db.from("players").select("id, name"),
   ]);
@@ -57,6 +58,9 @@ export async function saveHole(input: unknown): Promise<SaveResult> {
   if (typeof s === "string") return { ok: false, message: s };
   const wrong = notMine(s, entries.map((e) => e.playerId));
   if (wrong) return { ok: false, message: wrong };
+  if (!playedNumbers(s.event.holes_played).includes(holeNumber)) {
+    return { ok: false, message: `This round doesn't play hole ${holeNumber}.` };
+  }
 
   const db = supabaseServer();
   const saved = await db.from("scores").upsert(

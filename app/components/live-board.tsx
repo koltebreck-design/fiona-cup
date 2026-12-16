@@ -7,7 +7,6 @@ import type { GamePlayer } from "@/lib/side-games";
 import { buildBoard, groupProgress, type BoardScore } from "@/lib/standings";
 import { scorecard } from "@/lib/scorecard";
 import { Feed } from "./feed";
-import type { ReactionRow } from "@/lib/reactions";
 import { GroupCard, PlayerCard } from "./scorecard-views";
 import { StandingRow } from "./standing-row";
 import { Tabs } from "./ui/tabs";
@@ -46,7 +45,7 @@ export function LiveBadge({ state }: { state: LiveState }) {
  * The full leaderboard, updating as scores are saved.
  * Standings: tap a player to open their scorecard. Scorecard: everyone on one card.
  */
-export function LiveBoard(props: LiveBoardProps & { feed: { reactions: ReactionRow[]; me: string | null } }) {
+export function LiveBoard(props: LiveBoardProps) {
   const { board, tags, state, scores, beerPutts } = useLiveBoard(props);
   const cards = board.rows.map((r) => ({
     id: r.player.id,
@@ -94,14 +93,11 @@ export function LiveBoard(props: LiveBoardProps & { feed: { reactions: ReactionR
               label: "Feed",
               content: (
                 <Feed
-                  eventId={props.eventId}
                   holes={props.holes}
                   players={props.players}
                   scores={scores.map((s) => ({ ...s, putts: s.putts ?? null }))}
                   beerPutts={beerPutts}
                   skinsOn={props.games.skins}
-                  reactions={props.feed.reactions}
-                  me={props.feed.me}
                 />
               ),
             },

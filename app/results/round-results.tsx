@@ -12,8 +12,6 @@ import { fionaCarriers, winners } from "@/lib/results";
 import { formatToPar } from "@/lib/scoring";
 import { matchStatus, nassau, skins, snake } from "@/lib/side-games";
 import { buildBoard, type Standing } from "@/lib/standings";
-import type { ReactionRow } from "@/lib/reactions";
-import { supabaseServer } from "@/lib/supabase/server";
 import { wrapUp } from "@/lib/wrap-up";
 import { WrapUp } from "./wrap-up";
 
@@ -56,13 +54,10 @@ export async function RoundResults({ id }: { id: string }) {
       </>
     );
   }
-  // The Feed's reactions, for the wrap-up's "Moment of the day".
-  const saved = await supabaseServer().from("reactions").select("moment_key, player_id, emoji").eq("event_id", event.id);
-  const reactions: ReactionRow[] = (saved.data ?? []).map((r) => ({ momentKey: r.moment_key, playerId: r.player_id, emoji: r.emoji }));
-  return <FinalResults data={loaded.data} title={title} reactions={reactions} />;
+  return <FinalResults data={loaded.data} title={title} />;
 }
 
-function FinalResults({ data, title, reactions }: { data: CurrentEvent; title: string; reactions: ReactionRow[] }) {
+function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
   const { event, closestToPin } = data;
   const isCup = event.kind === "cup";
   const b = boardData(data);
@@ -98,7 +93,7 @@ function FinalResults({ data, title, reactions }: { data: CurrentEvent; title: s
     });
   }
   if (event.snake_on) {
-    const s = snake(scores);
+    const s = snake(scores, b.holes.map((h) => h.number));
     lines.push({ label: "Snake", value: s ? `${name(s.holderId)} holds it (last 3-putt on hole ${s.hole})` : "Nobody three-putted" });
   }
   if (event.nassau_on) {
@@ -136,7 +131,6 @@ function FinalResults({ data, title, reactions }: { data: CurrentEvent; title: s
           ...b,
           roundTitle: roundTitle(event),
           when: `${new Date(`${event.play_date}T12:00:00Z`).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" })} · ${event.course_name}`,
-          reactions,
         })}
       />
 
@@ -198,5 +192,5 @@ function FinalResults({ data, title, reactions }: { data: CurrentEvent; title: s
 }
 
 function summary(r: Standing): string {
-  return `Net ${r.net} (${formatToPar(r.netToPar)})${r.thru < 18 ? ` · thru ${r.thru}` : ""}`;
+  return `Net ${r.net} (${formatToPar(r.netToPar)})${!r.finished ? ` · thru ${r.thru}` : ""}`;
 }

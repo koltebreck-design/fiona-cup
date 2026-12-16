@@ -63,7 +63,7 @@ export function rowTags(board: Board, input: TagInput): Map<string, RowTag[]> {
     give(most(won), "sniper");
   }
   if (input.games.snake) {
-    const holder = snake(scores);
+    const holder = snake(scores, input.holes.map((h) => h.number));
     if (holder) give([holder.holderId], "snake");
   }
   if (input.games.nassau) {

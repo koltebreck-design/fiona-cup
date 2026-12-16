@@ -162,7 +162,8 @@ export function personaStatus(
       return { text: `Front nine: ${bets.front}\nBack nine: ${bets.back}`, tone: "neutral" };
     }
     case "hall-pass": {
-      const last18 = ctx.holes.length > 0 ? Math.max(...ctx.holes.map((h) => h.number)) : 18;
+      // The last hole of the round in play order (the holes come from the starting hole).
+      const last18 = ctx.holes.at(-1)?.number ?? 18;
       const finals = ctx.playerIds.map((id) => ctx.scores.find((s) => s.playerId === id && s.holeNumber === last18));
       if (finals.some((f) => !f)) return { text: `Waiting for everyone to finish hole ${last18}.`, tone: "neutral" };
       const last = [...finals].sort((a, b) => (b?.updatedAt ?? "").localeCompare(a?.updatedAt ?? ""))[0];

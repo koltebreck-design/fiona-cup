@@ -28,7 +28,10 @@ export function SideGamesForm({
   startRound,
   players = [],
   me: initialMe = "",
+  nine = false,
 }: {
+  /** The round plays nine holes, so Nassau (front 9, back 9, overall) is off. */
+  nine?: boolean;
   eventId: string;
   initial: SideGameFlags;
   startRound: boolean;
@@ -38,7 +41,7 @@ export function SideGamesForm({
   me?: string;
 }) {
   const router = useRouter();
-  const [v, setV] = useState(initial);
+  const [v, setV] = useState(nine ? { ...initial, nassauOn: false } : initial);
   const [me, setMe] = useState(initialMe);
   const [state, setState] = useState<ActionState | null>(null);
   const [pending, start] = useTransition();
@@ -61,7 +64,14 @@ export function SideGamesForm({
       <Card>
         <div className="flex flex-col divide-y divide-line">
           {SIDE_GAMES.map((g) => (
-            <Switch key={g.key} label={g.name} detail={g.detail} on={v[g.key]} onChange={(on) => setV((s) => ({ ...s, [g.key]: on }))} />
+            <Switch
+              key={g.key}
+              label={g.name}
+              detail={nine && g.key === "nassauOn" ? "Needs all 18 holes: it's the front 9, the back 9 and the overall." : g.detail}
+              disabled={nine && g.key === "nassauOn"}
+              on={v[g.key]}
+              onChange={(on) => setV((s) => ({ ...s, [g.key]: on }))}
+            />
           ))}
         </div>
       </Card>

@@ -81,6 +81,16 @@ The owner is the designer and a beginner. Claude writes all the code.
   phone gets on the Join screen (round + player, 2 days, cancelled by changing the round code).
 - `app/join/actions.ts` and `app/score/actions.ts`: Join and score saving. `saveHole`
   checks the player pass and only saves scores for the player's own foursome.
+- Holes played (`lib/round-holes.ts`, tested in `tests/round-holes.test.ts`): a round plays 18
+  holes, the Front 9 or the Back 9 (`events.holes_played`), starting on any of them
+  (`events.start_hole`, a dropdown on Round and course, the first played hole by default),
+  migration `20261227000000_holes_played.sql`. The course always keeps all 18 holes
+  (`CurrentEvent.allHoles`, for Setup); `CurrentEvent.holes` is only the holes played, in play
+  order from the starting hole, each with `alloc_index` (where handicap strokes fall: the card's
+  stroke index on 18, ranked 1-9 among the nine on 9). Score opens on the starting hole and goes
+  round from there; the Board, side games and scorecards use only the holes played. On nine holes
+  the course handicap is the 9-hole one (`nineHoleCourseHandicap`: half the index and rating;
+  half the manual one), and Nassau is off (it needs a front and a back nine).
 - Starting a round is three steps (`RoundSteps` in `app/setup/round-steps.tsx`): Round and
   course (`/setup?new=1`), Players (`/players?new=1`), Side games (`/setup/games?new=1`, "Start
   the round"). Mid-round, the Settings tab opens `app/settings/` (course, players, side games,
@@ -133,9 +143,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   (migration `20261224000000_hole_yards.sql`), filled in by the course search or typed in on
   Setup (optional; a dash when blank). The course and tees show in a line under it.
 - `lib/moments.ts` and `app/components/feed.tsx`: the Feed tab on the Board: birdies, blow-ups,
-  skins and beer putts, with five emoji reactions (`lib/reactions.ts`, saved in `reactions` by
-  `toggleReaction` in `app/leaderboard/actions.ts`; joined players only). Tested in
-  `tests/moments.test.ts` and `tests/reactions.test.ts`.
+  skins and beer putts, one short row each (tag, what happened, hole). No emoji reactions (the
+  owner took them out; the old `reactions` table stays but nothing reads it). Tested in
+  `tests/moments.test.ts`.
 - `lib/wrap-up.ts` and `app/results/wrap-up.tsx`: the end-of-round story on Results (plays once
   by itself per phone, then from "Play the wrap-up"; slides morph into each other). Always dark.
   Tested in `tests/wrap-up.test.ts`.

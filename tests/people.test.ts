@@ -57,6 +57,7 @@ describe("personStats", () => {
     course: "Langdon Farms",
     status: "final",
     holesPlayed,
+    roundLength: 18,
     gross,
     toPar: null,
     won: false,

@@ -9,6 +9,8 @@ export type HistoryEvent = {
   course_name: string;
   status: "setup" | "live" | "final";
   created_at?: string;
+  /** Which holes the round plays; all 18 when not given. */
+  holes_played?: "all" | "front" | "back";
 };
 export type HistoryHole = { event_id: string; number: number; par: number };
 export type HistoryScore = { event_id: string; hole_number: number; gross: number };
@@ -21,6 +23,8 @@ export type HistoryRound = {
   course: string;
   status: "setup" | "live" | "final";
   holesPlayed: number;
+  /** How many holes the round has: 18, or 9. */
+  roundLength: number;
   gross: number;
   /** Gross strokes minus par over the holes played; null before the first hole. */
   toPar: number | null;
@@ -47,6 +51,7 @@ export function roundHistory(
         course: e.course_name,
         status: e.status,
         holesPlayed: mine.length,
+        roundLength: e.holes_played && e.holes_played !== "all" ? 9 : 18,
         gross,
         toPar: mine.length > 0 ? gross - par : null,
         won: e.kind === "cup" && e.status === "final" && wonYears.includes(e.year),

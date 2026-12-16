@@ -28,7 +28,11 @@ export function RoundRow({ round: r, highlight = false }: { round: HistoryRound;
       <span className="flex shrink-0 flex-col items-end">
         <span className="score">{r.holesPlayed > 0 ? r.gross : "–"}</span>
         <span className="caption text-ink-muted">
-          {r.holesPlayed === 0 ? "No scores" : r.holesPlayed < 18 ? `Thru ${r.holesPlayed} · ${formatToPar(r.toPar ?? 0)}` : formatToPar(r.toPar ?? 0)}
+          {r.holesPlayed === 0
+            ? "No scores"
+            : r.holesPlayed < r.roundLength
+              ? `Thru ${r.holesPlayed} · ${formatToPar(r.toPar ?? 0)}`
+              : `${r.roundLength === 9 ? "9 holes · " : ""}${formatToPar(r.toPar ?? 0)}`}
         </span>
       </span>
     </Link>

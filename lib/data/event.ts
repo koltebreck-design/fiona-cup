@@ -6,6 +6,7 @@ import { pickCurrentRound, roundForCode } from "@/lib/current-round";
 import { joinedPlayer } from "@/lib/player-session";
 import { signedInUserId } from "@/lib/profile-session";
 import { roundsStartedHere } from "@/lib/starter-session";
+import { holeCount, isHolesPlayed, roundHoles } from "@/lib/round-holes";
 
 // Reads rounds from the database: this phone's current round (each phone has its own),
 // or one round by its id.
@@ -28,9 +29,15 @@ export type RosterPlayer = {
   hasScores: boolean;
 };
 
+/** A hole the round plays; `alloc_index` is where it falls for handicap strokes (lib/round-holes.ts). */
+export type RoundHole = HoleRow & { alloc_index: number };
+
 export type CurrentEvent = {
   event: EventRow;
-  holes: HoleRow[];
+  /** The holes the round plays (18 or 9), in play order from the starting hole. */
+  holes: RoundHole[];
+  /** All 18 holes of the course, in card order (Setup edits these). */
+  allHoles: HoleRow[];
   roster: RosterPlayer[];
   scores: ScoreRow[];
   beerPutts: BeerPuttRow[];
@@ -101,6 +108,9 @@ async function loadEvent(id: string | null): Promise<LoadResult> {
     : await db.from("events").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle();
   if (error) return { state: "offline", reason: `Couldn't reach the database (${error.message}).` };
   if (!event) return { state: "empty" };
+  // Before the holes-played migration has run, every round is 18 holes from hole 1.
+  if (!isHolesPlayed(event.holes_played)) event.holes_played = "all";
+  if (!Number.isInteger(event.start_hole)) event.start_hole = 1;
 
   const [holes, players, people, scored, beerPutts, closest] = await Promise.all([
     db.from("holes").select("*").eq("event_id", event.id).order("number"),
@@ -135,7 +145,8 @@ async function loadEvent(id: string | null): Promise<LoadResult> {
     state: "ready",
     data: {
       event: { ...event, course_rating: Number(event.course_rating) },
-      holes: holes.data ?? [],
+      holes: roundHoles(holes.data ?? [], event.holes_played, event.start_hole),
+      allHoles: holes.data ?? [],
       roster,
       scores: scored.data ?? [],
       beerPutts,
@@ -178,7 +189,7 @@ export function boardData({ event, holes, roster, scores, beerPutts, closestToPi
   return {
     eventId: event.id,
     isCup: event.kind === "cup",
-    holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index })),
+    holes: holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.alloc_index, of: holeCount(event.holes_played) })),
     players: roster.map((p) => ({ id: p.playerId, name: p.name, courseHcp: p.courseHandicap, foursome: p.foursome, nassauTeam: p.nassauTeam })),
     scores: scores.map((s) => ({ playerId: s.player_id, holeNumber: s.hole_number, gross: s.gross, putts: s.putts, updatedAt: s.updated_at })),
     /** null when the Beer Putt side game is switched off. */
@@ -188,6 +199,6 @@ export function boardData({ event, holes, roster, scores, beerPutts, closestToPi
       ? closestToPin.map((c) => ({ hole: c.hole_number, playerId: c.player_id, distance: c.distance }))
       : null,
     /** Which side games are on: their leaderboard tags show only then. */
-    games: { skins: event.skins_on, closest: event.closest_to_pin_on, snake: event.snake_on, nassau: event.nassau_on },
+    games: { skins: event.skins_on, closest: event.closest_to_pin_on, snake: event.snake_on, nassau: event.nassau_on && event.holes_played === "all" },
   };
 }

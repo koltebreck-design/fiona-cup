@@ -1,4 +1,6 @@
 import { Suspense } from "react";
+import { roundCourse } from "@/lib/setup-rules";
+import { holesLabel } from "@/lib/round-holes";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
@@ -52,8 +54,9 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
     );
   }
 
-  const { event, roster } = loaded.data;
-  const course = { slope: event.slope, courseRating: event.course_rating, par: event.par };
+  const { event, roster, allHoles } = loaded.data;
+  const course = roundCourse({ slope: event.slope, courseRating: event.course_rating, par: event.par }, event.holes_played, allHoles);
+  const nine = course.nine;
   const groups = [...new Set(roster.map((p) => p.foursome))].sort((a, b) => a - b);
   const places = roster.map((p) => ({ playerId: p.playerId, foursome: p.foursome }));
   const meId = me?.profile?.id ?? null;
@@ -64,15 +67,16 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
     <>
       <PageTitle
         title={isNew ? "New round" : "Players"}
-        caption={`${event.course_name}, ${event.tees} tees · Rating ${event.course_rating} · Slope ${event.slope} · Par ${event.par}`}
+        caption={`${event.course_name}, ${event.tees} tees · Rating ${event.course_rating} · Slope ${event.slope} · Par ${nine ? `${nine.par} (${holesLabel(event.holes_played, event.start_hole)})` : event.par}`}
         aside={isNew ? undefined : <ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
       />
       {isNew && <RoundSteps current={2} />}
 
       <Card>
         <p className="caption text-ink-muted">
-          Course handicap = Index × (Slope ÷ 113) + (Rating − Par), rounded. No index? 90% of their usual score over
-          par, capped at 36.
+          {nine
+            ? "9-hole course handicap = half the Index × (Slope ÷ 113) + (half the Rating − Par of the nine), rounded. No index? Half of 90% of their usual 18-hole score over par."
+            : "Course handicap = Index × (Slope ÷ 113) + (Rating − Par), rounded. No index? 90% of their usual score over par, capped at 36."}
         </p>
       </Card>
 

@@ -13,7 +13,11 @@ import { saveHole } from "./actions";
 import { BeerPuttCard, ClosestCard, type BeerPuttEntry, type Closest } from "./side-game-cards";
 import { TeeOrder, useTeeOrder } from "./tee-order";
 
-type Hole = { number: number; par: number; strokeIndex: number; yards: number | null };
+/**
+ * A hole the round plays. `strokeIndex` is the card's HCP (shown); `alloc` and `of` decide
+ * where handicap strokes fall: the same on 18 holes, ranked among the nine on 9 (lib/round-holes.ts).
+ */
+type Hole = { number: number; par: number; strokeIndex: number; alloc: number; of: number; yards: number | null };
 type GroupPlayer = { id: string; name: string; courseHcp: number };
 type Entry = { gross: number; putts: number };
 /** Scores already in the database: hole number → player id → score. */
@@ -31,7 +35,7 @@ function startingCard(holes: Hole[], players: GroupPlayer[], saved: Saved): Card
       // Not played yet: start at net par, the most likely score.
       card[h.number][p.id] = s
         ? { gross: s.gross, putts: s.putts ?? DEFAULT_PUTTS }
-        : { gross: h.par + strokesOnHole(p.courseHcp, h.strokeIndex), putts: DEFAULT_PUTTS };
+        : { gross: h.par + strokesOnHole(p.courseHcp, h.alloc, h.of), putts: DEFAULT_PUTTS };
     }
   }
   return card;
@@ -64,6 +68,7 @@ export function ScoreEntry({
   beerPutts: BeerPuttEntry[] | null;
   eventId: string;
   foursome: number;
+  /** The holes played, in play order (from the starting hole). */
   holes: Hole[];
   players: GroupPlayer[];
   saved: Saved;
@@ -79,7 +84,8 @@ export function ScoreEntry({
       const e = card[n][p.id];
       return !s || s.gross !== e.gross || (s.putts ?? DEFAULT_PUTTS) !== e.putts;
     });
-  const [current, setCurrent] = useState(() => holes.find((h) => !isSaved(h.number))?.number ?? 18);
+  // Opens on the first hole not saved yet, in play order (the starting hole on a new card).
+  const [current, setCurrent] = useState(() => holes.find((h) => !isSaved(h.number))?.number ?? holes.at(-1)!.number);
   const [problem, setProblem] = useState<string | null>(null);
   const [closest, setClosest] = useState(closestAtLoad);
   const [beerPutts, setBeerPutts] = useState(beerPuttsAtLoad);
@@ -90,7 +96,10 @@ export function ScoreEntry({
     ? [...players].sort((a, b) => rank(teeOrder, a.id) - rank(teeOrder, b.id))
     : players;
 
-  const hole = holes[current - 1];
+  const at = holes.findIndex((h) => h.number === current);
+  const hole = holes[at];
+  const prev = holes[at - 1];
+  const next = holes[at + 1];
   const allSaved = holes.every((h) => isSaved(h.number) && !isChanged(h.number));
   const unsavedEdits = holes.some((h) => isSaved(h.number) && isChanged(h.number));
 
@@ -127,7 +136,7 @@ export function ScoreEntry({
         return;
       }
       setSaved((s) => ({ ...s, [current]: Object.fromEntries(entries.map((e) => [e.playerId, { gross: e.gross, putts: e.putts }])) }));
-      if (current < 18) goTo(current + 1);
+      if (next) goTo(next.number);
     });
   }
 
@@ -161,7 +170,7 @@ export function ScoreEntry({
       <HoleStrip holes={holes} current={current} isSaved={isSaved} isChanged={isChanged} onPick={goTo} />
 
       {/* The teeing order only matters on the first tee. */}
-      {current === 1 && (
+      {at === 0 && (
         <TeeOrder eventId={eventId} players={players.map((p) => ({ id: p.id, name: p.name }))} order={teeOrder} onOrder={setTeeOrder} locked={locked} />
       )}
 
@@ -175,7 +184,7 @@ export function ScoreEntry({
       <ul className="flex flex-col gap-3">
         {ordered.map((p) => {
           const e = card[current][p.id];
-          const strokes = strokesOnHole(p.courseHcp, hole.strokeIndex);
+          const strokes = strokesOnHole(p.courseHcp, hole.alloc, hole.of);
           const counted = adjustedGross(e.gross, hole.par, strokes);
           return (
             // Short on purpose, so a whole foursome fits on the screen: the name and result on
@@ -255,18 +264,18 @@ export function ScoreEntry({
         </Card>
       ) : (
         <div className="grid grid-cols-3 gap-3">
-          <Button variant="secondary" className="px-2" aria-label="Previous hole" disabled={current === 1 || saving} onClick={() => goTo(current - 1)}>
-            ← {Math.max(1, current - 1)}
+          <Button variant="secondary" className="px-2" aria-label="Previous hole" disabled={!prev || saving} onClick={() => prev && goTo(prev.number)}>
+            ← {(prev ?? hole).number}
           </Button>
           <Button variant="primary" className="col-span-2 px-2" disabled={saving} onClick={saveAndNext}>
-            {saving ? "Saving…" : current < 18 ? `Save · Hole ${current + 1} →` : "Save hole 18"}
+            {saving ? "Saving…" : next ? `Save · Hole ${next.number} →` : `Save hole ${current}`}
           </Button>
         </div>
       )}
 
       {allSaved && (
         <Card className="flex flex-col gap-3">
-          <CardTitle>✓ All 18 holes saved</CardTitle>
+          <CardTitle>✓ All {holes.length} holes saved</CardTitle>
           <p className="caption text-ink-muted">Nice round. You can still fix any hole: tap it above, change it and save.</p>
           <ButtonLink href="/leaderboard">See the leaderboard</ButtonLink>
         </Card>

@@ -9,8 +9,9 @@ import { ScoreMark } from "./ui/score-mark";
 export function PlayerCard({ card, netToPar }: { card: Scorecard; netToPar: number }) {
   return (
     <div className="flex flex-col gap-4 border-t border-line pt-3">
-      <Half title="Out" half={card.out} />
-      <Half title="In" half={card.in} />
+      {/* A 9-hole round has only one of the two halves. */}
+      {card.out.holes.length > 0 && <Half title="Out" half={card.out} />}
+      {card.in.holes.length > 0 && <Half title="In" half={card.in} />}
       <p className="caption text-ink-muted">
         {card.gross === null
           ? "No holes played yet."
@@ -95,6 +96,9 @@ export function GroupCard({ rows }: { rows: GroupRow[] }) {
   if (!sample) return null;
   const out = sample.out.holes;
   const back = sample.in.holes;
+  // A 9-hole round has one half: show its holes and the total, without an Out or In column.
+  const both = out.length > 0 && back.length > 0;
+
   const cell = "min-w-8 px-1 py-2 text-center";
   const total = `${cell} bg-surface-sunken font-bold`;
   const name = "sticky left-0 z-10 min-w-tap-big max-w-tap-big truncate bg-surface-raised py-2 pr-2 pl-3 text-left";
@@ -105,18 +109,18 @@ export function GroupCard({ rows }: { rows: GroupRow[] }) {
           <tr className="border-b border-line">
             <th scope="col" className={`${name} font-medium`}>Hole</th>
             {out.map((h) => <th key={h.number} scope="col" className={`${cell} font-medium`}>{h.number}</th>)}
-            <th scope="col" className={total}>Out</th>
+            {both && <th scope="col" className={total}>Out</th>}
             {back.map((h) => <th key={h.number} scope="col" className={`${cell} font-medium`}>{h.number}</th>)}
-            <th scope="col" className={total}>In</th>
+            {both && <th scope="col" className={total}>In</th>}
             <th scope="col" className={total}>Tot</th>
             <th scope="col" className={`${cell} pr-3 font-bold`}>Net</th>
           </tr>
           <tr className="border-b border-line">
             <th scope="row" className={`${name} font-medium`}>Par</th>
             {out.map((h) => <td key={h.number} className={cell}>{h.par}</td>)}
-            <td className={total}>{sample.out.par}</td>
+            {both && <td className={total}>{sample.out.par}</td>}
             {back.map((h) => <td key={h.number} className={cell}>{h.par}</td>)}
-            <td className={total}>{sample.in.par}</td>
+            {both && <td className={total}>{sample.in.par}</td>}
             <td className={total}>{sample.out.par + sample.in.par}</td>
             <td className={`${cell} pr-3`} />
           </tr>
@@ -128,9 +132,9 @@ export function GroupCard({ rows }: { rows: GroupRow[] }) {
                 {r.name}
               </th>
               {r.card.out.holes.map((h) => <ScoreCell key={h.number} gross={h.gross} par={h.par} />)}
-              <td className={total}>{r.card.out.gross ?? "–"}</td>
+              {both && <td className={total}>{r.card.out.gross ?? "–"}</td>}
               {r.card.in.holes.map((h) => <ScoreCell key={h.number} gross={h.gross} par={h.par} />)}
-              <td className={total}>{r.card.in.gross ?? "–"}</td>
+              {both && <td className={total}>{r.card.in.gross ?? "–"}</td>}
               <td className={total}>{r.card.gross ?? "–"}</td>
               <td className={`${cell} pr-3 font-bold`}>{r.started ? formatToPar(r.netToPar) : "–"}</td>
             </tr>

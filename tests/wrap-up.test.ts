@@ -22,7 +22,6 @@ const base: WrapUpInput = {
   games: off,
   roundTitle: "Fiona Cup 2026",
   when: "Sun, Dec 27 · Langdon Farms",
-  reactions: [],
 };
 
 describe("wrapUp", () => {
@@ -40,17 +39,13 @@ describe("wrapUp", () => {
     expect(slides.find((s) => s.id === "winner")).toMatchObject({ kicker: "Winner", tag: undefined });
   });
 
-  it("adds a slide for each side game that's on, and the most-loved moment", () => {
+  it("adds a slide for each side game that's on", () => {
     const slides = wrapUp({
       ...base,
       games: { ...off, skins: true, snake: true },
-      reactions: [
-        { momentKey: "birdie:ann:1:3", playerId: "bo", emoji: "fire" },
-        { momentKey: "birdie:ann:1:3", playerId: "cy", emoji: "clap" },
-      ],
     });
     expect(slides.find((s) => s.id === "skins")).toMatchObject({ title: "Ann", tag: "skins" });
     expect(slides.find((s) => s.id === "snake")).toMatchObject({ title: "Cy", detail: "Last to three-putt, on hole 18" });
-    expect(slides.find((s) => s.id === "moment")).toMatchObject({ title: "Ann birdied 1", detail: "2 reactions on the Feed" });
+    expect(slides.find((s) => s.id === "moment")).toBeUndefined();
   });
 });
