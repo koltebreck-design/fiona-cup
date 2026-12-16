@@ -308,6 +308,10 @@ html[data-theme="light"] .tag-outline {
 .tag-snake { --tag: var(--snake); }
 .tag-hustler { --tag: var(--hustler); }
 
+/* Beer Bank balances: the name takes the room, the three numbers get narrow columns, so a full
+   name like "Tiger Woods" stays on one line (a very long one ends in "…"). */
+.grid-cols-beer { grid-template-columns: minmax(0, 1fr) repeat(3, calc(var(--space-8) + var(--space-2))); }
+
 /* The ⓘ fold-out for rules (app/components/ui/info-note.tsx): no browser triangle; the small
    arrow turns when it's open. */
 .info-note > summary { list-style: none; }

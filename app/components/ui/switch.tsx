@@ -1,15 +1,17 @@
 "use client";
 
-// On/off switch in teal. The knob moves and the word says On or Off, so it never relies on color alone.
+// On/off switch, outlined like the choice buttons: white outline and white knob on the right when on,
+// a faded gray outline with the knob on the left when off. The word says On or Off too, so it never
+// relies on color alone.
 export function SwitchTrack({ on }: { on: boolean }) {
   return (
     <span
       aria-hidden
-      className={`flex h-6 w-12 shrink-0 items-center rounded-control border-accent-line border-accent p-1 ${
-        on ? "justify-end bg-accent" : "justify-start bg-surface-sunken"
+      className={`flex h-6 w-12 shrink-0 items-center rounded-control border-accent-line p-1 ${
+        on ? "justify-end border-ink" : "justify-start border-line-strong"
       }`}
     >
-      <span className={`h-3 w-3 rounded-tag ${on ? "bg-on-accent" : "bg-accent"}`} />
+      <span className={`h-3 w-3 rounded-tag ${on ? "bg-ink" : "bg-ink-muted"}`} />
     </span>
   );
 }

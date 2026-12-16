@@ -279,8 +279,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   The one other glow: the neon `GlowIcon`s in the splash and the wrap-up, which glow in
   their own tag color.
 - **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
-- **Deep teal (accent) is the everyday accent:** links, chips, stroke dots,
-  toggles and charts. Use `accent-ink` for teal text.
+- **Deep teal (accent) is the everyday accent:** links, chips, stroke dots
+  and charts. On/off switches (`Switch`) are outlined like the choice buttons: white outline and knob
+  when on, faded gray when off, with the word On or Off. A button that can't be tapped yet is a faded outline. Use `accent-ink` for teal text.
 - **Fonts:** Manrope for titles, headings and player names. DM Sans for body
   text, buttons, labels and every number. Numbers always use tabular figures
   (set on `body`, and built into `score` and `score-xl`).

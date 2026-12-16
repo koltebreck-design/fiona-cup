@@ -28,27 +28,25 @@ async function checkDatabase(): Promise<Status> {
   return { ok: true, rounds: events.count ?? 0 };
 }
 
+// All good: one quiet line at the bottom of Settings (it's for whoever builds the app, not the
+// group). A problem still gets its own card so nobody misses it.
 export async function DbStatus() {
   const status = await checkDatabase();
+  if (status.ok) {
+    return (
+      <p className="caption text-ink-muted">
+        ✓ Database connected · {status.rounds} round{status.rounds === 1 ? "" : "s"} saved
+      </p>
+    );
+  }
   return (
     <Card>
-      <CardTitle aside={<Tag tone={status.ok ? "go" : "neutral"}>{status.ok ? "✓ Connected" : "✕ Not connected"}</Tag>}>
-        Database
-      </CardTitle>
-      <p className="caption text-ink-muted">
-        {status.ok
-          ? `Supabase is ready. ${status.rounds} round${status.rounds === 1 ? "" : "s"} saved so far.`
-          : status.reason}
-      </p>
+      <CardTitle aside={<Tag tone="neutral">✕ Not connected</Tag>}>Database</CardTitle>
+      <p className="caption text-ink-muted">{status.reason}</p>
     </Card>
   );
 }
 
 export function DbStatusLoading() {
-  return (
-    <Card>
-      <CardTitle aside={<Tag tone="neutral">Checking…</Tag>}>Database</CardTitle>
-      <p className="caption text-ink-muted">Checking the connection to Supabase.</p>
-    </Card>
-  );
+  return <p className="caption text-ink-muted">Checking the database…</p>;
 }

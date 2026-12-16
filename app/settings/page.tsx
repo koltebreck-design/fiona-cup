@@ -85,8 +85,6 @@ async function SettingsBody() {
   return (
     <>
       <PageTitle title="Round settings" caption={`${roundTitle(event)} · ${event.course_name}`} />
-      {/* Once play has started, finishing is the thing people come here for. */}
-      {event.status !== "setup" && <Finish current={current} />}
       <section className="flex flex-col gap-2">
         <SectionLabel>This round</SectionLabel>
         <SettingsRow href="/setup" title="Round and course" detail={`${event.course_name}, ${event.tees} tees · ${holesLabel(event.holes_played, event.start_hole)}, par ${playedPar(current.allHoles, event.holes_played)}`} />
@@ -102,7 +100,8 @@ async function SettingsBody() {
           </div>
         )}
       </section>
-      {event.status === "setup" && <Finish current={current} />}
+      {/* Finishing locks every score, so it comes after the round's own settings, not first. */}
+      <Finish current={current} />
       <section className="flex flex-col gap-2">
         <SectionLabel>Next round</SectionLabel>
         <SettingsRow
