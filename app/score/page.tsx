@@ -54,11 +54,18 @@ async function ScoreBody() {
     return (
       <>
         <PageTitle title="Score" caption={`${roundTitle(event)} · ${event.course_name}`} />
-        <Card className="flex flex-col gap-4">
-          <CardTitle>Join to keep score</CardTitle>
-          <p className="caption text-ink-muted">Enter the round code and pick your name. Then you can score for your foursome.</p>
-          <ButtonLink href="/join" variant="primary">Join the round</ButtonLink>
-        </Card>
+        {/* Nothing to score yet: the card sits in the middle of the open space under a thin scorecard
+            line (the menu's own Score icon, drawn big), so the screen looks deliberate, not empty. */}
+        <div className="flex flex-1 flex-col justify-center gap-4 pb-12">
+          <svg aria-hidden viewBox="0 0 24 24" className="mx-auto h-12 w-12 text-ink" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3" />
+          </svg>
+          <Card className="flex flex-col gap-4">
+            <CardTitle>Join to keep score</CardTitle>
+            <p className="caption text-ink-muted">Enter the round code and pick your name. Then you can score for your foursome.</p>
+            <ButtonLink href="/join" variant="primary">Join the round</ButtonLink>
+          </Card>
+        </div>
       </>
     );
   }
