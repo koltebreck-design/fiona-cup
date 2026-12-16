@@ -90,15 +90,14 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
         <>
           <PageTitle
             title="New round"
-            caption="Pick the course and round code. Players and side games come next. Anyone in the group can start a round."
+            caption="Course and code first, then players and side games."
             aside={current ? <ButtonLink href="/settings" variant="quiet">Cancel</ButtonLink> : undefined}
           />
           <RoundSteps current={1} />
           {current && current.event.status === "live" && (
             <Card>
               <p className="caption text-ink-muted">
-                {roundTitle(current.event)} is still in progress. A new round is separate: that one stays on for
-                everyone in it, and this phone moves to the new one.
+                {roundTitle(current.event)} stays on for everyone in it. This phone moves to the new round.
               </p>
             </Card>
           )}

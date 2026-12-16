@@ -10,6 +10,7 @@ import { rowTags } from "@/lib/side-game-tags";
 import { boardData, loadEventById, roundTitle, type CurrentEvent } from "@/lib/data/event";
 import { fionaCarriers, winners } from "@/lib/results";
 import { formatToPar } from "@/lib/scoring";
+import { formatDay } from "@/lib/history";
 import { matchStatus, nassau, skins, snake } from "@/lib/side-games";
 import { buildBoard, type Standing } from "@/lib/standings";
 import { wrapUp } from "@/lib/wrap-up";
@@ -34,12 +35,15 @@ export async function RoundResults({ id }: { id: string }) {
   }
   const { event } = loaded.data;
   const isCup = event.kind === "cup";
-  const title = `Scorecards · ${roundTitle(event)}`;
+  // A Cup keeps its name in the title; a regular round is just "Scorecards" (the brand is already
+  // in the header), with the course and day under it.
+  const title = isCup ? `Scorecards · ${roundTitle(event)}` : "Scorecards";
+  const where = `${event.course_name} · ${formatDay(event.play_date)}`;
 
   if (event.status !== "final") {
     return (
       <>
-        <PageTitle title={title} caption={event.course_name} />
+        <PageTitle title={title} caption={where} />
         <Card className="flex flex-col gap-3">
           <CardTitle aside={<Tag tone={event.status === "live" ? "go" : "neutral"}>{event.status === "live" ? "● In progress" : "Getting ready"}</Tag>}>
             Not final yet
@@ -54,10 +58,10 @@ export async function RoundResults({ id }: { id: string }) {
       </>
     );
   }
-  return <FinalResults data={loaded.data} title={title} />;
+  return <FinalResults data={loaded.data} title={title} where={where} />;
 }
 
-function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
+function FinalResults({ data, title, where }: { data: CurrentEvent; title: string; where: string }) {
   const { event, closestToPin } = data;
   const isCup = event.kind === "cup";
   const b = boardData(data);
@@ -121,7 +125,7 @@ function FinalResults({ data, title }: { data: CurrentEvent; title: string }) {
     <>
       <PageTitle
         title={title}
-        caption={`${event.course_name} · Final. Ties go to the back 9, last 6, last 3, then the 18th.`}
+        caption={`${where} · Final. Ties go to the back 9, last 6, last 3, then the 18th.`}
         aside={<Tag tone="neutral">✓ Final</Tag>}
       />
 

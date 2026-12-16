@@ -64,10 +64,15 @@ export function PublicProfile({
           { hall: "shame" as const, label: "Carried Fiona", years: stats.fionaYears },
         ].map((r) => (
           <div key={r.hall} className="flex flex-col items-center gap-1 rounded-card border border-line glass px-2 py-3 text-center">
-            <Trophy hall={r.hall} width={r.hall === "fame" ? 40 : 34} />
+            {/* None yet: a small trophy and quiet words, not a big 0 that reads like an empty scoreboard. */}
+            <Trophy hall={r.hall} width={r.years.length > 0 ? (r.hall === "fame" ? 40 : 34) : 24} />
             {/* The label comes first for screen readers; on screen the number sits above it. */}
             <dt className="order-2 caption text-ink-muted">{r.label}</dt>
-            <dd className="order-1 score-xl">{r.years.length}</dd>
+            {r.years.length > 0 ? (
+              <dd className="order-1 score-xl">{r.years.length}</dd>
+            ) : (
+              <dd className="order-1 body font-semibold text-ink-muted">None yet</dd>
+            )}
             {r.years.length > 0 && <dd className="order-3 caption text-ink-muted">{r.years.join(" · ")}</dd>}
           </div>
         ))}
