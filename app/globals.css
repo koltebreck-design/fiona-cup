@@ -172,31 +172,32 @@ summary::-webkit-details-marker {
   stroke-dasharray: 1;
   animation: draw 1100ms ease-in-out both;
 }
-/* In the splash everything draws 25% quicker than elsewhere (the wrap-up keeps its pace). */
+/* In the splash the opening flamingo draws in a touch slower than elsewhere, and the game
+   icons quicker (the wrap-up keeps its own pace). */
 .splash .logo-draw {
-  animation-duration: 825ms;
+  animation-duration: 1000ms;
 }
 .splash .glow-draw {
-  animation-duration: 675ms;
+  animation-duration: 540ms;
 }
 .splash {
   animation: splash-exit 600ms ease-in var(--d) forwards;
 }
 .splash-rise {
-  animation: rise 450ms ease-out 525ms both;
+  animation: rise 540ms ease-out 630ms both;
 }
 .splash-late {
-  animation-delay: 710ms;
+  animation-delay: 850ms;
 }
 /* The logo and wordmark melt away as the first headline sharpens in. */
 .splash-intro {
-  animation: morph-away 450ms ease-in var(--d) forwards;
+  animation: morph-away 540ms ease-in var(--d) forwards;
 }
 /* Headline words sit under the icon's spot; the icon lives in .splash-stage. */
 .splash-headline {
   top: calc(var(--icon-top) + 76px);
   opacity: 0;
-  animation: morph-slow calc(var(--step) + 375ms) ease-in-out var(--d) both;
+  animation: morph-slow calc(var(--step) + 300ms) ease-in-out var(--d) both;
 }
 .splash {
   --icon-top: max(46%, 272px);
@@ -209,8 +210,8 @@ summary::-webkit-details-marker {
   opacity: 0;
   transform: translate(-50%, -50%);
   animation:
-    icon-in 525ms ease-out var(--d) forwards,
-    dock 750ms cubic-bezier(0.55, 0, 0.2, 1) var(--dock) forwards;
+    icon-in 420ms ease-out var(--d) forwards,
+    dock 600ms cubic-bezier(0.55, 0, 0.2, 1) var(--dock) forwards;
 }
 .splash-icon .glow-draw {
   animation-delay: var(--d);
@@ -218,14 +219,14 @@ summary::-webkit-details-marker {
 /* Finale: the full ring glides to the middle, grows and turns once, then all melts away. */
 .splash-stage {
   transform-origin: 50% var(--ring-top);
-  animation: ring-finale 2250ms cubic-bezier(0.45, 0, 0.25, 1) var(--d) forwards;
+  animation: ring-finale 1800ms cubic-bezier(0.45, 0, 0.25, 1) var(--d) forwards;
 }
 .splash-finale {
   opacity: 0;
-  animation: rise 525ms ease-out var(--d) forwards;
+  animation: rise 420ms ease-out var(--d) forwards;
 }
 .splash-finale .logo-draw {
-  animation: draw 1050ms ease-in-out var(--d) both;
+  animation: draw 840ms ease-in-out var(--d) both;
 }
 @keyframes morph-slow {
   0% { opacity: 0; filter: blur(16px); transform: scale(0.86); }
