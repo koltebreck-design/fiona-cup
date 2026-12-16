@@ -36,7 +36,7 @@ async function PersonBody({ params }: { params: PageProps<"/people/[id]">["param
   const meId = me?.profile?.id ?? null;
   const [history, records, friends, myFriends] = await Promise.all([
     person.playerId ? loadHistory(person.playerId) : Promise.resolve([]),
-    person.playerId ? loadRecords(person.playerId) : Promise.resolve({ cupWins: [], fionaYears: [] }),
+    loadRecords(person),
     loadFriends(person.id),
     meId ? loadFriendIds(meId) : Promise.resolve([]),
   ]);

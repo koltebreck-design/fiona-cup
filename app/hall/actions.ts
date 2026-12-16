@@ -44,3 +44,18 @@ export async function removeCarrier(hall: Hall, year: number): Promise<HallState
   refresh();
   return { ok: true, message: `${year} removed.` };
 }
+
+/** Admin: link a Hall year to the person's profile (or unlink it with null), so it counts on
+ * their public profile. Past years only had a typed name, so the admin says who it was. */
+export async function linkHallProfile(hall: Hall, year: number, profileId: string | null): Promise<HallState> {
+  await requireAdmin();
+  const db = supabaseServer();
+  if (profileId) {
+    const found = await db.from("profiles").select("id").eq("id", profileId).maybeSingle();
+    if (!found.data) return { ok: false, message: "That profile isn't there any more." };
+  }
+  const saved = await db.from(TABLE[hallOf(hall)]).update({ profile_id: profileId }).eq("year", year);
+  if (saved.error) return { ok: false, message: `Couldn't link it (${saved.error.message}).` };
+  refresh();
+  return { ok: true, message: profileId ? `${year} linked.` : `${year} unlinked.` };
+}

@@ -5,13 +5,13 @@ import { LogoMark } from "../components/logo-badge";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { CupTag, FionaTag, Tag } from "../components/ui/tag";
+import { CupTag, FionaTag } from "../components/ui/tag";
 import type { Database } from "@/lib/supabase/database.types";
 import { isAdmin } from "@/lib/admin-session";
 import { formatToPar } from "@/lib/scoring";
 import { supabaseServer } from "@/lib/supabase/server";
 import type { Hall } from "./actions";
-import { AddCarrier, RemoveCarrier } from "./admin-tools";
+import { AddCarrier, LinkProfiles, RemoveCarrier } from "./admin-tools";
 import { Shelf, Trophy } from "./trophies";
 
 const COPY = {
@@ -53,8 +53,10 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
     );
   }
   const admin = await isAdmin();
-  const counts = new Map<string, number>();
-  rows.forEach((h) => counts.set(h.player_name, (counts.get(h.player_name) ?? 0) + 1));
+  // The admin's "Who is who" card needs everyone's profile to pick from.
+  const profiles = admin
+    ? ((await supabaseServer().from("profiles").select("id, display_name").order("display_name")).data ?? []).map((p) => ({ id: p.id, name: p.display_name }))
+    : [];
 
   return (
     <>
@@ -69,7 +71,7 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
               h === hall ? "border-primary bg-surface-raised text-primary-ink" : "border-transparent text-ink-muted"
             }`}
           >
-            {h === "fame" ? "★ Fame" : "✕ Shame"}
+            {h === "fame" ? "🏆 Fame" : "🦩 Shame"}
           </Link>
         ))}
       </nav>
@@ -81,7 +83,7 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
         </Card>
       ) : (
         <>
-          <Keeper hall={hall} row={rows[0]} count={counts.get(rows[0].player_name) ?? 1} admin={admin} />
+          <Keeper hall={hall} row={rows[0]} admin={admin} />
           {rows.length > 1 && (
             <section aria-label={hall === "fame" ? "Past winners" : "Past carriers"} className="flex flex-col gap-4">
               {shelves(rows.slice(1)).map((shelf) => (
@@ -91,8 +93,7 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
                       <li key={h.year} className="flex min-w-0 flex-col items-center gap-1 text-center">
                         <Trophy hall={hall} width={hall === "fame" ? 40 : 34} />
                         <span className="caption font-bold text-ink-muted">{h.year}</span>
-                        <span className="w-full break-words font-display font-bold">{h.player_name}</span>
-                        {(counts.get(h.player_name) ?? 0) > 1 && <Tag tone="neutral">×{counts.get(h.player_name)}</Tag>}
+                        <Name row={h} className="w-full break-words font-display font-bold" />
                         {h.net_to_par !== null && <span className="caption text-ink-muted">{formatToPar(h.net_to_par)} net</span>}
                         {h.note && <span className="w-full break-words caption text-ink-muted line-clamp-3">{h.note}</span>}
                         {admin && <RemoveCarrier hall={hall} year={h.year} name={h.player_name} />}
@@ -107,11 +108,22 @@ async function HallBody({ searchParams }: { searchParams: PageProps<"/hall">["se
         </>
       )}
       {admin && <AddCarrier key={hall} hall={hall} />}
+      {admin && rows.length > 0 && <LinkProfiles hall={hall} rows={rows} profiles={profiles} />}
     </>
   );
 }
 
 type Row = Database["public"]["Tables"]["cup_winners"]["Row"];
+
+/** The name on a trophy: a link to their profile once the admin has linked the year. */
+function Name({ row, className }: { row: Row; className: string }) {
+  if (!row.profile_id) return <span className={className}>{row.player_name}</span>;
+  return (
+    <Link href={`/people/${row.profile_id}`} className={`${className} underline decoration-line-strong underline-offset-4`}>
+      {row.player_name}
+    </Link>
+  );
+}
 
 /** Past years, four trophies to a shelf, newest first. */
 function shelves(rows: Row[]): Row[][] {
@@ -121,21 +133,17 @@ function shelves(rows: Row[]): Row[][] {
 }
 
 /** The newest year on a shelf of its own: the Cup champ, or whoever has Fiona now (the Fiona spot). */
-function Keeper({ hall, row, count, admin }: { hall: Hall; row: Row; count: number; admin: boolean }) {
+function Keeper({ hall, row, admin }: { hall: Hall; row: Row; admin: boolean }) {
   const shame = hall === "shame";
   return (
-    <section aria-label={shame ? "Has Fiona now" : "The champ"} className="flex flex-col items-center gap-3 text-center">
-      <h2 className="label text-ink-muted">{shame ? "Has Fiona now" : "The champ"}</h2>
+    <section aria-label={shame ? "The chump" : "The champ"} className="flex flex-col items-center gap-3 text-center">
+      <h2 className="label text-ink-muted">{shame ? "The chump" : "The champ"}</h2>
       <Trophy hall={hall} width={shame ? 84 : 96} />
-      <div
-        className={`flex max-w-full flex-col items-center gap-1 rounded-control border glass px-6 py-2 ${
-          shame ? "border-transparent shadow-glow" : "border-amber"
-        }`}
-      >
+      {/* The same clear glass tile for both; only whoever has Fiona gets the Fiona-spot glow. */}
+      <div className={`flex max-w-full flex-col items-center gap-1 rounded-control border border-transparent glass px-6 py-2 ${shame ? "shadow-glow" : ""}`}>
         <span className="flex flex-wrap items-center justify-center gap-2">
-          <span className="heading break-words">{row.player_name}</span>
+          <Name row={row} className="heading break-words" />
           {shame ? <FionaTag /> : <CupTag />}
-          {count > 1 && <Tag tone="neutral">×{count}</Tag>}
         </span>
         <span className="caption text-ink-muted">
           {row.year}

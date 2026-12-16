@@ -4,7 +4,7 @@ import { useActionState, useTransition } from "react";
 import { Button } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Field, FormMessage } from "../components/ui/field";
-import { addCarrier, removeCarrier, type Hall, type HallState } from "./actions";
+import { addCarrier, linkHallProfile, removeCarrier, type Hall, type HallState } from "./actions";
 
 /** Admin: add a year from before the app. */
 export function AddCarrier({ hall }: { hall: Hall }) {
@@ -49,5 +49,70 @@ export function RemoveCarrier({ hall, year, name }: { hall: Hall; year: number; 
     >
       ✕
     </Button>
+  );
+}
+
+/** Admin: say whose profile each year belongs to, so it counts on their public profile. */
+export function LinkProfiles({
+  hall,
+  rows,
+  profiles,
+}: {
+  hall: Hall;
+  rows: { year: number; player_name: string; profile_id: string | null }[];
+  profiles: { id: string; name: string }[];
+}) {
+  return (
+    <Card>
+      <CardTitle>Who is who</CardTitle>
+      <p className="caption mb-4 text-ink-muted">
+        Link each year to that person&apos;s profile, so it counts on their profile. Cups finished in the app link themselves.
+      </p>
+      <ul className="flex flex-col gap-3">
+        {rows.map((r) => (
+          <LinkRow key={r.year} hall={hall} row={r} profiles={profiles} />
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+function LinkRow({
+  hall,
+  row,
+  profiles,
+}: {
+  hall: Hall;
+  row: { year: number; player_name: string; profile_id: string | null };
+  profiles: { id: string; name: string }[];
+}) {
+  const [pending, start] = useTransition();
+  return (
+    <li className="flex items-center gap-3">
+      <span className="flex w-tap-big shrink-0 flex-col">
+        <span className="caption font-bold text-ink-muted">{row.year}</span>
+        <span className="break-words font-display font-bold">{row.player_name}</span>
+      </span>
+      <select
+        aria-label={`Whose profile is ${row.player_name} (${row.year})?`}
+        defaultValue={row.profile_id ?? ""}
+        disabled={pending}
+        onChange={(e) => {
+          const id = e.target.value || null;
+          start(async () => {
+            const r = await linkHallProfile(hall, row.year, id);
+            if (!r.ok) alert(r.message);
+          });
+        }}
+        className="min-h-tap min-w-0 grow rounded-control border border-line bg-surface-sunken px-3 body text-ink"
+      >
+        <option value="">Not linked</option>
+        {profiles.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+    </li>
   );
 }

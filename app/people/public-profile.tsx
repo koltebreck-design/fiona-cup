@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Avatar } from "../components/avatar";
 import { Card } from "../components/ui/card";
 import { SectionLabel } from "../components/ui/page-title";
-import { Tag } from "../components/ui/tag";
 import { RoundRow } from "../profile/round-row";
-import { COLOR_NAMES, formatIndex } from "@/lib/profile-rules";
+import { formatIndex } from "@/lib/profile-rules";
+import { Trophy } from "../hall/trophies";
 import { PERSONAS } from "@/lib/personas";
 import type { HistoryRound } from "@/lib/history";
 import type { Person, PersonStats } from "@/lib/people";
@@ -12,7 +12,7 @@ import { FriendButton } from "./friend-button";
 import { FriendsStrip } from "./friends-strip";
 
 // Someone's public profile: what everyone in the app can see. Their picture, name, nickname,
-// handicap index, persona, their numbers, Cup wins and Fiona years, friends and rounds.
+// handicap index, Cup record (wins and Fiona years), persona, their numbers, friends and rounds.
 // Never their email. `friend` is null when you're signed out and "me" on your own.
 export function PublicProfile({
   person: p,
@@ -41,18 +41,7 @@ export function PublicProfile({
         <div className="flex flex-col items-center gap-1">
           <h1 className="title break-words">{p.displayName}</h1>
           {p.nickname && <p className="body text-ink-muted">“{p.nickname}”</p>}
-          <p className="caption text-ink-muted">Color: {COLOR_NAMES[p.color]}</p>
         </div>
-        {(stats.cupWins.length > 0 || stats.fionaYears.length > 0) && (
-          <div className="flex flex-wrap justify-center gap-2">
-            {stats.cupWins.map((y) => (
-              <Tag key={`cup-${y}`} tone="amber">🏆 Cup {y}</Tag>
-            ))}
-            {stats.fionaYears.map((y) => (
-              <Tag key={`fiona-${y}`}>🦩 Carried Fiona {y}</Tag>
-            ))}
-          </div>
-        )}
       </section>
 
       {friend === "me" ? (
@@ -66,6 +55,23 @@ export function PublicProfile({
           <Link href="/profile" className="font-bold text-accent-ink underline">Sign in</Link> to add {p.displayName} as a friend.
         </p>
       )}
+
+      {/* Their Fiona Cup record: how many Cups they've won and how many times they've carried
+          Fiona home, with the years under each. */}
+      <dl className="grid grid-cols-2 gap-2">
+        {[
+          { hall: "fame" as const, label: "Cup wins", years: stats.cupWins },
+          { hall: "shame" as const, label: "Carried Fiona", years: stats.fionaYears },
+        ].map((r) => (
+          <div key={r.hall} className="flex flex-col items-center gap-1 rounded-card border border-line glass px-2 py-3 text-center">
+            <Trophy hall={r.hall} width={r.hall === "fame" ? 40 : 34} />
+            {/* The label comes first for screen readers; on screen the number sits above it. */}
+            <dt className="order-2 caption text-ink-muted">{r.label}</dt>
+            <dd className="order-1 score-xl">{r.years.length}</dd>
+            {r.years.length > 0 && <dd className="order-3 caption text-ink-muted">{r.years.join(" · ")}</dd>}
+          </div>
+        ))}
+      </dl>
 
       <dl className="grid grid-cols-4 gap-2">
         {numbers.map((n) => (

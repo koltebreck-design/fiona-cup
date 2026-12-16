@@ -50,12 +50,14 @@ export async function loadFriends(profileId: string): Promise<Person[]> {
   return (data ?? []).map(toPerson).sort(byName);
 }
 
-/** The Cup years they won and the years they carried Fiona. */
-export async function loadRecords(playerId: string): Promise<{ cupWins: number[]; fionaYears: number[] }> {
+/** The Cup years they won and the years they carried Fiona: lines written by a finished Cup
+ * for their round player, and past years the admin linked to their profile in the Hall. */
+export async function loadRecords(person: { id: string; playerId: string | null }): Promise<{ cupWins: number[]; fionaYears: number[] }> {
   const db = supabaseServer();
+  const who = person.playerId ? `player_id.eq.${person.playerId},profile_id.eq.${person.id}` : `profile_id.eq.${person.id}`;
   const [wins, fiona] = await Promise.all([
-    db.from("cup_winners").select("year").eq("player_id", playerId),
-    db.from("fiona_carriers").select("year").eq("player_id", playerId),
+    db.from("cup_winners").select("year").or(who),
+    db.from("fiona_carriers").select("year").or(who),
   ]);
   return { cupWins: (wins.data ?? []).map((w) => w.year), fionaYears: (fiona.data ?? []).map((f) => f.year) };
 }

@@ -174,16 +174,20 @@ The owner is the designer and a beginner. Claude writes all the code.
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
-  Shown as trophy shelves: the newest year on a shelf of its own (the Cup champ, or whoever has
-  Fiona now, with the Fiona-spot glow), past years four to a shelf below. Trophies are in
+  The toggle reads 🏆 Fame / 🦩 Shame. Shown as trophy shelves: the newest year on a shelf of its own
+  ("The champ", or "The chump" who has Fiona now, on the same clear glass tile, only the chump with the
+  Fiona-spot glow), past years four to a shelf below; no win counts there. A name linked to a profile
+  is a link to it. Trophies are in
   `app/hall/trophies.tsx`: a gold cup (`amber-ink`) for Fame, the logo on a plinth (`FionaTrophy`
   in `logo-badge.tsx`, the logo's own pink, never glowing) for Shame.
 - Profiles (`app/profile/`): sign in with an email (Supabase sends a code and a link; no
   password). `verifyCode` / `verifyLink` in `app/profile/actions.ts` check it, then the app saves
   its own signed 90-day "profile pass" cookie (`lib/profile-pass.ts`, `lib/profile-session.ts`);
   Supabase never keeps a session on the phone. The link lands on `app/auth/confirm/`. A profile
-  (`profiles` table) has a name, nickname, handicap index, one of 8 colors (`PROFILE_COLORS` in
-  `lib/profile-rules.ts`, no pink) and a photo (shrunk to a 512px JPEG on the phone, saved in the
+  (`profiles` table) has a name, nickname, handicap index, one of 17 ring colors (`COLOR_GROUPS` /
+  `PROFILE_COLORS` in `lib/profile-rules.ts`: Classic, Bold (pink, chartreuse, red), Metallic, Gradient;
+  drawn by `RingPaint` / `COLOR_PAINT` in `app/components/avatar.tsx`; picked in a pop-up from one
+  folded box, `app/profile/color-picker.tsx`) and a photo (shrunk to a 512px JPEG on the phone, saved in the
   public `avatars` storage folder by the server). Joining a round or "Which one is you?" while
   signed in links the profile to that player (`linkSignedInPlayer`), which gives the round history
   (`lib/history.ts`, `lib/data/history.ts`). `Avatar` (`app/components/avatar.tsx`) is the round
@@ -191,8 +195,11 @@ The owner is the designer and a beginner. Claude writes all the code.
   Tested in `tests/profile.test.ts` and `tests/history.test.ts`.
 - People and friends (`app/people/`): `/people` is the directory of everyone with a profile, with a
   search box and Friends / Everyone (`directory.tsx`); `/people/<id>` is anyone's public profile
-  (`public-profile.tsx`: picture, name, nickname, index, color, Cup wins, Fiona years, best and
-  average 18, persona, friends, rounds; never the email). Adding a friend is one tap, no approval,
+  (`public-profile.tsx`: picture, name, nickname, index, how many Cups they've won and times they've
+  carried Fiona (with the years), best and average 18, persona, friends, rounds; never the email or
+  their color name). Those records come from `cup_winners` / `fiona_carriers` by their round player or by
+  `profile_id`, which the admin sets per past year in the Hall's "Who is who" card (`linkHallProfile`,
+  migration `20261226000000_more_colors_and_hall_links.sql`). Adding a friend is one tap, no approval,
   one-way (`friends` table, migration `20261225000000_friends.sql`; `addFriend` / `removeFriend` in
   `app/people/actions.ts`). Your profile has a Friends card and "Find people"; Home has a People tile.
   On Players, "Add friends" (`app/players/friend-picker.tsx`, `addFriendsToRound` in
@@ -252,6 +259,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   state, such as the selected tab.
 - **Pink (neon) is used in only two places:** the logo and the Fiona spot (Fiona's keeper
   and whoever is in Fiona position). Only the Fiona spot gets the glow (`shadow-glow`).
+  The owner's one exception: a player may pick Pink (or Sunset) as their profile ring, never glowing.
   The one other glow: the neon `GlowIcon`s in the splash and the wrap-up, which glow in
   their own tag color.
 - **`go` (teal from Palette D) means "all good":** In progress, Live, Saved, Made.
