@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
+import { championRibbon, type RibbonYear } from "@/lib/champions";
+import { supabaseServer } from "@/lib/supabase/server";
 import { LogoMark } from "./components/logo-badge";
 import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
 
-// The row under GOLF: three line icons with a short word, no boxes. `aria` is the full name
-// a screen reader says. Icons are 24-unit line drawings in the teal accent.
+// The row of tiles low on Home, just above the menu. `aria` is the full name a screen reader
+// says. Icons are 24-unit line drawings in the aqua gradient.
 const MORE = [
   { href: "/results", label: "Scorecards", aria: "Scorecards: every round played", icon: "M4 3h16v18H4zM10 16V7l5 2.5-5 2.5M7 17h10" },
   { href: "/hall", label: "Hall", aria: "Hall of Fame and Shame", icon: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" },
@@ -24,8 +27,14 @@ export default function Home() {
       </div>
       <Hero />
 
-      {/* Centered in the space between GOLF and the menu. */}
-      <div className="flex flex-1 flex-col justify-center">
+      {/* The champions ribbon in the space below the wordmark, then the tiles low on the screen,
+          just above the menu. */}
+      <div className="flex flex-1 flex-col pb-6">
+        <div className="flex flex-1 items-center py-6">
+          <Suspense fallback={null}>
+            <ChampionsRibbon />
+          </Suspense>
+        </div>
         <nav aria-label="More" className="flex justify-around">
           {/* The icons' aqua gradient (mint to sky), drawn once and shared by all four. */}
           <svg aria-hidden width="0" height="0" className="absolute">
@@ -41,7 +50,7 @@ export default function Home() {
               key={m.href}
               href={m.href}
               aria-label={m.aria}
-              className="flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control px-2 py-2"
+              className="flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control py-2"
             >
               {/* A round tile of the app's clear glass with a soft shine across the top, and the
                   line icon in the aqua gradient. */}
@@ -74,5 +83,46 @@ function Hero() {
         <span className="wordmark float-text">Golf</span>
       </h1>
     </section>
+  );
+}
+
+/**
+ * Past Fiona Cup champions in one quiet line, under the wordmark: the year in gold over the
+ * first name in the thin wordmark letters. The newest champion sits in the middle at full
+ * brightness, older years fade out to the left, and the Cup still to come waits on the right
+ * as "· · ·". Taps through to the Hall of Fame. Before the first Cup is won it shows nothing.
+ */
+async function ChampionsRibbon() {
+  await cookies(); // read on every visit, so a new champion shows straight away
+  let years: RibbonYear[] = [];
+  try {
+    const res = await supabaseServer().from("cup_winners").select("year, player_name");
+    if (!res.error) years = championRibbon(res.data ?? []);
+  } catch {
+    // Home stays quiet if the database doesn't answer.
+  }
+  if (years.length === 0) return null;
+  const latest = years.findIndex((y) => y.latest);
+  const column = (y: RibbonYear) => (
+    <div key={y.year} className={`flex shrink-0 flex-col items-center gap-1 ${y.latest ? "" : "opacity-50"}`}>
+      <span className="label engraved text-amber-ink">{y.short}</span>
+      <span className="wordmark-sm whitespace-nowrap">{y.names ?? "· · ·"}</span>
+    </div>
+  );
+  return (
+    <Link
+      href="/hall"
+      aria-label={`Cup champions: ${years.filter((y) => y.names).map((y) => `${y.year} ${y.names}`).join(", ")}. Opens the Hall of Fame.`}
+      className="flex min-h-tap w-full flex-col items-center gap-3 rounded-control py-2"
+    >
+      {/* Three parts so the newest champion is always dead centre: older years to its left,
+          the Cup to come to its right. Both edges fade out (`ribbon-fade`). */}
+      <div aria-hidden className="ribbon-fade w-full gap-6 overflow-hidden">
+        <div className="flex justify-end gap-6 overflow-hidden">{years.slice(0, latest).map(column)}</div>
+        {column(years[latest])}
+        <div className="flex justify-start gap-6 overflow-hidden">{years.slice(latest + 1).map(column)}</div>
+      </div>
+      <span aria-hidden className="label engraved text-ink-muted">Cup champions</span>
+    </Link>
   );
 }

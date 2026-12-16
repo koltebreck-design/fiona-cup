@@ -59,7 +59,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   `.logo-button` in `app/globals.css`, shadow `--logo-button-shadow`; the logo is the way
   home, your picture is top right on every screen, Home included),
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile: Score, Board, Play, Games, Settings.
-  No Home tab. Play is the big teal circle in the middle that rises above the tile; it goes to
+  No Home tab. Play is the big round button in the middle that rises above the tile, filled with the
+  aqua gradient (mint `skins` to sky `pin`, `.play-disc` in `app/globals.css`); it goes to
   `/score` while this phone has joined an unfinished round, else `/setup?new=1` (`PlayTarget` in
   `play-target.tsx`, drawn by the server). Settings is a gear around a golf ball, lit on the
   Settings, Setup and Players pages), the grass behind every screen
@@ -162,7 +163,12 @@ The owner is the designer and a beginner. Claude writes all the code.
   (`app/results/`) lists every round (`loadRoundList()`); `/results?round=<id>` shows one round
   (`round-results.tsx`, `loadEventById()`), with full results only once it's final.
 - Results is called "Scorecards" on screen (its address stays `/results`).
-- Home: the logo, FIONA with GOLF under it (words, not a button), and a row of four line icons on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
+- Home: the logo, FIONA with GOLF under it (words, not a button), then the champions ribbon
+  (`ChampionsRibbon` in `app/page.tsx`, `championRibbon()` in `lib/champions.ts`, tested in
+  `tests/champions.test.ts`: the last five Cup winners, year in gold over the first name in the thin
+  wordmark letters, the newest in the middle at full brightness, the Cup to come as "· · ·", both
+  edges fading (`ribbon-fade`); taps to the Hall; shows nothing before the first Cup is won), and a row of four line icons low on
+  the screen, just above the menu, on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -265,7 +271,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   the header's flamingo button (`.logo-button`);
   on Home, the menu's float;
   the bottom menu tile has round ends
-  (`rounded-full`), with a white circle behind the current page's icon and the round teal Play
+  (`rounded-full`), with a white circle behind the current page's icon and the round aqua-gradient Play
   button in the middle; and on Home only,
   things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`
   in `app/globals.css`, values `--float-*` in `app/tokens.css`).
@@ -274,7 +280,8 @@ The owner is the designer and a beginner. Claude writes all the code.
 - **Tap targets are at least 56px** (`min-h-tap`). The Score screen's player tiles use the compact
   `Stepper` (56px buttons, strokes and putts side by side) so a whole foursome fits on a phone.
 - **No new text on Home, ever, unless the owner explicitly asks for it.** Home is only the logo,
-  FIONA, GOLF, the four icon tiles with their one-word labels, and the profile picture. No
+  FIONA, GOLF, the champions ribbon (the owner asked for it), the four icon tiles with their
+  one-word labels, and the profile picture. No
   headlines, prompts, buttons or links (no "Join a round"): joining lives on Score and Board.
 - **No redundant buttons on Home.** Never repeat there what the menu already does (Play starts a
   round or opens your card).

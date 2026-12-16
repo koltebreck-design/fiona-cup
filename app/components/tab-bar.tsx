@@ -18,7 +18,7 @@ const RIGHT = [
 ];
 
 // Bottom navigation: one tile with round ends that floats above the bottom of the screen.
-// Score, Board, then the big teal Play button in the middle (it rises above the tile), then
+// Score, Board, then the big aqua-gradient Play button in the middle (it rises above the tile), then
 // Games and Settings. The page you're on gets a white circle behind its icon and a bold
 // white label; the others stay grey. Shape and word, not just color. No Home tab: the
 // logo at the top of every screen takes you home. It's clear glass, like every tile.
@@ -87,7 +87,7 @@ export function PlayButton({ href }: { href: string }) {
       aria-label={href === "/score" ? "Play: your scorecard" : "Play: start a new round"}
       className="-mt-8 flex flex-col items-center gap-1 caption font-bold text-ink"
     >
-      <span className="flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface bg-accent text-on-accent play-disc">
+      <span className="flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface text-on-accent play-disc">
         <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
           <path d="M8 20V3l10 4.5L8 12" />
           <path d="M4 20.5c2-1 14-1 16 0" />
