@@ -45,7 +45,7 @@ export function PublicProfile({
       </section>
 
       {friend === "me" ? (
-        <Link href="/profile" className="inline-flex min-h-tap items-center justify-center rounded-control border border-line-strong glass px-6 label text-ink">
+        <Link href="/profile" className="inline-flex min-h-tap items-center justify-center rounded-control border border-line-strong glass px-6 body font-semibold text-ink">
           Edit your profile
         </Link>
       ) : friend !== null ? (

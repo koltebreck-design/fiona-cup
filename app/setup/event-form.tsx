@@ -6,6 +6,7 @@ import { Button } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Choice, Field, FormMessage } from "../components/ui/field";
 import { cleanStart, HOLES_CHOICES, orderRuns, playedNumbers, type HolesPlayed } from "@/lib/round-holes";
+import { InfoNote } from "../components/ui/info-note";
 import { Switch } from "../components/ui/switch";
 import { checkStrokeIndexes } from "@/lib/setup-rules";
 import type { CourseHit } from "@/lib/course-data";
@@ -104,11 +105,13 @@ export function EventForm({
             ]}
             error={err.kind}
           />
-          <p className="caption mt-2 text-ink-muted">
-            {v.kind === "cup"
-              ? "The yearly Cup: the winner goes in the Hall of Fame, the highest net score carries Fiona into the Hall of Shame. One per year."
-              : "Any other round. Same scoring and side games, no Fiona and no Hall of Fame or Shame."}
-          </p>
+          <InfoNote title="Cup or regular?">
+            <p>
+              The Fiona Cup is the yearly round: the winner goes in the Hall of Fame, the highest net score carries
+              Fiona into the Hall of Shame. One per year.
+            </p>
+            <p>A regular round is any other round. Same scoring and side games, no Fiona and no Hall of Fame or Shame.</p>
+          </InfoNote>
         </div>
         <div className="mb-4 flex flex-col gap-3">
           <Choice

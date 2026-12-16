@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "../components/ui/button";
 import { Card } from "../components/ui/card";
-import { Field, FormMessage } from "../components/ui/field";
+import { choiceClass, Field, FormMessage } from "../components/ui/field";
 import { SectionLabel } from "../components/ui/page-title";
 import { BeerResult } from "../components/beer-result";
 import { madeFromPutts } from "@/lib/beer-bank";
@@ -35,7 +35,7 @@ function ChipPicker({ players, selected, onToggle }: { players: Person[]; select
             aria-pressed={on}
             onClick={() => onToggle(p.id)}
             className={`flex min-h-tap items-center gap-2 rounded-tag border px-3 body font-bold ${
-              on ? "border-accent bg-accent text-on-accent" : "border-line-strong glass text-ink"
+              choiceClass(on)
             }`}
           >
             <span aria-hidden>{on ? "✓" : "+"}</span>

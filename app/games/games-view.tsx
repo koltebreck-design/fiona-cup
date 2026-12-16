@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoNote } from "../components/ui/info-note";
 import type { ReactNode } from "react";
 import { Card, CardTitle } from "../components/ui/card";
 import { SectionLabel } from "../components/ui/page-title";
@@ -95,10 +96,12 @@ function BeerBankPanel({
   const sorted = [...balances].sort((a, b) => b.net - a.net || name(a.playerId).localeCompare(name(b.playerId)));
   return (
     <div className="flex flex-col gap-6">
-      <p className="caption text-ink-muted">
-        Hole out in 2 putts or fewer and each caller owes you a beer. Take 3 or more and you owe each caller one. It comes
-        straight from the scorecard and never changes golf scores.
-      </p>
+      <InfoNote>
+        <p>
+          Hole out in 2 putts or fewer and each caller owes you a beer. Take 3 or more and you owe each caller one. It
+          comes straight from the scorecard and never changes golf scores.
+        </p>
+      </InfoNote>
       {putts.length === 0 ? (
         <Empty>No Beer Putts yet. Call one from the Score screen.</Empty>
       ) : (
@@ -168,9 +171,9 @@ function SkinsPanel({ holes, players, scores, name }: GamesViewProps & { scores:
   const totals = [...r.totals].sort((a, b) => b[1] - a[1]);
   return (
     <div className="flex flex-col gap-3">
-      <p className="caption text-ink-muted">
-        Lowest unique net score wins the hole. Ties carry over. A hole is decided once everyone has played it.
-      </p>
+      <InfoNote>
+        <p>Lowest unique net score wins the hole. Ties carry over. A hole is decided once everyone has played it.</p>
+      </InfoNote>
       {r.nextHole && (
         <Card>
           <span className="body">
@@ -221,7 +224,9 @@ function PinsPanel({ holes, closest, name }: GamesViewProps & { name: (id: strin
   const par3s = holes.filter((h) => h.par === 3);
   return (
     <div className="flex flex-col gap-3">
-      <p className="caption text-ink-muted">Closest to the Pin on every par 3. Each group moves the marker if they get closer.</p>
+      <InfoNote>
+        <p>Closest to the Pin on every par 3. Each group moves the marker if they get closer.</p>
+      </InfoNote>
       {par3s.length === 0 ? (
         <Empty>This course has no par 3s set up.</Empty>
       ) : (
@@ -269,7 +274,9 @@ function NassauPanel({ holes, players, scores }: GamesViewProps & { scores: Para
   const matches = nassau(holes, players, scores);
   return (
     <div className="flex flex-col gap-3">
-      <p className="caption text-ink-muted">2-man best ball inside each foursome: front 9, back 9 and overall.</p>
+      <InfoNote>
+        <p>2-man best ball inside each foursome: front 9, back 9 and overall.</p>
+      </InfoNote>
       {matches.length === 0 && <Empty>No matches yet. Set two players on Team A and two on Team B in a foursome (Players screen).</Empty>}
       {matches.map((m) => (
         <Card key={m.foursome}>

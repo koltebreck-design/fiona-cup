@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { InfoNote } from "../components/ui/info-note";
 import { cookies } from "next/headers";
 import { LiveBoard } from "../components/live-board";
 import { ButtonLink } from "../components/ui/button";
@@ -75,14 +76,16 @@ async function Board() {
     <>
       <PageTitle title="Leaderboard" caption={`${roundTitle(event)} · ${event.course_name}`} />
       <LiveBoard {...boardData(loaded.data)} />
-      <p className="caption text-ink-muted">
-        {isCup
-          ? "Lowest net wins the Cup. Highest net carries Fiona home for the year. "
-          : "Lowest net wins. "}
-        Ties at the end go to the back 9, then the last 6, last 3 and the 18th. No hole counts worse than net double
-        bogey.
-        {event.beer_putt_on && " BAR TAB marks whoever owes the most Beer Putt beers."}
-      </p>
+      <InfoNote title="How the board works">
+        <p>
+          {isCup
+            ? "Lowest net wins the Cup. Highest net carries Fiona home for the year. "
+            : "Lowest net wins. "}
+          Ties at the end go to the back 9, then the last 6, last 3 and the 18th. No hole counts worse than net double
+          bogey.
+          {event.beer_putt_on && " BAR TAB marks whoever owes the most Beer Putt beers."}
+        </p>
+      </InfoNote>
     </>
   );
 }

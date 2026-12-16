@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { InfoNote } from "../components/ui/info-note";
 import { roundCourse } from "@/lib/setup-rules";
 import { holesLabel } from "@/lib/round-holes";
 import { cookies } from "next/headers";
@@ -72,13 +73,13 @@ async function PlayersBody({ searchParams }: { searchParams: PageProps<"/players
       />
       {isNew && <RoundSteps current={2} />}
 
-      <Card>
-        <p className="caption text-ink-muted">
+      <InfoNote title="How course handicaps work">
+        <p>
           {nine
             ? "9-hole course handicap = half the Index × (Slope ÷ 113) + (half the Rating − Par of the nine), rounded. No index? Half of 90% of their usual 18-hole score over par."
             : "Course handicap = Index × (Slope ÷ 113) + (Rating − Par), rounded. No index? 90% of their usual score over par, capped at 36."}
         </p>
-      </Card>
+      </InfoNote>
 
       {roster.length === 0 && (
         <p className="caption rounded-control border border-dashed border-line-strong px-4 py-3 text-ink-muted">

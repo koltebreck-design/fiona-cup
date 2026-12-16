@@ -93,14 +93,14 @@ export function JoinForm() {
                       <label
                         key={p.id}
                         className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-control border px-3 ${
-                          selected ? "border-accent-line border-accent glass" : "border-line glass"
+                          selected ? "border-accent-line border-ink glass" : "border-line glass"
                         }`}
                       >
                         <input type="radio" name="player" value={p.id} checked={selected} onChange={() => setPlayerId(p.id)} className="sr-only" />
                         <span
                           aria-hidden
                           className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-tag border-accent-line ${
-                            selected ? "border-accent bg-accent text-on-accent" : "border-line-strong"
+                            selected ? "border-ink bg-primary text-on-primary" : "border-line-strong"
                           }`}
                         >
                           {selected && "✓"}

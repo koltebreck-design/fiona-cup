@@ -44,7 +44,7 @@ export function FriendButton({ personId, isFriend, compact = false }: { personId
     <div className="flex flex-col items-stretch gap-2">
       {friend ? (
         <div className="flex items-center justify-between gap-3 rounded-control border border-accent px-4 py-2">
-          <span className="label text-accent-ink">
+          <span className="body font-semibold text-accent-ink">
             <span aria-hidden>✓</span> Friends
           </span>
           <button type="button" onClick={() => toggle(false)} disabled={pending} className="min-h-tap caption text-ink-muted underline disabled:opacity-50">
@@ -56,7 +56,7 @@ export function FriendButton({ personId, isFriend, compact = false }: { personId
           type="button"
           onClick={() => toggle(true)}
           disabled={pending}
-          className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 label text-ink disabled:opacity-50"
+          className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 body font-semibold text-ink disabled:opacity-50"
         >
           <span aria-hidden>+</span> Add friend
         </button>
