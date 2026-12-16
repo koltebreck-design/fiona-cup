@@ -51,6 +51,10 @@ export type Database = {
           snake_on: boolean;
           nassau_on: boolean;
           beer_putt_on: boolean;
+          /** Which holes the round plays: "all" 18, "front" 9 (1-9) or "back" 9 (10-18). */
+          holes_played: "all" | "front" | "back";
+          /** The hole the round starts on (one of the holes played). */
+          start_hole: number;
           /** The signed-in person who set the round up, if any. */
           created_by: string | null;
           created_at: string;

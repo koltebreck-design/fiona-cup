@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { holesLabel, playedPar } from "@/lib/round-holes";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
@@ -88,7 +89,7 @@ async function SettingsBody() {
       {event.status !== "setup" && <Finish current={current} />}
       <section className="flex flex-col gap-2">
         <SectionLabel>This round</SectionLabel>
-        <SettingsRow href="/setup" title="Round and course" detail={`${event.course_name}, ${event.tees} tees · par ${event.par}`} />
+        <SettingsRow href="/setup" title="Round and course" detail={`${event.course_name}, ${event.tees} tees · ${holesLabel(event.holes_played, event.start_hole)}, par ${playedPar(current.allHoles, event.holes_played)}`} />
         <SettingsRow href="/players" title="Players and handicaps" detail={rosterSummary(roster.map((p) => p.foursome))} />
         <SettingsRow href="/setup/games" title="Side games" detail={games.length > 0 ? games.join(", ") : "None switched on"} />
         {code && (

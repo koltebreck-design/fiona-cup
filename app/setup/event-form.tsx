@@ -5,6 +5,7 @@ import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { Button } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Choice, Field, FormMessage } from "../components/ui/field";
+import { cleanStart, HOLES_CHOICES, orderRuns, playedNumbers, type HolesPlayed } from "@/lib/round-holes";
 import { Switch } from "../components/ui/switch";
 import { checkStrokeIndexes } from "@/lib/setup-rules";
 import type { CourseHit } from "@/lib/course-data";
@@ -24,6 +25,8 @@ export type EventFormValues = {
   pars: string[]; // 18
   strokeIndexes: string[]; // 18
   yards: string[]; // 18, blank when not known
+  holesPlayed: HolesPlayed;
+  startHole: number;
   skinsOn: boolean;
   closestToPinOn: boolean;
   snakeOn: boolean;
@@ -106,6 +109,36 @@ export function EventForm({
               ? "The yearly Cup: the winner goes in the Hall of Fame, the highest net score carries Fiona into the Hall of Shame. One per year."
               : "Any other round. Same scoring and side games, no Fiona and no Hall of Fame or Shame."}
           </p>
+        </div>
+        <div className="mb-4 flex flex-col gap-3">
+          <Choice
+            name="holesPlayed"
+            label="Holes"
+            value={v.holesPlayed}
+            onChange={(hp) => setV((old) => ({ ...old, holesPlayed: hp, startHole: cleanStart(hp, old.startHole) }))}
+            options={HOLES_CHOICES}
+            error={err.holesPlayed}
+          />
+          <label className="flex flex-col gap-1">
+            <span className="label text-ink-muted">Starting hole</span>
+            <select
+              name="startHole"
+              value={v.startHole}
+              onChange={(e) => set("startHole", Number(e.target.value))}
+              className="min-h-tap rounded-control border border-line-strong bg-surface-sunken px-3 body"
+            >
+              {playedNumbers(v.holesPlayed).map((n) => (
+                <option key={n} value={n}>
+                  Hole {n}
+                </option>
+              ))}
+            </select>
+            <span className="caption text-ink-muted">
+              {v.startHole === playedNumbers(v.holesPlayed)[0]
+                ? "Scoring opens on this hole."
+                : `Scoring opens on hole ${v.startHole}: holes ${orderRuns(v.holesPlayed, v.startHole)}.`}
+            </span>
+          </label>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field className="col-span-2" label="Date" name="playDate" type="date" value={v.playDate} onChange={(e) => set("playDate", e.target.value)} error={err.playDate} />

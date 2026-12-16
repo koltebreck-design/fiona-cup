@@ -44,7 +44,7 @@ export function scorecard(holes: Hole[], playerId: string, courseHcp: number, sc
       return {
         number: h.number,
         par: h.par,
-        strokes: strokesOnHole(courseHcp, h.strokeIndex),
+        strokes: strokesOnHole(courseHcp, h.strokeIndex, h.of),
         gross,
         net: gross === null ? null : netOnHole(gross, h, courseHcp),
       };

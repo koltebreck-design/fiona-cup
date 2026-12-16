@@ -18,19 +18,21 @@ export type SkinsResult = {
   holes: SkinHole[];
   /** Skins riding on the next undecided hole. */
   carry: number;
-  /** The next hole to be decided (null after 18). Waits until every player has a score there. */
+  /** The next hole to be decided (null after the last). Waits until every player has a score there. */
   nextHole: number | null;
   totals: Map<string, number>;
 };
 
-/** Lowest unique net score wins the hole; ties carry over. Holes are decided in order, once everyone has a score. */
+/**
+ * Lowest unique net score wins the hole; ties carry over. Holes are decided in the order given
+ * (the play order, from the starting hole), once everyone has a score.
+ */
 export function skins(holes: Hole[], players: GamePlayer[], scores: GameScore[]): SkinsResult {
   const s = lookup(scores);
   const out: SkinHole[] = [];
   const totals = new Map<string, number>();
   let carry = 0;
-  const ordered = [...holes].sort((a, b) => a.number - b.number);
-  for (const hole of ordered) {
+  for (const hole of holes) {
     const nets = players.map((p) => {
       const sc = s.get(key(p.id, hole.number));
       return sc ? { id: p.id, net: netOnHole(sc.gross, hole, p.courseHcp) } : null;
@@ -54,16 +56,18 @@ export function skins(holes: Hole[], players: GamePlayer[], scores: GameScore[])
 // ---------- Snake ----------
 
 /**
- * The Snake goes to the last player to three-putt (3 or more putts). "Last" means the
- * highest hole number; on the same hole, whoever's score was saved later.
+ * The Snake goes to the last player to three-putt (3 or more putts). "Last" means the latest
+ * hole in `order` (the play order; hole number order when not given); on the same hole,
+ * whoever's score was saved later.
  */
-export function snake(scores: GameScore[]): { holderId: string; hole: number } | null {
+export function snake(scores: GameScore[], order?: number[]): { holderId: string; hole: number } | null {
+  const place = (hole: number) => (order ? order.indexOf(hole) : hole);
   let last: GameScore | null = null;
   for (const sc of scores) {
     if ((sc.putts ?? 0) < 3) continue;
     if (
       !last ||
-      sc.holeNumber > last.holeNumber ||
+      place(sc.holeNumber) > place(last.holeNumber) ||
       (sc.holeNumber === last.holeNumber && (sc.updatedAt ?? "") > (last.updatedAt ?? ""))
     ) {
       last = sc;

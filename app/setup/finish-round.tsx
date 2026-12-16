@@ -12,7 +12,7 @@ export type FinishRoundProps = {
   isCup: boolean;
   final: boolean;
   anyScores: boolean;
-  /** Who hasn't played all 18, e.g. "Bob (thru 12)". */
+  /** Who hasn't finished the round, e.g. "Bob (thru 12)". */
   notDone: string[];
 };
 
@@ -65,7 +65,7 @@ export function FinishRound({ eventId, isCup, final, anyScores, notDone }: Finis
           variant="secondary"
           disabled={pending}
           onClick={() => {
-            const warn = notDone.length > 0 ? `${notDone.length} player${notDone.length === 1 ? " hasn't" : "s haven't"} finished 18. ` : "";
+            const warn = notDone.length > 0 ? `${notDone.length} player${notDone.length === 1 ? " hasn't" : "s haven't"} finished. ` : "";
             if (!confirm(`${warn}Finish the round and lock the scores?`)) return;
             start(async () => setState(await finishRound(eventId)));
           }}

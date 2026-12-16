@@ -4,8 +4,6 @@
 
 import { beerBank, resolveBeerPutts } from "./beer-bank";
 import type { BeerPuttRow } from "./data/beer-putts";
-import { moments } from "./moments";
-import type { ReactionRow } from "./reactions";
 import { fionaCarriers, winners } from "./results";
 import { formatToPar } from "./scoring";
 import { rowTags, type RowTag, type TagInput } from "./side-game-tags";
@@ -30,7 +28,6 @@ export type WrapUpInput = Omit<TagInput, "beerPutts" | "fionaIds"> & {
   roundTitle: string;
   /** "Sun, Dec 27 · Langdon Farms" */
   when: string;
-  reactions: ReactionRow[];
 };
 
 const names = (rows: Array<{ player: { name: string } }>) => and(rows.map((r) => r.player.name));
@@ -96,7 +93,7 @@ export function wrapUp(input: WrapUpInput): Slide[] {
     }
   }
   if (input.games.snake) {
-    const s = snake(scores);
+    const s = snake(scores, input.holes.map((h) => h.number));
     if (s) slides.push({ id: "snake", kicker: "Snakebit", title: name.get(s.holderId) ?? "?", detail: `Last to three-putt, on hole ${s.hole}`, tag: "snake" });
   }
   if (input.games.nassau) {
@@ -143,13 +140,6 @@ export function wrapUp(input: WrapUpInput): Slide[] {
       detail: `${most} birdie${most === 1 ? "" : "s"} or better${ids.length > 1 ? " each" : ""}`,
     });
   }
-
-  // The Feed's favorite moment: the most reactions.
-  const counts = new Map<string, number>();
-  for (const r of input.reactions) counts.set(r.momentKey, (counts.get(r.momentKey) ?? 0) + 1);
-  const feed = moments({ holes: input.holes, players: input.players, scores, skinsOn: input.games.skins, beerPutts: input.beerPutts });
-  const best = feed.map((m) => ({ m, n: counts.get(m.key) ?? 0 })).filter((x) => x.n > 0).sort((a, b) => b.n - a.n)[0];
-  if (best) slides.push({ id: "moment", kicker: "Moment of the day", title: best.m.text, detail: `${best.n} reaction${best.n === 1 ? "" : "s"} on the Feed` });
 
   slides.push({ id: "outro", kicker: "See you next time", title: "Full results below", detail: "Every score, every side game, every beer owed." });
   return slides;

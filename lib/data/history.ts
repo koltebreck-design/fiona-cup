@@ -9,7 +9,7 @@ export async function loadHistory(playerId: string): Promise<HistoryRound[]> {
   const ids = (entries ?? []).map((e) => e.event_id);
   if (ids.length === 0) return [];
   const [events, holes, scores, wins] = await Promise.all([
-    db.from("events").select("id, kind, year, play_date, course_name, status, created_at").in("id", ids),
+    db.from("events").select("id, kind, year, play_date, course_name, status, created_at, holes_played").in("id", ids),
     db.from("holes").select("event_id, number, par").in("event_id", ids),
     db.from("scores").select("event_id, hole_number, gross").eq("player_id", playerId).in("event_id", ids),
     db.from("cup_winners").select("year").eq("player_id", playerId),

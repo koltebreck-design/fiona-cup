@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { holeCount } from "@/lib/round-holes";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
@@ -62,7 +63,7 @@ async function ScoreBody() {
     );
   }
 
-  if (holes.length !== 18) {
+  if (holes.length !== holeCount(event.holes_played)) {
     return (
       <Card>
         <CardTitle>Holes not set up</CardTitle>
@@ -95,7 +96,14 @@ async function ScoreBody() {
         foursome={you.foursome}
         courseName={event.course_name}
         tees={event.tees}
-        holes={holes.map((h) => ({ number: h.number, par: h.par, strokeIndex: h.stroke_index, yards: h.yards ?? null }))}
+        holes={holes.map((h) => ({
+          number: h.number,
+          par: h.par,
+          strokeIndex: h.stroke_index,
+          alloc: h.alloc_index,
+          of: holes.length,
+          yards: h.yards ?? null,
+        }))}
         // A saved order only counts while the foursome is the same players.
         teeOrder={tee.data && isOrderOf(tee.data.player_ids, [...ids]) ? tee.data.player_ids : null}
         players={group}

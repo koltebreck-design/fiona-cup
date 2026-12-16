@@ -17,6 +17,7 @@ import {
   parseEventForm,
   parsePlayerForm,
   playerCourseHandicap,
+  roundCourse,
   type Course,
   type FieldErrors,
 } from "@/lib/setup-rules";
@@ -70,6 +71,8 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     snake_on: v.snakeOn,
     nassau_on: v.nassauOn,
     beer_putt_on: v.beerPuttOn,
+    holes_played: v.holesPlayed,
+    start_hole: v.startHole,
   };
   const saved = eventId
     ? await db.from("events").update(fields).eq("id", eventId).select("id").single()
@@ -101,7 +104,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     );
   if (holes.error) return fail(`Couldn't save the holes (${holes.error.message}).`);
 
-  const course = { slope: v.slope, courseRating: v.courseRating, par };
+  const course = roundCourse({ slope: v.slope, courseRating: v.courseRating, par }, v.holesPlayed, v.holes);
   if (!eventId) {
     const copied = copyFrom ? await copyPlayers(copyFrom, event.id, course) : null;
     if (copied && !copied.ok) return copied;
@@ -111,7 +114,7 @@ export async function saveEvent(_prev: ActionState, form: FormData): Promise<Act
     return done(["Round created.", copied?.message, creator ?? (copied ? undefined : "Now add the players.")].filter(Boolean).join(" "));
   }
 
-  // The course may have changed, so work out every player's course handicap again.
+  // The course or the holes played may have changed, so work out every player's course handicap again.
   const recalculated = await recalculateHandicaps(event.id, course);
   if (!recalculated.ok) return recalculated;
 
@@ -279,8 +282,13 @@ async function recalculateHandicaps(eventId: string, course: Course): Promise<Ac
 // ---------- Players ----------
 
 async function loadCourse(eventId: string): Promise<Course | null> {
-  const { data } = await supabaseServer().from("events").select("slope, course_rating, par").eq("id", eventId).maybeSingle();
-  return data ? { slope: data.slope, courseRating: Number(data.course_rating), par: data.par } : null;
+  const db = supabaseServer();
+  const { data } = await db.from("events").select("slope, course_rating, par, holes_played").eq("id", eventId).maybeSingle();
+  if (!data) return null;
+  const base = { slope: data.slope, courseRating: Number(data.course_rating), par: data.par };
+  if (data.holes_played === "all") return roundCourse(base, "all", []);
+  const { data: holes } = await db.from("holes").select("number, par").eq("event_id", eventId);
+  return roundCourse(base, data.holes_played, holes ?? []);
 }
 
 /** Turns database refusals into messages a person can act on. */
@@ -476,6 +484,9 @@ export type SideGameFlags = { skinsOn: boolean; closestToPinOn: boolean; snakeOn
 
 export async function saveSideGames(eventId: string, games: SideGameFlags): Promise<ActionState> {
   if (!/^[0-9a-f-]{36}$/i.test(eventId)) return fail("That round isn't in the app.");
+  const { data: round } = await supabaseServer().from("events").select("holes_played").eq("id", eventId).maybeSingle();
+  // Nassau is front 9, back 9 and overall, so it needs all 18.
+  if (round && round.holes_played !== "all") games = { ...games, nassauOn: false };
   const { error } = await supabaseServer()
     .from("events")
     .update({

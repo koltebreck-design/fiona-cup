@@ -51,7 +51,7 @@ export function GamesView(props: GamesViewProps) {
     },
     props.on.skins && { id: "skins", label: "Skins", content: <SkinsPanel {...props} scores={scores} name={name} /> },
     props.on.closest && { id: "pins", label: "Pins", content: <PinsPanel {...props} closest={closest ?? props.closest} name={name} /> },
-    props.on.snake && { id: "snake", label: "Snake", content: <SnakePanel scores={scores} name={name} /> },
+    props.on.snake && { id: "snake", label: "Snake", content: <SnakePanel scores={scores} order={props.holes.map((h) => h.number)} name={name} /> },
     props.on.nassau && { id: "nassau", label: "Nassau", content: <NassauPanel {...props} scores={scores} /> },
   ].filter((t) => t !== false);
 
@@ -248,8 +248,8 @@ function PinsPanel({ holes, closest, name }: GamesViewProps & { name: (id: strin
   );
 }
 
-function SnakePanel({ scores, name }: { scores: Parameters<typeof snake>[0]; name: (id: string) => string }) {
-  const s = snake(scores);
+function SnakePanel({ scores, order, name }: { scores: Parameters<typeof snake>[0]; order: number[]; name: (id: string) => string }) {
+  const s = snake(scores, order);
   return (
     <Card className="flex flex-col gap-2">
       <CardTitle>Who has the Snake?</CardTitle>

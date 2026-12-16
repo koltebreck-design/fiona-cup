@@ -40,7 +40,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
 
   // A new round starts from the last round's course, so a repeat course is one tap.
   const base = current?.event;
-  const byNumber = new Map((current?.holes ?? []).map((h) => [h.number, h]));
+  const byNumber = new Map((current?.allHoles ?? []).map((h) => [h.number, h]));
   const course = {
     courseName: base?.course_name ?? "",
     tees: base?.tees ?? "",
@@ -53,6 +53,8 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
     closestToPinOn: base?.closest_to_pin_on ?? true,
     snakeOn: base?.snake_on ?? true,
     nassauOn: base?.nassau_on ?? false,
+    holesPlayed: base?.holes_played ?? "all",
+    startHole: base?.start_hole ?? 1,
     beerPuttOn: base?.beer_putt_on ?? true,
   };
 
@@ -70,7 +72,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
     await io(); // read today's date on every visit
     // Today on the West Coast (the server's own clock is on UTC). "en-CA" writes dates as 2026-12-27.
     const date = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles" }).format(new Date());
-    initial = { ...course, eventId: null, kind: "regular", playDate: date, firstTee: "", joinCode: "" };
+    initial = { ...course, eventId: null, kind: "regular", playDate: date, firstTee: "", joinCode: "", holesPlayed: "all", startHole: 1 };
   }
 
   // Course search (GolfCourseAPI): on once its key is on Vercel. Courses picked before are free to list.

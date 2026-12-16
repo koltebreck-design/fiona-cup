@@ -19,8 +19,11 @@ export function Switch({
   onChange,
   label,
   detail,
+  disabled = false,
 }: {
   on: boolean;
+  /** Can't be switched (the detail says why); shows Off, dimmed. */
+  disabled?: boolean;
   onChange: (next: boolean) => void;
   label: string;
   detail?: string;
@@ -30,8 +33,9 @@ export function Switch({
       type="button"
       role="switch"
       aria-checked={on}
+      disabled={disabled}
       onClick={() => onChange(!on)}
-      className="flex min-h-tap w-full items-center justify-between gap-4 rounded-control py-2 text-left"
+      className={`flex min-h-tap w-full items-center justify-between gap-4 rounded-control py-2 text-left ${disabled ? "opacity-50" : ""}`}
     >
       <span className="flex flex-col">
         <span className="body font-bold">{label}</span>

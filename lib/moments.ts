@@ -1,6 +1,6 @@
 // The Feed of moments: the round's highlights, built from the scores and side games.
-// Each moment has a key that stays the same as long as the moment does, so reactions
-// can be saved against it. Pure functions, tested in tests/moments.test.ts.
+// Each moment has a key that stays the same as long as the moment does, so the list is
+// steady as scores come in. Pure functions, tested in tests/moments.test.ts.
 
 import { resolveBeerPutts } from "./beer-bank";
 import type { BeerPuttRow } from "./data/beer-putts";
@@ -68,7 +68,7 @@ export function moments({ holes, players, scores, skinsOn, beerPutts }: MomentIn
       kind = "blowup";
       text = `${who} made a ${s.gross} on ${hole.number}. Ouch.`;
     }
-    // The score is part of the key: fix a typo and the old moment (and its reactions) goes away.
+    // The score is part of the key: fix a typo and the old moment goes away.
     if (kind) out.push({ key: `${kind}:${s.playerId}:${hole.number}:${s.gross}`, kind, hole: hole.number, playerId: s.playerId, text, detail, at });
   }
 

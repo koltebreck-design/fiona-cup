@@ -1,7 +1,8 @@
 // Rules for the Setup and Players forms. Pure functions, so they are easy to test
 // (tests/setup-rules.test.ts) and the server runs the exact same checks.
 
-import { courseHandicap, manualCourseHandicap } from "./scoring";
+import { courseHandicap, halfHandicap, manualCourseHandicap, nineHoleCourseHandicap } from "./scoring";
+import { cleanStart, isHolesPlayed, playedPar, type HolesPlayed } from "./round-holes";
 
 export type FieldErrors = Record<string, string>;
 export type Result<T> = { ok: true; value: T } | { ok: false; errors: FieldErrors };
@@ -26,6 +27,10 @@ export type EventInput = {
   courseRating: number;
   slope: number;
   holes: HoleInput[];
+  /** All 18, the front 9 or the back 9 (lib/round-holes.ts). */
+  holesPlayed: HolesPlayed;
+  /** The hole the round starts on, one of the holes played. */
+  startHole: number;
   skinsOn: boolean;
   closestToPinOn: boolean;
   snakeOn: boolean;
@@ -33,7 +38,20 @@ export type EventInput = {
   beerPuttOn: boolean;
 };
 
-export type Course = { slope: number; courseRating: number; par: number };
+/**
+ * `par` is the 18-hole par (a usual score is always for 18). `nine` is set when the round plays
+ * only nine holes: its par, for the 9-hole course handicap.
+ */
+export type Course = { slope: number; courseRating: number; par: number; nine?: { par: number } | null };
+
+/** The Course for a round: the 18-hole numbers, plus the nine's par when it plays nine. */
+export function roundCourse(
+  base: { slope: number; courseRating: number; par: number },
+  holesPlayed: HolesPlayed,
+  holes: Array<{ number: number; par: number }>,
+): Course {
+  return { ...base, nine: holesPlayed === "all" ? null : { par: playedPar(holes, holesPlayed) } };
+}
 
 /** Par for the course is always the sum of the 18 hole pars. */
 export function coursePar(holes: HoleInput[]): number {
@@ -105,15 +123,22 @@ export function parseEventForm(form: FormData): Result<EventInput> {
   const holeErrors = checkStrokeIndexes(holes);
   if (holeErrors) errors.holes = holeErrors;
 
+  const holesRaw = text(form, "holesPlayed") || "all";
+  if (!isHolesPlayed(holesRaw)) errors.holesPlayed = "Pick 18 holes, Front 9 or Back 9.";
+  const holesPlayed: HolesPlayed = isHolesPlayed(holesRaw) ? holesRaw : "all";
+  const startHole = cleanStart(holesPlayed, Number(text(form, "startHole")) || 0);
+
   const sideGames = Object.fromEntries(SIDE_GAME_FIELDS.map((f) => [f, form.get(f) === "on"])) as Record<
     (typeof SIDE_GAME_FIELDS)[number],
     boolean
   >;
+  // Nassau is front 9, back 9 and overall, so it needs all 18.
+  if (holesPlayed !== "all") sideGames.nassauOn = false;
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
   return {
     ok: true,
-    value: { kind, year, playDate, firstTee, joinCode, courseName, tees, courseRating, slope, holes, ...sideGames },
+    value: { kind, year, playDate, firstTee, joinCode, courseName, tees, courseRating, slope, holes, holesPlayed, startHole, ...sideGames },
   };
 }
 
@@ -207,13 +232,19 @@ export function manualFromAverage(averageScore: number, par: number): number {
   return manualCourseHandicap(averageScore - par);
 }
 
-/** Course handicap for one player on this course: from their index, or their manual handicap. */
+/**
+ * Course handicap for one player on this course: from their index, or their manual handicap.
+ * On nine holes it is the 9-hole course handicap (half the index, half the rating), or half the manual one.
+ */
 export function playerCourseHandicap(
   player: { handicapIndex: number | null; manualCourseHandicap: number | null },
   course: Course,
 ): number {
   if (player.handicapIndex !== null) {
-    return courseHandicap(player.handicapIndex, course.slope, course.courseRating, course.par);
+    return course.nine
+      ? nineHoleCourseHandicap(player.handicapIndex, course.slope, course.courseRating, course.nine.par)
+      : courseHandicap(player.handicapIndex, course.slope, course.courseRating, course.par);
   }
-  return player.manualCourseHandicap ?? 0;
+  const manual = player.manualCourseHandicap ?? 0;
+  return course.nine ? halfHandicap(manual) : manual;
 }

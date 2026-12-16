@@ -5,7 +5,7 @@ import type { Board, Standing } from "./standings";
 
 /** Players who haven't played all 18 yet (the organizer is warned before finishing). */
 export function unfinished(rows: Standing[]): Array<{ id: string; name: string; thru: number }> {
-  return rows.filter((r) => r.thru < 18).map((r) => ({ id: r.player.id, name: r.player.name, thru: r.thru }));
+  return rows.filter((r) => !r.finished).map((r) => ({ id: r.player.id, name: r.player.name, thru: r.thru }));
 }
 
 /** The winner, or everyone tied for first after countback. */
