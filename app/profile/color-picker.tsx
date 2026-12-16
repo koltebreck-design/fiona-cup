@@ -41,7 +41,7 @@ export function ColorPicker({ name, value, onChange }: { name: string; value: Pr
             <button
               type="button"
               onClick={() => dialog.current?.close()}
-              className="flex min-h-tap min-w-tap items-center justify-center rounded-control label text-accent-ink"
+              className="flex min-h-tap min-w-tap items-center justify-center rounded-control body font-semibold text-accent-ink"
             >
               Done
             </button>

@@ -122,7 +122,7 @@ function Story({ slides, onClose }: { slides: Slide[]; onClose: () => void }) {
         <span className="caption px-2 text-ink-muted">
           {at + 1} of {slides.length}
         </span>
-        <button type="button" onClick={onClose} className="flex min-h-tap items-center gap-2 rounded-control px-3 label text-ink">
+        <button type="button" onClick={onClose} className="flex min-h-tap items-center gap-2 rounded-control px-3 body font-semibold text-ink">
           ✕ Close
         </button>
       </div>

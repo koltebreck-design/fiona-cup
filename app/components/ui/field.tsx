@@ -47,6 +47,14 @@ export function FormMessage({ state }: { state: { ok: boolean; message?: string 
 }
 
 /** Pick-one buttons (like foursome 1 / 2) that send a normal form value. */
+/**
+ * The look of a pick-one or pick-many button: the chosen one gets a white outline on a raised
+ * tile and bright text (plus a check, so it never relies on color); the others fade to grey.
+ */
+export function choiceClass(on: boolean): string {
+  return on ? "border-ink bg-surface-raised text-ink" : "border-line-strong text-ink-muted";
+}
+
 export function Choice<T extends string>({
   name,
   label,
@@ -76,7 +84,7 @@ export function Choice<T extends string>({
               aria-pressed={on}
               onClick={() => onChange(o.value)}
               className={`flex min-h-tap items-center gap-2 rounded-tag border px-3 body font-bold ${
-                on ? "border-accent bg-accent text-on-accent" : "border-line-strong bg-surface-sunken text-ink"
+                choiceClass(on)
               }`}
             >
               <span aria-hidden>{on ? "✓" : ""}</span>

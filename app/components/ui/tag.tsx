@@ -5,16 +5,18 @@ import type { RowTag } from "@/lib/side-game-tags";
 // Leaderboard tags each have their own color, plus an icon and a word.
 type Tone = "fiona" | "accent" | "neutral" | "amber" | "barTab" | "skins" | "pin" | "snake" | "hustler" | "go";
 
+// Every tag is an outline: a thin line and the word in the tag's own color (in light mode the
+// word is dark on a light tint of that color, so it stays readable). Styles in app/globals.css.
 const tones: Record<Tone, string> = {
-  fiona: "bg-neon text-on-neon",
+  fiona: "tag-outline tag-fiona",
   accent: "border border-accent text-accent-ink",
   neutral: "border border-line-strong text-ink-muted",
-  amber: "bg-amber text-on-amber",
-  barTab: "bg-bar-tab text-on-bar-tab",
-  skins: "bg-skins text-on-tag",
-  pin: "bg-pin text-on-tag",
-  snake: "bg-snake text-on-tag",
-  hustler: "bg-hustler text-on-tag",
+  amber: "tag-outline tag-amber",
+  barTab: "tag-outline tag-bar-tab",
+  skins: "tag-outline tag-skins",
+  pin: "tag-outline tag-pin",
+  snake: "tag-outline tag-snake",
+  hustler: "tag-outline tag-hustler",
   go: "border border-go text-go",
 };
 

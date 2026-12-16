@@ -75,7 +75,7 @@ export function PlayerRow({
           <span className="score">{player.courseHandicap}</span>
           <span className="caption text-ink-muted">course hcp</span>
         </span>
-        {admin && <span className="label text-accent-ink">Edit</span>}
+        {admin && <span className="body font-semibold text-accent-ink">Edit</span>}
       </span>
     </>
   );

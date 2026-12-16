@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { joinIndexText, splitIndexText } from "@/lib/profile-rules";
+import { choiceClass } from "./field";
 
 /**
  * The Handicap Index box with a + button beside it. Phone number pads have no + key, so a plus
- * handicap (better than scratch, written +2.1) is the + button: teal and pressed when on, with a
+ * handicap (better than scratch, written +2.1) is the + button: outlined in white and pressed when on, with a
  * line under the box that says so (never color alone). The form gets one value, like "+2.1",
  * in a hidden input with `name`. Pass `value` and `onValue` to control it, or `defaultValue`.
  */
@@ -57,7 +58,7 @@ export function HandicapField({
           aria-label="Plus handicap"
           onClick={() => change(!plus, digits)}
           className={`grid h-tap w-tap shrink-0 place-items-center rounded-control border score ${
-            plus ? "border-accent bg-accent text-on-accent" : "border-line-strong glass text-ink-muted"
+            choiceClass(plus)
           }`}
         >
           +

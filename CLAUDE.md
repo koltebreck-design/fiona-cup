@@ -51,7 +51,9 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `app/components/ui/`: shared building blocks. Use these before making new ones:
   `Button`/`ButtonLink` (one `primary` per screen), `Card`, `Tag`, the leaderboard tags and `RowTags`,
   `Stepper` (big for score, small for putts), `StrokeDots`, `ScoreMark`, `Switch`,
-  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`, `HandicapField` (the Handicap Index box with a
+  `Tabs`, `Page` (in `page-shell.tsx`), `PageTitle`, `InfoNote` (rules and explanations folded behind a
+  quiet "ⓘ How it works" line; use it instead of a paragraph of rules), `choiceClass` (in `field.tsx`: the quiet
+  look of every pick-one button and toggle, outlined in white when on, never filled teal), `HandicapField` (the Handicap Index box with a
   + button beside it for plus handicaps, because phone number pads have no + key; used on Players
   and Profile; `splitIndexText` / `joinIndexText` in `lib/profile-rules.ts`).
 - `app/components/`: the header (hidden on Home, which has its own big logo; docked at the top with
@@ -309,7 +311,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   headlines, prompts, buttons or links (no "Join a round"): joining lives on Score and Board.
 - **No redundant buttons on Home.** Never repeat there what the menu already does (Play starts a
   round or opens your card).
-- **Leaderboard tags each have their own color**, so a glance tells them apart:
+- **Buttons are written in normal capitalization** ("Join the round"), `body font-semibold`; all-caps `label`
+  is for small section headings only.
+- **Leaderboard tags each have their own color**, drawn as an outline (`tag-outline` in `app/globals.css`:
+  a thin colored border and colored words; in light mode a pale tint with dark words), so a glance tells them apart:
   FIONA is neon (the Fiona spot), CUP is amber, BAR TAB is violet (`bar-tab`),
   SKIN DEALER is mint (`skins`), SNIPER is sky blue (`pin`), SNAKEBIT is orange
   (`snake`), HUSTLER is silver (`hustler`). Each also has its own icon.

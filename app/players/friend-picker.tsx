@@ -42,14 +42,14 @@ export function FriendPicker({ eventId, friends, hasFriends }: { eventId: string
             <li key={f.id}>
               <label
                 className={`flex min-h-tap cursor-pointer items-center gap-3 rounded-control border px-3 py-2 ${
-                  on ? "border-accent-line border-accent" : "border-line"
+                  on ? "border-accent-line border-ink" : "border-line"
                 }`}
               >
                 <input type="checkbox" checked={on} onChange={() => toggle(f.id)} className="sr-only" />
                 <span
                   aria-hidden
                   className={`grid h-6 w-6 shrink-0 place-items-center rounded-tag border caption font-bold ${
-                    on ? "border-accent bg-accent text-on-accent" : "border-line-strong"
+                    on ? "border-ink bg-primary text-on-primary" : "border-line-strong"
                   }`}
                 >
                   {on ? "✓" : ""}
@@ -69,7 +69,7 @@ export function FriendPicker({ eventId, friends, hasFriends }: { eventId: string
         type="button"
         onClick={add}
         disabled={pending || picked.length === 0}
-        className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 label text-ink disabled:opacity-50"
+        className="inline-flex min-h-tap items-center justify-center gap-2 rounded-control border border-line-strong glass px-6 body font-semibold text-ink disabled:opacity-50"
       >
         {pending ? "Adding…" : picked.length === 0 ? "Tick friends to add" : `Add ${picked.length} friend${picked.length === 1 ? "" : "s"}`}
       </button>
