@@ -118,7 +118,7 @@ The owner is the designer and a beginner. Claude writes all the code.
   her), the Hall of Fame and Shame records (`winnerRecord`, `carrierRecord`) and their form
   check. Tested in `tests/results.test.ts`.
 - `app/components/splash.tsx`: the launch screen (the flamingo draws in, FIONA rises, then one
-  headline per game morphs into the next at a reading pace (`STEP`, about 25 seconds in all); as each one ends its
+  headline per game morphs into the next at a reading pace (`STEP`, about 21 seconds in all; the opening flamingo and FIONA take their time, the headlines run brisker); as each one ends its
   icon docks into a ring of seven, and the finale turns the ring around the flamingo before it
   melts away; "Skip" ends it). Pure CSS timing in
   `app/globals.css`, once per visit (the script in `app/layout.tsx`). Always dark. iPhone launch
