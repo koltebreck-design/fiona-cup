@@ -16,13 +16,13 @@ export function RoundRow({ round: r, highlight = false }: { round: HistoryRound;
     >
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex flex-wrap items-center gap-2">
-          <span className="body font-bold">{roundTitle(r)}</span>
+          <span className="body font-bold">{r.kind === "cup" ? roundTitle(r) : r.course}</span>
           {r.kind === "cup" && <CupTag />}
           {r.won && <Tag tone="amber">🏆 Won</Tag>}
           {r.status === "live" && <Tag tone="go">● In progress</Tag>}
         </span>
         <span className="caption text-ink-muted">
-          {formatDay(r.date)} · {r.course}
+          {r.kind === "cup" ? `${formatDay(r.date)} · ${r.course}` : formatDay(r.date)}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end">

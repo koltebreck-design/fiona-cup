@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { roundLine } from "@/lib/round-name";
 import { holeCount } from "@/lib/round-holes";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 import { LeaveButton } from "../join/leave-button";
 import { ScoreEntry, type Saved } from "./score-entry";
@@ -53,7 +54,7 @@ async function ScoreBody() {
   if (!you) {
     return (
       <>
-        <PageTitle title="Score" caption={`${roundTitle(event)} · ${event.course_name}`} />
+        <PageTitle title="Score" caption={roundLine(event)} />
         {/* Nothing to score yet: the card sits in the middle of the open space under a thin scorecard
             line (the menu's own Score icon, drawn big), so the screen looks deliberate, not empty. */}
         <div className="flex flex-1 flex-col justify-center gap-4 pb-12">

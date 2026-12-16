@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import { roundLine } from "@/lib/round-name";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 import { JoinForm } from "./join-form";
 import { LeaveButton } from "./leave-button";
@@ -45,7 +46,7 @@ async function JoinBody() {
   }
 
   const { event, roster } = loaded.data;
-  const caption = `${roundTitle(event)} · ${event.course_name}`;
+  const caption = roundLine(event);
   const you = me && me.eventId === event.id ? roster.find((p) => p.playerId === me.playerId) : undefined;
 
   if (you) {

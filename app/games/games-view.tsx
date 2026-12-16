@@ -55,12 +55,15 @@ export function GamesView(props: GamesViewProps) {
     props.on.snake && { id: "snake", label: "Snake", content: <SnakePanel scores={scores} order={props.holes.map((h) => h.number)} name={name} /> },
     props.on.nassau && { id: "nassau", label: "Nassau", content: <NassauPanel {...props} scores={scores} /> },
   ].filter((t) => t !== false);
+  // Personas get a tab of their own, shown once, instead of repeating under every game.
+  if (tabs.length > 0 && props.personas.length > 0) {
+    tabs.push({ id: "personas", label: "Personas", content: <PersonasPanel {...props} scores={scores} inTab /> });
+  }
 
-  const personas = props.personas.length > 0 && <PersonasPanel {...props} scores={scores} />;
   if (tabs.length === 0) {
     return (
       <>
-        {personas}
+        {props.personas.length > 0 && <PersonasPanel {...props} scores={scores} />}
         <Card>
           <CardTitle>No side games this round</CardTitle>
           <p className="caption text-ink-muted">Anyone can switch them on in Settings, under Side games.</p>
@@ -74,7 +77,6 @@ export function GamesView(props: GamesViewProps) {
         <LiveBadge state={state} />
       </div>
       <Tabs tabs={tabs} />
-      {personas}
     </>
   );
 }
@@ -305,12 +307,12 @@ function NassauPanel({ holes, players, scores }: GamesViewProps & { scores: Para
 }
 
 /** "In today's round": each player's persona challenge, with how it stands where the scores can tell. */
-function PersonasPanel({ eventId, holes, players, scores, personas }: GamesViewProps) {
+function PersonasPanel({ eventId, holes, players, scores, personas, inTab = false }: GamesViewProps & { inTab?: boolean }) {
   const names = Object.fromEntries(players.map((p) => [p.id, p.name]));
   const playerIds = players.map((p) => p.id);
   return (
     <section className="flex flex-col gap-2">
-      <SectionLabel>Persona challenges</SectionLabel>
+      {!inTab && <SectionLabel>Persona challenges</SectionLabel>}
       <ul className="flex flex-col gap-2">
         {personas.map((p) => {
           const persona = PERSONAS[p.persona];

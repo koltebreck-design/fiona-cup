@@ -1,11 +1,12 @@
 import { Suspense } from "react";
+import { roundLine, roundAt, RoundAt } from "@/lib/round-name";
 import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { loadCurrentEvent, loadJoinCode, roundTitle } from "@/lib/data/event";
+import { loadCurrentEvent, loadJoinCode } from "@/lib/data/event";
 import { courseSearchReady, recentCourses } from "@/lib/course-api";
 import { EventForm, type EventFormValues } from "./event-form";
 import { RoundSteps } from "./round-steps";
@@ -81,7 +82,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
 
   const copyFrom =
     startNew && current && current.roster.length > 0
-      ? { eventId: current.event.id, count: current.roster.length, label: `${roundTitle(current.event)}, ${current.event.course_name}` }
+      ? { eventId: current.event.id, count: current.roster.length, label: roundAt(current.event) }
       : null;
 
   return (
@@ -97,7 +98,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
           {current && current.event.status === "live" && (
             <Card>
               <p className="caption text-ink-muted">
-                {roundTitle(current.event)} stays on for everyone in it. This phone moves to the new round.
+                {RoundAt(current.event)} stays on for everyone in it. This phone moves to the new round.
               </p>
             </Card>
           )}
@@ -105,7 +106,7 @@ async function SetupBody({ searchParams }: { searchParams: PageProps<"/setup">["
       ) : (
         <PageTitle
           title="Round and course"
-          caption={current ? `${roundTitle(current.event)}. Changes show on everyone's phone.` : undefined}
+          caption={current ? `${roundLine(current.event)}. Changes show on everyone's phone.` : undefined}
           aside={<ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
         />
       )}

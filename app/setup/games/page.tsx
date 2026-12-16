@@ -1,10 +1,11 @@
 import { Suspense } from "react";
+import { roundLine } from "@/lib/round-name";
 import { cookies } from "next/headers";
 import { ButtonLink } from "../../components/ui/button";
 import { Card, CardTitle } from "../../components/ui/card";
 import { Page } from "../../components/ui/page-shell";
 import { PageTitle } from "../../components/ui/page-title";
-import { loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { loadCurrentEvent } from "@/lib/data/event";
 import { currentProfile } from "@/lib/profile-session";
 import { RoundSteps } from "../round-steps";
 import { SideGamesForm } from "./side-games-form";
@@ -49,7 +50,7 @@ async function SideGamesBody({ searchParams }: { searchParams: PageProps<"/setup
       ) : (
         <PageTitle
           title="Side games"
-          caption={`${roundTitle(event)} · ${event.course_name}. Changes show on everyone's phone.`}
+          caption={`${roundLine(event)}. Changes show on everyone's phone.`}
           aside={<ButtonLink href="/settings" variant="quiet">Done</ButtonLink>}
         />
       )}

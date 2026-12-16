@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { roundLine, RoundAt } from "@/lib/round-name";
 import { InfoNote } from "../components/ui/info-note";
 import { cookies } from "next/headers";
 import { LiveBoard } from "../components/live-board";
@@ -6,7 +7,7 @@ import { ButtonLink } from "../components/ui/button";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { joinedPlayer } from "@/lib/player-session";
 
 export default function LeaderboardPage() {
@@ -54,8 +55,8 @@ async function Board() {
           <CardTitle>{done ? "No round in play" : "Not teed off yet"}</CardTitle>
           <p className="caption text-ink-muted">
             {done
-              ? `${roundTitle(event)} at ${event.course_name} is finished. Its final standings are in Scorecards. The board comes back when the next round tees off.`
-              : `${roundTitle(event)} at ${event.course_name} is getting ready. The board goes live with the first score.`}
+              ? `${RoundAt(event)} is finished. Its final standings are in Scorecards. The board comes back when the next round tees off.`
+              : `${RoundAt(event)} is getting ready. The board goes live with the first score.`}
           </p>
           {done ? (
             <div className="flex flex-wrap gap-2">
@@ -74,7 +75,7 @@ async function Board() {
   const isCup = event.kind === "cup";
   return (
     <>
-      <PageTitle title="Leaderboard" caption={`${roundTitle(event)} · ${event.course_name}`} />
+      <PageTitle title="Leaderboard" caption={roundLine(event)} />
       <LiveBoard {...boardData(loaded.data)} />
       <InfoNote title="How the board works">
         <p>

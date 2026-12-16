@@ -2,15 +2,16 @@
 
 import { useActionState } from "react";
 import { Button } from "../components/ui/button";
-import { Card, CardTitle } from "../components/ui/card";
 import { Field, FormMessage } from "../components/ui/field";
+import { InfoNote } from "../components/ui/info-note";
 import { unlockSetup, type ActionState } from "./actions";
 
+// Folded behind one quiet "ⓘ Admin tools" line: only the organizer needs it, so the rest of the
+// group never sees a code box when they open Settings.
 export function AdminUnlock() {
   const [state, action, pending] = useActionState<ActionState, FormData>(unlockSetup, { ok: false });
   return (
-    <Card>
-      <CardTitle>Admin tools</CardTitle>
+    <InfoNote title="Admin tools">
       <form action={action} className="flex flex-col gap-4">
         <p className="caption text-ink-muted">
           Clearing every score in a round needs the admin code. This phone stays unlocked for 30 days.
@@ -28,6 +29,6 @@ export function AdminUnlock() {
           {pending ? "Checking…" : "Unlock admin tools"}
         </Button>
       </form>
-    </Card>
+    </InfoNote>
   );
 }
