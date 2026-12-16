@@ -108,7 +108,7 @@ function BeerBankPanel({
         <>
           <section className="flex flex-col gap-2">
             <SectionLabel>Balances</SectionLabel>
-            <div className="grid grid-cols-4 gap-2 px-4 caption text-ink-muted" aria-hidden>
+            <div className="grid grid-cols-beer gap-2 px-4 caption text-ink-muted" aria-hidden>
               <span>Player</span>
               <span className="text-right">Won</span>
               <span className="text-right">Owes</span>
@@ -116,8 +116,8 @@ function BeerBankPanel({
             </div>
             <ul className="flex flex-col gap-2">
               {sorted.map((b) => (
-                <li key={b.playerId} className={`${rowClass} grid grid-cols-4`}>
-                  <span className="heading">{name(b.playerId)}</span>
+                <li key={b.playerId} className={`${rowClass} grid grid-cols-beer`}>
+                  <span className="heading min-w-0 truncate">{name(b.playerId)}</span>
                   <span className="text-right body" aria-label={`won ${b.won}`}>{b.won}</span>
                   <span className="text-right body" aria-label={`owes ${b.owed}`}>{b.owed}</span>
                   <span className="text-right body font-bold">{b.net > 0 ? `+${b.net}` : b.net < 0 ? `−${Math.abs(b.net)}` : "0"}</span>
