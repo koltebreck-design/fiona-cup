@@ -165,9 +165,11 @@ The owner is the designer and a beginner. Claude writes all the code.
 - Results is called "Scorecards" on screen (its address stays `/results`).
 - Home: the logo, FIONA with GOLF under it (words, not a button), then the champions ribbon
   (`ChampionsRibbon` in `app/page.tsx`, `championRibbon()` in `lib/champions.ts`, tested in
-  `tests/champions.test.ts`: the last five Cup winners, year in gold over the first name in the thin
-  wordmark letters, the newest in the middle at full brightness, the Cup to come as "· · ·", both
-  edges fading (`ribbon-fade`); taps to the Hall; shows nothing before the first Cup is won), and a row of four line icons low on
+  `tests/champions.test.ts`: every Cup winner, year in gold over the first name in the thin
+  wordmark letters, the newest at full brightness, the Cup to come as "· · ·", gliding slowly right
+  to left without end (`ribbon-ticker`, about 6 seconds a year), both edges fading (`ribbon-fade`);
+  with reduced motion it stands still with the last five and the newest in the middle
+  (`ribbon-still`); taps to the Hall; shows nothing before the first Cup is won), and a row of four line icons low on
   the screen, just above the menu, on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with

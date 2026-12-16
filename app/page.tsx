@@ -87,40 +87,52 @@ function Hero() {
 }
 
 /**
- * Past Fiona Cup champions in one quiet line, under the wordmark: the year in gold over the
- * first name in the thin wordmark letters. The newest champion sits in the middle at full
- * brightness, older years fade out to the left, and the Cup still to come waits on the right
- * as "· · ·". Taps through to the Hall of Fame. Before the first Cup is won it shows nothing.
+ * Past Fiona Cup champions in one quiet line under the wordmark: the year in gold over the
+ * first name in the thin wordmark letters, the newest at full brightness, and the Cup still to
+ * come as "· · ·". It glides slowly right to left without end, both edges fading out. On a phone
+ * that asks for reduced motion it stands still instead, with the newest champion in the middle.
+ * Taps through to the Hall of Fame. Before the first Cup is won it shows nothing.
  */
 async function ChampionsRibbon() {
   await cookies(); // read on every visit, so a new champion shows straight away
-  let years: RibbonYear[] = [];
+  let rows: { year: number; player_name: string }[] = [];
   try {
     const res = await supabaseServer().from("cup_winners").select("year, player_name");
-    if (!res.error) years = championRibbon(res.data ?? []);
+    if (!res.error) rows = res.data ?? [];
   } catch {
     // Home stays quiet if the database doesn't answer.
   }
-  if (years.length === 0) return null;
-  const latest = years.findIndex((y) => y.latest);
-  const column = (y: RibbonYear) => (
-    <div key={y.year} className={`flex shrink-0 flex-col items-center gap-1 ${y.latest ? "" : "opacity-50"}`}>
+  const all = championRibbon(rows, 100);
+  if (all.length === 0) return null;
+  const still = championRibbon(rows);
+  const latest = still.findIndex((y) => y.latest);
+  const column = (y: RibbonYear, key: string | number = y.year) => (
+    <div key={key} className={`flex shrink-0 flex-col items-center gap-1 ${y.latest ? "" : "opacity-50"}`}>
       <span className="label engraved text-amber-ink">{y.short}</span>
       <span className="wordmark-sm whitespace-nowrap">{y.names ?? "· · ·"}</span>
     </div>
   );
+  // The scrolling strip: every year (repeated so it is always wider than the screen), then the
+  // same again, so sliding it exactly half its width loops without a seam.
+  const half = Array.from({ length: Math.max(1, Math.ceil(8 / all.length)) }, () => all).flat();
+  const speed = { "--ribbon-count": half.length } as React.CSSProperties;
   return (
     <Link
       href="/hall"
-      aria-label={`Cup champions: ${years.filter((y) => y.names).map((y) => `${y.year} ${y.names}`).join(", ")}. Opens the Hall of Fame.`}
+      aria-label={`Cup champions: ${all.filter((y) => y.names).map((y) => `${y.year} ${y.names}`).join(", ")}. Opens the Hall of Fame.`}
       className="flex min-h-tap w-full flex-col items-center gap-3 rounded-control py-2"
     >
-      {/* Three parts so the newest champion is always dead centre: older years to its left,
-          the Cup to come to its right. Both edges fade out (`ribbon-fade`). */}
-      <div aria-hidden className="ribbon-fade w-full gap-6 overflow-hidden">
-        <div className="flex justify-end gap-6 overflow-hidden">{years.slice(0, latest).map(column)}</div>
-        {column(years[latest])}
-        <div className="flex justify-start gap-6 overflow-hidden">{years.slice(latest + 1).map(column)}</div>
+      <div aria-hidden className="ribbon-fade ribbon-moving w-full overflow-hidden">
+        <div className="ribbon-ticker" style={speed}>
+          {[...half, ...half].map((y, i) => column(y, i))}
+        </div>
+      </div>
+      {/* Reduced motion: three parts so the newest champion is dead centre, older years to its
+          left, the Cup to come to its right. */}
+      <div aria-hidden className="ribbon-fade ribbon-still w-full gap-6 overflow-hidden">
+        <div className="flex justify-end gap-6 overflow-hidden">{still.slice(0, latest).map((y) => column(y))}</div>
+        {column(still[latest])}
+        <div className="flex justify-start gap-6 overflow-hidden">{still.slice(latest + 1).map((y) => column(y))}</div>
       </div>
       <span aria-hidden className="label engraved text-ink-muted">Cup champions</span>
     </Link>
