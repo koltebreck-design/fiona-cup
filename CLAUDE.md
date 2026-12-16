@@ -41,7 +41,8 @@ The owner is the designer and a beginner. Claude writes all the code.
     wordmark font Jost (only through the `wordmark-xl`, `wordmark`, `wordmark-sm` styles).
   - Text styles are the token classes: `display-xl`, `title`, `heading`,
     `label`, `score-xl`, `score`, `body`, `caption`, plus `wordmark-xl`, `wordmark`
-    and `wordmark-sm` for the thin all-caps FIONA (Home and the header).
+    and `wordmark-sm` for the thin all-caps FIONA (Home and the header), and `wordmark-xs`
+  for the labels of Home's quiet row.
 - Fonts load with `next/font` in `app/layout.tsx`: Manrope 700 and 800, DM Sans
   500, 600 and 700, Jost 200 and 300.
 
@@ -59,10 +60,11 @@ The owner is the designer and a beginner. Claude writes all the code.
   `.logo-button` in `app/globals.css`, shadow `--logo-button-shadow`; the logo is the way
   home, your picture is top right on every screen, Home included),
   bottom tab bar (`tab-bar.tsx`, a floating round-ended tile: Score, Board, Play, Games, Settings.
-  No Home tab. Play is the big round button in the middle that rises above the tile, filled with the
-  aqua gradient (mint `skins` to sky `pin`, `.play-disc` in `app/globals.css`); it goes to
+  No Home tab. Play is the big round button in the middle that rises above the tile, solid in the main
+  color (`primary`: white in dark mode, near-black in light mode, `.play-disc` in
+  `app/globals.css`); it goes to
   `/score` while this phone has joined an unfinished round, else `/setup?new=1` (`PlayTarget` in
-  `play-target.tsx`, drawn by the server). Settings is a gear around a golf ball, lit on the
+  `play-target.tsx`, drawn by the server). The page you're on gets a white icon, a bold label and a short line under it. Settings is a gear around a golf ball, lit on the
   Settings, Setup and Players pages), the grass behind every screen
   (`grass-texture.tsx`, whole screen, drawn once in `app/layout.tsx`: a tight green (fine even speckle) in `go` green at 45% in dark mode, a gray paper grain in `ink` at 32% in light mode, both strongest at the top of the screen and fading out toward the bottom), logo (`LogoMark` in `logo-badge.tsx`), leaderboard row and scorecards
   (`scorecard-views.tsx`: one player's card, opened by tapping their row, and the everyone card).
@@ -179,8 +181,10 @@ The owner is the designer and a beginner. Claude writes all the code.
   wordmark letters, the newest at full brightness, the Cup to come as "· · ·", gliding slowly right
   to left without end (`ribbon-ticker`, about 6 seconds a year), both edges fading (`ribbon-fade`);
   with reduced motion it stands still with the last five and the newest in the middle
-  (`ribbon-still`); taps to the Hall; shows nothing before the first Cup is won), and a row of four line icons low on
-  the screen, just above the menu, on round tiles of clear glass with a shine (`glass glass-shine`: Scorecards, Hall, People, Share), the icons in an aqua gradient (mint `skins` to sky `pin`, `aqua-from`/`aqua-to`); the board,
+  (`ribbon-still`); taps to the Hall; shows nothing before the first Cup is won), and a quiet row of four low on
+  the screen, just above the menu (Scorecards, Hall, People, Share): thin white line icons with no
+  tile or circle behind them, over small wide-spaced labels in the wordmark letters (`wordmark-xs`),
+  so the row reads as part of the brand; the board,
   side games, players and setup live in the menu and Settings.
 - `app/hall/`: the Hall of Fame (`cup_winners`) and Shame (`fiona_carriers`), switched with
   `?show=fame|shame`; admins can add years from before the app. `/hall-of-shame` redirects there.
@@ -291,8 +295,8 @@ The owner is the designer and a beginner. Claude writes all the code.
   the header's flamingo button (`.logo-button`);
   on Home, the menu's float;
   the bottom menu tile has round ends
-  (`rounded-full`), with a white circle behind the current page's icon and the round aqua-gradient Play
-  button in the middle; and on Home only,
+  (`rounded-full`), the current page marked by a white icon, a bold label and a short line under it
+  (no circle, so the round solid `primary` Play button in the middle is the only circle); and on Home only,
   things float a little above the grass (`float-card`, `float-text`, `float-shape`, `float-logo`
   in `app/globals.css`, values `--float-*` in `app/tokens.css`).
 - **The logo glows only when big** (`LogoMark` 120px and up). Smaller logos are a crisp thin

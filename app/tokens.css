@@ -114,4 +114,6 @@
 .wordmark-xl { font-family: var(--font-wordmark); font-size: 60px; line-height: 64px; font-weight: 200; letter-spacing: 0.3em; margin-right: -0.3em; text-transform: uppercase; }
 .wordmark    { font-family: var(--font-wordmark); font-size: 16px; line-height: 24px; font-weight: 300; letter-spacing: 0.42em; margin-right: -0.42em; text-transform: uppercase; }
 .wordmark-sm { font-family: var(--font-wordmark); font-size: 14px; line-height: 20px; font-weight: 300; letter-spacing: 0.28em; margin-right: -0.28em; text-transform: uppercase; }
+/* The labels of Home's quiet row (Scorecards, Hall, People, Share). */
+.wordmark-xs { font-family: var(--font-wordmark); font-size: 11px; line-height: 16px; font-weight: 300; letter-spacing: 0.32em; margin-right: -0.32em; text-transform: uppercase; }
 .caption    { font-family: var(--font-body); font-size: 14px; line-height: 18px; font-weight: 500; }

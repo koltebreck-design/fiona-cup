@@ -7,8 +7,9 @@ import { LogoMark } from "./components/logo-badge";
 import { ProfileChip } from "./components/profile-chip";
 import { Page } from "./components/ui/page-shell";
 
-// The row of tiles low on Home, just above the menu. `aria` is the full name a screen reader
-// says. Icons are 24-unit line drawings in the aqua gradient.
+// The quiet row low on Home, just above the menu: thin white line icons over small, wide-spaced
+// labels in the wordmark letters, so it reads as part of the brand. `aria` is the full name a
+// screen reader says. Icons are 24-unit line drawings.
 const MORE = [
   { href: "/results", label: "Scorecards", aria: "Scorecards: every round played", icon: "M4 3h16v18H4zM10 16V7l5 2.5-5 2.5M7 17h10" },
   { href: "/hall", label: "Hall", aria: "Hall of Fame and Shame", icon: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6M10 17h4" },
@@ -27,8 +28,8 @@ export default function Home() {
       </div>
       <Hero />
 
-      {/* The champions ribbon in the space below the wordmark, then the tiles low on the screen,
-          just above the menu. */}
+      {/* The champions ribbon in the space below the wordmark, then the quiet row low on the
+          screen, just above the menu. */}
       <div className="flex flex-1 flex-col pb-6">
         <div className="flex flex-1 items-center py-6">
           <Suspense fallback={null}>
@@ -36,30 +37,17 @@ export default function Home() {
           </Suspense>
         </div>
         <nav aria-label="More" className="flex justify-around">
-          {/* The icons' aqua gradient (mint to sky), drawn once and shared by all four. */}
-          <svg aria-hidden width="0" height="0" className="absolute">
-            <defs>
-              <linearGradient id="home-icon-aqua" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" className="aqua-from" />
-                <stop offset="1" className="aqua-to" />
-              </linearGradient>
-            </defs>
-          </svg>
           {MORE.map((m) => (
             <Link
               key={m.href}
               href={m.href}
               aria-label={m.aria}
-              className="flex min-h-tap flex-1 flex-col items-center gap-2 rounded-control py-2"
+              className="flex min-h-tap-big flex-1 flex-col items-center justify-center gap-3 rounded-control py-2 text-ink"
             >
-              {/* A round tile of the app's clear glass with a soft shine across the top, and the
-                  line icon in the aqua gradient. */}
-              <span className="glass glass-shine grid h-tap-big w-tap-big place-items-center rounded-full border border-line">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="url(#home-icon-aqua)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <path d={m.icon} />
-                </svg>
-              </span>
-              <span className="label whitespace-nowrap text-ink-muted">{m.label}</span>
+              <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d={m.icon} />
+              </svg>
+              <span className="wordmark-xs whitespace-nowrap text-ink-muted">{m.label}</span>
             </Link>
           ))}
         </nav>

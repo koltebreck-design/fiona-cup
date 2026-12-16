@@ -18,9 +18,10 @@ const RIGHT = [
 ];
 
 // Bottom navigation: one tile with round ends that floats above the bottom of the screen.
-// Score, Board, then the big aqua-gradient Play button in the middle (it rises above the tile), then
-// Games and Settings. The page you're on gets a white circle behind its icon and a bold
-// white label; the others stay grey. Shape and word, not just color. No Home tab: the
+// Score, Board, then the big solid white Play button in the middle (it rises above the tile), then
+// Games and Settings. The page you're on gets a white icon, a bold white label and a short
+// line under it (like the tabs inside the screens); the others stay grey. Shape and word, not
+// just color. Play is the only circle, so it never looks like the page marker. No Home tab: the
 // logo at the top of every screen takes you home. It's clear glass, like every tile.
 // `play` is the Play button, drawn by the server (PlayTarget) because where it goes
 // depends on whether you're in a round.
@@ -56,9 +57,9 @@ function Tab({ href, label, icon, active }: { href: string; label: string; icon:
       <Link
         href={href}
         aria-current={active ? "page" : undefined}
-        className={`flex min-h-tap flex-col items-center justify-center caption ${active ? "font-bold text-ink" : "text-ink-muted"}`}
+        className={`relative flex min-h-tap flex-col items-center justify-center caption ${active ? "font-bold text-ink" : "text-ink-muted"}`}
       >
-        <span className={`flex h-12 w-12 items-center justify-center rounded-full ${active ? "bg-primary text-on-primary" : ""}`}>
+        <span className="flex h-12 w-12 items-center justify-center">
           <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
             {icon === "gear" ? (
               <>
@@ -74,6 +75,7 @@ function Tab({ href, label, icon, active }: { href: string; label: string; icon:
           </svg>
         </span>
         {label}
+        {active && <span aria-hidden className="absolute -bottom-1 w-4 rounded-tag border-t-accent-line border-ink" />}
       </Link>
     </li>
   );
@@ -87,7 +89,7 @@ export function PlayButton({ href }: { href: string }) {
       aria-label={href === "/score" ? "Play: your scorecard" : "Play: start a new round"}
       className="-mt-8 flex flex-col items-center gap-1 caption font-bold text-ink"
     >
-      <span className="flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface text-on-accent play-disc">
+      <span className="flex h-tap-big w-tap-big items-center justify-center rounded-full border-accent-line border-surface text-on-primary play-disc">
         <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
           <path d="M8 20V3l10 4.5L8 12" />
           <path d="M4 20.5c2-1 14-1 16 0" />
