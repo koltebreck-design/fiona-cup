@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { roundLine, roundAt } from "@/lib/round-name";
 import { holesLabel, playedPar } from "@/lib/round-holes";
 import { Suspense } from "react";
 import { cookies } from "next/headers";
@@ -7,7 +8,7 @@ import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle, SectionLabel } from "../components/ui/page-title";
 import { adminCodeIsSet, isAdmin } from "@/lib/admin-session";
-import { boardData, loadCurrentEvent, loadJoinCode, roundTitle, type CurrentEvent } from "@/lib/data/event";
+import { boardData, loadCurrentEvent, loadJoinCode, type CurrentEvent } from "@/lib/data/event";
 import { unfinished } from "@/lib/results";
 import { buildBoard } from "@/lib/standings";
 import { AdminUnlock } from "../setup/admin-unlock";
@@ -84,7 +85,7 @@ async function SettingsBody() {
 
   return (
     <>
-      <PageTitle title="Round settings" caption={`${roundTitle(event)} · ${event.course_name}`} />
+      <PageTitle title="Round settings" caption={roundLine(event)} />
       <section className="flex flex-col gap-2">
         <SectionLabel>This round</SectionLabel>
         <SettingsRow href="/setup" title="Round and course" detail={`${event.course_name}, ${event.tees} tees · ${holesLabel(event.holes_played, event.start_hole)}, par ${playedPar(current.allHoles, event.holes_played)}`} />
@@ -111,7 +112,7 @@ async function SettingsBody() {
         />
       </section>
       {mayDelete && (
-        <DeleteRound eventId={event.id} title={`${roundTitle(event)} at ${event.course_name}`} players={roster.length} holesSaved={current.scores.length} />
+        <DeleteRound eventId={event.id} title={roundAt(event)} players={roster.length} holesSaved={current.scores.length} />
       )}
       {/* Wiping every score is the one thing that still needs the admin code. */}
       {admin ? (

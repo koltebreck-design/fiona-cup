@@ -1,9 +1,10 @@
 import { Suspense } from "react";
+import { roundLine } from "@/lib/round-name";
 import { cookies } from "next/headers";
 import { Card, CardTitle } from "../components/ui/card";
 import { Page } from "../components/ui/page-shell";
 import { PageTitle } from "../components/ui/page-title";
-import { boardData, loadCurrentEvent, roundTitle } from "@/lib/data/event";
+import { boardData, loadCurrentEvent } from "@/lib/data/event";
 import { loadRoundPersonas } from "@/lib/data/personas";
 import { GamesView } from "./games-view";
 
@@ -44,7 +45,7 @@ async function Games() {
   const personas = await loadRoundPersonas(roster.map((p) => p.playerId));
   return (
     <>
-      <PageTitle title="Side games" caption={`${roundTitle(event)} · ${event.course_name}`} />
+      <PageTitle title="Side games" caption={roundLine(event)} />
       <GamesView
         eventId={event.id}
         holes={board.holes}

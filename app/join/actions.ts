@@ -1,8 +1,9 @@
 "use server";
 
+import { roundLine } from "@/lib/round-name";
 import { refresh } from "next/cache";
 import { sameCode } from "@/lib/admin-token";
-import { findRoundByCode, loadEventById, loadJoinCode, roundTitle } from "@/lib/data/event";
+import { findRoundByCode, loadEventById, loadJoinCode } from "@/lib/data/event";
 import { forgetJoinedPlayer, saveJoinedPlayer } from "@/lib/player-session";
 import { linkSignedInPlayer } from "@/lib/profile-session";
 
@@ -24,7 +25,7 @@ async function checkCode(code: string): Promise<{ eventId: string; title: string
   const expected = await loadJoinCode(event.id);
   if (!expected || !sameCode(code, expected)) return "That code doesn't match. Check with whoever started the round.";
   const players = roster.map((p) => ({ id: p.playerId, name: p.name, foursome: p.foursome }));
-  return { eventId: event.id, title: `${roundTitle(event)} · ${event.course_name}`, players };
+  return { eventId: event.id, title: roundLine(event), players };
 }
 
 export async function enterCode(code: string): Promise<CodeResult> {

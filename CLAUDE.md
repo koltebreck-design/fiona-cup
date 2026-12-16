@@ -79,7 +79,9 @@ The owner is the designer and a beginner. Claude writes all the code.
   it joined while that's on, else the newest unfinished round it started (starter pass) or, signed
   in, played in, else the newest of those; a phone with none sees the newest round. Join finds a
   round by its code (`findRoundByCode`), and starting a new round moves only that phone to it. A round is either the Fiona Cup (`kind = 'cup'`, one per year) or a regular
-  round (`'regular'`). Use `roundTitle()` for its name. Any number of foursomes, 4 players each.
+  round (`'regular'`). Name it with `lib/round-name.ts` (tested in `tests/round-name.test.ts`): a Cup is "Fiona Cup 2026", a regular
+  round goes by its course and day (`roundLine()` under page titles: "Course · Dec 15"; `roundAt()` in sentences),
+  never "Fiona Golf", which is already in the header. `roundTitle()` is the Cup-style name the wrap-up uses. Any number of foursomes, 4 players each.
 - `lib/score-rules.ts`: checks for saving scores (tested in `tests/score-rules.test.ts`).
 - `lib/player-pass.ts` and `lib/player-session.ts`: the signed "player pass" cookie a
   phone gets on the Join screen (round + player, 2 days, cancelled by changing the round code).
@@ -119,7 +121,8 @@ The owner is the designer and a beginner. Claude writes all the code.
 - `lib/standings.ts`: the leaderboard math (net to par, ties, countback after 18, the
   Fiona spot in Cup rounds only). Tested in `tests/standings.test.ts`.
 - `lib/side-games.ts`: Skins, Snake and Nassau math (tested in `tests/side-games.test.ts`).
-  The Games screen (`app/games/`) shows only the side games switched on in Setup.
+  The Games screen (`app/games/`) shows only the side games switched on in Setup. Persona challenges have a
+  Personas tab of their own there.
 - `app/score/side-game-cards.tsx`: Closest to the Pin (par 3s) and Beer Putt entry on
   the Score screen; their server actions are in `app/score/actions.ts`.
 - `lib/beer-bank.ts`: Beer Putt math (won, owed, settle-up). Made or missed comes from the

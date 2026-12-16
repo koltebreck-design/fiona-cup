@@ -68,6 +68,12 @@ export function roundHistory(
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+/** "2026-12-27" → "Dec 27", without reading the clock. */
+export function formatShortDay(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${MONTHS[m - 1] ?? "?"} ${d}`;
+}
+
 /** "2026-12-27" → "Dec 27, 2026", without reading the clock. */
 export function formatDay(date: string): string {
   const [y, m, d] = date.split("-").map(Number);
