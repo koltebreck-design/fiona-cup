@@ -25,8 +25,12 @@ const RIGHT = [
 // logo at the top of every screen takes you home. It's clear glass, like every tile.
 // `play` is the Play button, drawn by the server (PlayTarget) because where it goes
 // depends on whether you're in a round.
+// The Install page (/install) has no menu: it's the page a friend lands on from a texted link,
+// and the menu only got in the way of the video. The logo at the top still goes home.
 export function TabBar({ play }: { play: ReactNode }) {
-  return <TabBarView play={play} pathname={usePathname()} />;
+  const pathname = usePathname();
+  if (pathname === "/install") return null;
+  return <TabBarView play={play} pathname={pathname} />;
 }
 
 /**
