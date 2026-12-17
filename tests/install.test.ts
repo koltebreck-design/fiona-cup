@@ -27,14 +27,9 @@ describe("install view", () => {
     expect(installView(ANDROID, false)).toBe("android");
     expect(installView(MAC, false)).toBe("other");
   });
-  it("has four iPhone steps, ending on Add", () => {
-    expect(IPHONE_STEPS).toHaveLength(4);
+  it("has five iPhone steps, through View More, ending on Add", () => {
+    expect(IPHONE_STEPS).toHaveLength(5);
+    expect(IPHONE_STEPS.map((s) => s.title)).toContain("Tap View More");
     expect(IPHONE_STEPS.at(-1)?.title).toBe("Tap Add");
-  });
-  it("plays each step long enough to read, without dragging", () => {
-    for (const s of IPHONE_STEPS) {
-      expect(s.ms).toBeGreaterThanOrEqual(3500);
-      expect(s.ms).toBeLessThanOrEqual(8000);
-    }
   });
 });

@@ -475,14 +475,7 @@ html[data-splash="seen"] .splash {
   }
 }
 
-/* The wrap-up's progress bar filling up (app/results/wrap-up.tsx), and the Install page's
-   step bars (app/install/install-guide.tsx). With reduced motion the current bar is just full. */
-@media (prefers-reduced-motion: reduce) {
-  .step-fill {
-    animation: none !important;
-    width: 100% !important;
-  }
-}
+/* The wrap-up's progress bar filling up (app/results/wrap-up.tsx). */
 @keyframes grow {
   from { width: 0%; }
   to { width: 100%; }
