@@ -66,136 +66,38 @@ export function InstallGuide() {
   return <OnAComputer />;
 }
 
-// --- iPhone: the steps play by themselves, then Replay -----------------------------------
+// --- iPhone: a real screen recording of the five taps, then the same steps as a list ---------
 
 function IphoneSteps() {
-  const [step, setStep] = useState(0);
-  const [done, setDone] = useState(false);
-  const [run, setRun] = useState(0); // bumps on Replay so the bars start over
-  const s = IPHONE_STEPS[step];
-  const last = step === IPHONE_STEPS.length - 1;
-
-  // Move on after each step's time; the last one stays up and Replay appears.
-  useEffect(() => {
-    if (done) return;
-    const t = setTimeout(() => (last ? setDone(true) : setStep(step + 1)), s.ms);
-    return () => clearTimeout(t);
-  }, [step, done, last, s.ms, run]);
-
-  function replay() {
-    setStep(0);
-    setDone(false);
-    setRun(run + 1);
-  }
-
+  // With reduced motion the video waits for a tap on play instead of starting by itself.
+  const still = useSyncExternalStore(noSubscribe, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => true);
   return (
     <>
-      <Hero title="Put Fiona Golf on your phone" caption={`Step ${step + 1} of ${IPHONE_STEPS.length}`} />
-      {/* Progress: one bar per step; the current one fills up as it plays. */}
-      <div className="flex gap-1" aria-hidden>
-        {IPHONE_STEPS.map((x, i) => (
-          <span key={x.title} className="h-1 flex-1 overflow-hidden rounded-tag bg-line">
-            <span
-              key={i === step ? `on-${run}-${step}-${done}` : "off"}
-              className={`block h-full bg-ink ${i === step && !done ? "step-fill" : ""}`}
-              style={
-                i < step || done
-                  ? { width: "100%" }
-                  : i === step
-                    ? { width: "0%", animation: `grow ${x.ms}ms linear forwards` }
-                    : { width: "0%" }
-              }
-            />
-          </span>
-        ))}
-      </div>
-      <Card className="flex flex-col items-center gap-4 text-center">
-        <div key={`${run}-${step}`} className="w-full animate-pop">
-          <StepPicture step={step} />
-        </div>
-        <p className="heading" aria-live="polite">{s.title}</p>
-        <p className="caption text-ink-muted">{s.detail}</p>
+      <Hero title="Put Fiona Golf on your phone" caption="5 quick taps in Safari. Then it opens like an app." />
+      <Card className="overflow-hidden p-0">
+        <video
+          key={still ? "still" : "play"}
+          src="/install-iphone.mp4"
+          poster="/install-iphone.jpg"
+          width={1080}
+          height={1920}
+          className="block h-auto w-full"
+          autoPlay={!still}
+          controls={still}
+          muted
+          loop
+          playsInline
+          aria-label="Video: the five taps that put Fiona Golf on your home screen"
+        />
       </Card>
-      {done && (
-        <Button variant="primary" className="animate-rise" onClick={replay}>
-          Replay
-        </Button>
-      )}
+      <ol className="flex flex-col gap-3">
+        {IPHONE_STEPS.map((s, i) => (
+          <NumberedRow key={s.title} n={i + 1} title={s.title}>{s.detail}</NumberedRow>
+        ))}
+      </ol>
     </>
   );
 }
-
-const PlusSquare = () => (
-  <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 4h16v16H4zM12 8v8M8 12h8" /></svg>
-);
-
-/** A small drawing of what to look for on screen, the thing to tap ringed in teal. */
-function StepPicture({ step }: { step: number }) {
-  if (step === 0) {
-    // Safari's address bar: the ☰ menu button on the left, then the address.
-    return (
-      <div className="flex w-full items-center gap-3 rounded-control border border-line bg-surface-sunken px-3 py-3 text-ink-muted">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-accent-line text-accent-ink"><Lines /></span>
-        <span className="caption flex-1 text-center">{location.host}</span>
-        <span className="h-10 w-10 shrink-0" aria-hidden />
-      </div>
-    );
-  }
-  if (step === 1) {
-    // The menu that slides up, with Share picked out.
-    return (
-      <MenuList
-        before={["Bookmarks", "Add Bookmark"]}
-        pick={<><span className="body font-bold">Share</span><span className="text-accent-ink"><ShareIcon /></span></>}
-        after={["Find on Page"]}
-      />
-    );
-  }
-  if (step === 2) {
-    // The share sheet: a row of apps, then the list, with Add to Home Screen further down.
-    return (
-      <MenuList
-        before={["Copy", "Add to Reading List"]}
-        pick={<><span className="body font-bold">Add to Home Screen</span><span className="text-accent-ink"><PlusSquare /></span></>}
-        after={["Markup"]}
-      />
-    );
-  }
-  // The Add to Home Screen sheet: Cancel, the title, Add, and the icon with its name.
-  return (
-    <div className="flex w-full flex-col gap-3 rounded-control border border-line bg-surface-sunken p-3">
-      <div className="flex items-center justify-between">
-        <span className="caption text-ink-muted">Cancel</span>
-        <span className="caption text-ink">Add to Home Screen</span>
-        <span className="body rounded-control border-accent-line px-3 py-1 font-bold text-accent-ink">Add</span>
-      </div>
-      <div className="flex items-center gap-3 text-left">
-        {/* eslint-disable-next-line @next/next/no-img-element -- the app's own icon, tiny and fixed */}
-        <img src="/apple-icon.png" alt="" width={48} height={48} className="rounded-control" />
-        <span className="body font-bold text-ink">FIONA</span>
-      </div>
-    </div>
-  );
-}
-
-/** A menu drawn as a short list: dim rows around the one to tap. */
-function MenuList({ before, pick, after }: { before: string[]; pick: ReactNode; after: string[] }) {
-  const dim = (t: string) => <span key={t} className="caption px-4 py-3 text-ink-muted">{t}</span>;
-  return (
-    <div className="flex w-full flex-col rounded-control border border-line bg-surface-sunken text-left">
-      {before.map(dim)}
-      <span className="flex items-center justify-between rounded-control border-accent-line px-4 py-3 text-ink">{pick}</span>
-      {after.map(dim)}
-    </div>
-  );
-}
-
-const Lines = () => (
-  <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
-);
-const ShareIcon = () => (
-  <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v10h14V11h-1" /></svg>
-);
 
 // --- Inside another app's browser --------------------------------------------------------
 

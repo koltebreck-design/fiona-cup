@@ -26,12 +26,13 @@ export function installView(userAgent: string, standalone: boolean): InstallView
 }
 
 /**
- * The iPhone steps in today's Safari, in order. They play by themselves: `ms` is how long each
- * stays up, enough to read it and find the button (longer words, longer stay).
+ * The iPhone steps in today's Safari, in order, listed under the video on the Install page
+ * (public/install-iphone.mp4, a real screen recording with the same five steps).
  */
 export const IPHONE_STEPS = [
-  { title: "Tap ☰ at the left of the address bar", detail: "On an older iPhone, tap Share (the square with an arrow) at the bottom, then skip to step 3.", ms: 6500 },
-  { title: "Tap Share", detail: "In the menu that slides up.", ms: 4000 },
-  { title: "Scroll down and tap Add to Home Screen", detail: "It's further down the list, under the apps and contacts.", ms: 6000 },
-  { title: "Tap Add", detail: "Top right. FIONA is now on your home screen, with its own icon.", ms: 5000 },
+  { title: "Tap the menu button", detail: "The three lines at the left of the address bar. On an older iPhone, tap Share at the bottom and skip to step 3." },
+  { title: "Tap Share", detail: "In the menu that pops up." },
+  { title: "Tap View More", detail: "The arrow at the end of the bottom row." },
+  { title: "Tap Add to Home Screen", detail: "In the list that opens." },
+  { title: "Tap Add", detail: "Top right. Keep the name FIONA." },
 ] as const;
